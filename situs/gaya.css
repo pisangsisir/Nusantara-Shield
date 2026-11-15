@@ -300,3 +300,8 @@ thead .kita { color: var(--neon); }
   html { scroll-behavior: auto; }
   .sapuan, .ticker-isi, .led, .titik.kritis { animation: none; }
 }
+
+/* Denah posko (Cara kerja) */
+.denah { margin: 40px 0 0; }
+.denah img { display: block; width: 100%; height: auto; border: 1px solid var(--garis); border-radius: var(--radius); }
+.denah figcaption { margin-top: 10px; }
