@@ -307,7 +307,7 @@ thead .kita { color: var(--neon); }
 .denah figcaption { margin-top: 10px; }
 
 /* Coba aplikasinya: unduhan siap-klik per sistem operasi */
-.coba { margin: 28px 0 32px; padding: 22px 24px; border: 1px solid var(--neon-garis); border-radius: var(--radius); background: var(--neon-lembut); }
+.coba { margin: 20px 0 0; padding: 22px 24px; border: 1px solid var(--neon-garis); border-radius: var(--radius); background: var(--neon-lembut); }
 .coba-pilihan { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 16px; }
 .coba-langkah { margin: 0 0 12px; padding-left: 1.3em; }
 .coba-langkah li { margin: 4px 0; }

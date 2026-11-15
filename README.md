@@ -29,6 +29,7 @@ Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bu
 | --- | --- | --- |
 | Windows | [Nusantara-Shield-Windows.exe](https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-Windows.exe) | "Windows protected your PC" → **More info** → **Run anyway** |
 | macOS Apple Silicon | [Nusantara-Shield-macOS-AppleSilicon.dmg](https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-macOS-AppleSilicon.dmg) | **System Settings → Privacy & Security** → **Open Anyway** |
+| macOS Intel | [Nusantara-Shield-macOS-Intel.dmg](https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-macOS-Intel.dmg) | sama dengan Apple Silicon |
 | Linux x86-64 | [Nusantara-Shield-Linux-x86_64.tar.gz](https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-Linux-x86_64.tar.gz) | ekstrak, lalu `./Nusantara-Shield` |
 
 Jendela terminal terbuka sebagai tanda *server* menyala, lalu peramban membuka halaman **Masuk** berisi nama dan sandi Operator serta Pengamat (sandi acak, dibuat setiap kali dinyalakan). Mode demo, luring, hanya di 127.0.0.1. Peringatan muncul karena berkas belum ditandatangani sertifikat pengembang berbayar; berkas dibangun GitHub Actions dari kode ini dan diuji di mesin pembangunnya, dengan sidik jari di halaman rilis. Posko operasi tetap memakai paket pasang luring bertanda tangan Ed25519 (§1).

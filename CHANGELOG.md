@@ -31,7 +31,7 @@ LAPSIT kini ditutup dengan rekomendasi, seperti laporan situasi militer. Rilis v
 
 ## Aplikasi siap-klik — 15 November 2026 (tanpa perubahan kode aplikasi; versi tetap v5.4.4)
 
-- **Satu berkas per sistem operasi**, Python dan semua pustaka di dalamnya: `Nusantara-Shield-Windows.exe`, `Nusantara-Shield-macOS-AppleSilicon.dmg`, dan `Nusantara-Shield-Linux-x86_64.tar.gz`. Dibangun GitHub Actions di mesin Windows, macOS, dan Linux sungguhan (`.github/workflows/paket-aplikasi.yml`), lalu ditempel ke rilis saat rilis diterbitkan, beserta `SHA256SUMS-aplikasi.txt`.
+- **Satu berkas per sistem operasi**, Python dan semua pustaka di dalamnya: `Nusantara-Shield-Windows.exe`, `Nusantara-Shield-macOS-AppleSilicon.dmg`, `Nusantara-Shield-macOS-Intel.dmg`, dan `Nusantara-Shield-Linux-x86_64.tar.gz`. Dibangun GitHub Actions di mesin Windows, macOS, dan Linux sungguhan (`.github/workflows/paket-aplikasi.yml`), lalu ditempel ke rilis saat rilis diterbitkan, beserta `SHA256SUMS-aplikasi.txt`.
 - **Pintu masuk** (`paket/peluncur.py`): folder kerja `~/Nusantara-Shield`, port bebas 8000–8010 di 127.0.0.1 saja, sandi demo acak di halaman **Masuk** lokal (`MASUK.html`, izin 0600; tidak disajikan *server*), peramban terbuka begitu *server* siap. Klik kedua hanya membuka ulang halaman **Masuk**.
 - **Uji asap di setiap mesin pembangun** (`paket/uji_asap.py`): masuk, dasbor, telemetri, AI lokal, impor log contoh, dan LAPSIT PDF harus berhasil sebelum berkas ditempel ke rilis.
 - Situs dan README: tombol **Coba aplikasinya** dengan petunjuk peringatan Windows SmartScreen dan macOS Gatekeeper (berkas belum ditandatangani sertifikat pengembang berbayar).
