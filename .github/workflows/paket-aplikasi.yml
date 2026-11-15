@@ -1,0 +1,97 @@
+# Membangun aplikasi siap-klik (Python dan semua pustaka di dalam satu berkas) di mesin Windows, macOS, dan Linux
+# sungguhan, menguji masing-masing (paket/uji_asap.py), lalu:
+#   - saat rilis diterbitkan: menempelkan berkasnya ke rilis itu, beserta SHA256SUMS-aplikasi.txt;
+#   - saat cabang paket/** didorong atau dijalankan manual: menyimpannya sebagai artefak untuk diperiksa.
+# Berkas ini tidak ditandatangani sertifikat pengembang berbayar; paket pasang luring Ed25519 tetap jalur posko.
+name: Paket aplikasi siap-klik
+on:
+  release:
+    types: [published]
+  push:
+    branches: ["paket/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: paket-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHONIOENCODING: utf-8
+jobs:
+  bangun:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            nama: Nusantara-Shield-Windows.exe
+          - os: macos-14
+            nama: Nusantara-Shield-macOS-AppleSilicon.dmg
+          - os: ubuntu-22.04
+            nama: Nusantara-Shield-Linux-x86_64.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang perlengkapan
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt "pyinstaller>=6.10"
+      - name: Bungkus dengan PyInstaller
+        run: pyinstaller --noconfirm --clean --log-level WARN paket/nusantara-shield.spec
+      - name: Uji asap (Windows)
+        if: runner.os == 'Windows'
+        run: python paket/uji_asap.py dist/Nusantara-Shield.exe
+      - name: Uji asap (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: python paket/uji_asap.py dist/Nusantara-Shield
+      - name: Kemas (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir -p keluaran
+          cp dist/Nusantara-Shield.exe "keluaran/${{ matrix.nama }}"
+      - name: Kemas (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p keluaran dmg
+          cp dist/Nusantara-Shield "dmg/Nusantara Shield"
+          cp paket/BACA-SAYA.txt dmg/BACA-SAYA.txt
+          hdiutil create -volname "Nusantara Shield" -srcfolder dmg -ov -format UDZO "keluaran/${{ matrix.nama }}"
+      - name: Kemas (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p keluaran Nusantara-Shield
+          cp dist/Nusantara-Shield paket/BACA-SAYA.txt Nusantara-Shield/
+          tar -czf "keluaran/${{ matrix.nama }}" Nusantara-Shield
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.nama }}
+          path: keluaran/${{ matrix.nama }}
+          if-no-files-found: error
+          retention-days: 14
+
+  tempel:
+    needs: bangun
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: keluaran
+          merge-multiple: true
+      - name: Sidik jari SHA-256
+        run: |
+          cp paket/BACA-SAYA.txt keluaran/BACA-SAYA-aplikasi.txt
+          cd keluaran && sha256sum Nusantara-Shield-* BACA-SAYA-aplikasi.txt > SHA256SUMS-aplikasi.txt && cat SHA256SUMS-aplikasi.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHA256SUMS-aplikasi.txt
+          path: keluaran/SHA256SUMS-aplikasi.txt
+      - name: Tempel ke rilis
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" keluaran/* --clobber --repo "${{ github.repository }}"
