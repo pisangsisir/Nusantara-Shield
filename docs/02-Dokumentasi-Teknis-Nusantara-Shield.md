@@ -844,6 +844,10 @@ Layanan `nusantara-shield.service` berjalan sebagai `nshield` dengan `ProtectSys
 
 **Status: rancangan, belum diuji di jaringan satuan.** "Luring" berarti tidak bergantung pada internet untuk dipasang maupun dijalankan; bukan berarti terputus dari jaringan lokal satuan. Di satuan, Nusantara Shield berperan seperti **ruang pemantau**: sensor yang sudah ada (Wazuh, Suricata, log _firewall_) adalah kameranya, dan sakelar terkelola adalah panel kuncinya. _Server_ tidak menarik kabel ke setiap perangkat.
 
+![Denah posko siber satuan: server khusus Nusantara Shield di ruang posko terkunci bersama meja Operator dan Pengamat; log jaringan kantor masuk baca-saja (LAN 1), perintah putus jalur ke sakelar terkelola (LAN 2, simulasi), hasil deteksi zona kendali OT naik satu arah; tanpa kabel ke internet; Berkas Saksi dan LAPSIT diantar ke satuan atasan.](gambar/denah-posko.png)
+
+*Gambar 4.5. Denah posko siber satuan. Rinciannya dalam bentuk teks ada di bagan dan tabel di bawah.*
+
 ```
  RUANG POSKO                                   (tidak ada kabel ke internet)
  ┌───────────────────────────────┐
