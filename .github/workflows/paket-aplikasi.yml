@@ -51,7 +51,9 @@ jobs:
       - name: Pasang perlengkapan
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt "pyinstaller>=6.10"
+          # --only-binary: pakai paket jadi saja. Kompilasi ulang (mis. cryptography di Mac Intel) mengikat pustaka ke
+          # OpenSSL sistem yang bentrok dengan OpenSSL bawaan Python di dalam berkas siap-klik.
+          python -m pip install --only-binary=cryptography,cffi,numpy,scipy,scikit-learn -r requirements.txt "pyinstaller>=6.10"
       - name: Bungkus dengan PyInstaller
         run: pyinstaller --noconfirm --clean --log-level WARN paket/nusantara-shield.spec
       - name: Uji asap (Windows)
