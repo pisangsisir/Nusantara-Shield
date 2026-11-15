@@ -1,0 +1,94 @@
+# Batasan dan Bukti Uji — Nusantara Shield
+
+Setiap janji di Proposal, situs, dan dek dipetakan ke kode yang menegakkannya dan ke uji yang gagal bila janji itu dilanggar. Dewan Juri bisa memeriksa satu baris tanpa membaca seluruh kode: buka berkasnya, cari nama fungsinya, lalu jalankan ujinya.
+
+```bash
+python -m pytest "tests/test_rantai_bukti.py::test_aksi_pemutus_tunggal_ditolak_tanpa_bukti" -v
+```
+
+Tabel ini sendiri dijaga uji: `tests/test_bukti_terbuka.py` gagal bila ada nama uji, berkas, atau fungsi yang dirujuk di sini tetapi tidak ada di repositori.
+
+**Status:** **BERJALAN** = ada di purwarupa dan dikunci uji · **SIMULASI** = alurnya nyata, perangkat sasarannya tiruan · **PETA JALAN** = belum dibangun.
+
+## 1. Bukti dulu, baru putus
+
+| # | Batasan | Ditegakkan di | Bukti uji | Status |
+| --- | --- | --- | --- | --- |
+| 1.1 | Pemutusan ditolak sistem selama bukti belum diamankan, di semua jalur (aksi gabungan, aksi tunggal, centang manual, antrean) | `app/telemetri.py`: `alasan_tolak_pemutusan()`, `jalankan_soar()` | `tests/test_rantai_bukti.py::test_aksi_pemutus_tunggal_ditolak_tanpa_bukti`, `tests/test_rantai_bukti.py::test_centang_manual_pemutus_ditolak_tanpa_bukti`, `tests/test_rantai_bukti.py::test_antrean_yang_disusupkan_tetap_tidak_bisa_memutus_tanpa_bukti` | BERJALAN |
+| 1.2 | Setiap *playbook* diawali pengamanan bukti | `app/telemetri.py`: `amankan_bukti()` | `tests/test_rantai_bukti.py::test_setiap_playbook_diawali_amankan_bukti_sebelum_pemutusan`, `tests/test_rantai_bukti.py::test_isolasi_standar_mengamankan_bukti_sebelum_memutus` | BERJALAN (pengambilan bukti dari perangkat: SIMULASI) |
+| 1.3 | Isolasi darurat wajib alasan tertulis, lalu bukti susulan sebelum pemulihan | `app/telemetri.py`: `isolasi_darurat()` | `tests/test_rantai_bukti.py::test_isolasi_darurat_menolak_alasan_kosong_atau_asal`, `tests/test_rantai_bukti.py::test_setelah_darurat_pemulihan_tetap_terkunci_sampai_bukti_susulan` | BERJALAN |
+| 1.4 | Pemulihan terkunci sampai sidik jari bukti cocok ulang | `app/telemetri.py`: `_alasan_bukti_pulih()` | `tests/test_rantai_bukti.py::test_bukti_dirusak_pemulihan_dikunci_di_semua_pintu`, `tests/test_rantai_bukti.py::test_halaman_berita_acara_diubah_terdeteksi_dan_pemulihan_dikunci` | BERJALAN |
+| 1.5 | Sabotase OT: bukti dulu, yang diputus jalurnya, genset tetap menyala | `app/telemetri.py`: `langkah_pemutus()` | `tests/test_ot.py::test_sabotase_ot_bukti_dulu_lalu_jalur_it_ot_diputus_genset_tetap_menyala`, `tests/test_ot.py::test_sabotase_ot_pemulihan_jalur_kendali_terkunci_sampai_hash_cocok` | BERJALAN (perintah ke sakelar: SIMULASI) |
+| 1.6 | Brankas bukti persisten dan terenkripsi | — | — | PETA JALAN (kini di memori) |
+
+## 2. Manusia memutus; mesin hanya menaikkan WASPADA
+
+| # | Batasan | Ditegakkan di | Bukti uji | Status |
+| --- | --- | --- | --- | --- |
+| 2.1 | Pengamat ditolak (403) untuk setiap tindakan yang mengubah data | `app/keamanan.py`: `butuh_izin()` | `tests/test_keamanan.py::test_pengamat_tidak_boleh_mengubah`, `tests/test_rantai_bukti.py::test_pengamat_tidak_bisa_memicu_isolasi_darurat` | BERJALAN |
+| 2.2 | Tombol pemutus wajib ditahan; dijaga *server*, bukan hanya tampilan | `app/main.py`: `_pakai_tahan()` | `tests/test_tahan.py::test_tanpa_token_ditolak_428`, `tests/test_tahan.py::test_dilepas_terlalu_cepat_ditolak_lalu_ditahan_penuh_diterima_dan_tercatat`, `tests/test_tahan.py::test_centang_manual_langkah_pemutus_juga_wajib_ditahan` | BERJALAN |
+| 2.3 | Aturan deteksi hanya menaikkan WASPADA, tidak memutus | `app/deteksi.py`: `MesinDeteksi` | `tests/test_deteksi.py::test_latihan_login_gagal_menaikkan_waspada_tanpa_memutus` | BERJALAN |
+| 2.4 | AI lokal memberi alasan, status tetap ditentukan *playbook* dan Operator | `app/ai_anomali.py`: `DetektorAnomali` | `tests/test_ai.py::test_insiden_terbaca_ai_dengan_alasan_tetapi_status_tetap_ditentukan_playbook` | BERJALAN |
+| 2.5 | Impor log tidak membuka insiden sendiri; Operator yang memutuskan | `app/main.py`: `buka_insiden_dari_temuan()` | `tests/test_insiden_temuan.py::test_impor_saja_tidak_membuka_insiden_tetapi_mengusulkannya` | BERJALAN |
+| 2.6 | LAPSIT menyarankan, tidak menjalankan apa pun | `app/lapsit.py`: `tindak_lanjut()` | `tests/test_tindak_lanjut.py::test_ekspor_lapsit_tidak_menjalankan_saran_apa_pun` | BERJALAN |
+| 2.7 | Akun Operator hanya lahir dari kode undangan administrator; akun bisa dinonaktifkan | `app/main.py`: `buat_akun_oleh_operator()`, `ubah_status()` | `tests/test_akun_terkendali.py::test_operator_tidak_bisa_melahirkan_operator_tanpa_kode`, `tests/test_akun_terkendali.py::test_nonaktifkan_pengamat_mencabut_sesi_dan_menolak_login` | BERJALAN |
+| 2.8 | Lima sandi salah mengunci nama itu sementara, termasuk untuk sandi yang benar | `app/keamanan.py`: `PenguncianLogin` | `tests/test_akun_terkendali.py::test_lima_sandi_salah_mengunci_akun_termasuk_untuk_sandi_benar` | BERJALAN |
+
+## 3. Luring penuh
+
+| # | Batasan | Ditegakkan di | Bukti uji | Status |
+| --- | --- | --- | --- | --- |
+| 3.1 | AI lokal dilatih dan menilai tanpa satu pun koneksi jaringan | `app/ai_anomali.py`: `DetektorAnomali` | `tests/test_ai.py::test_ai_berjalan_luring_tanpa_satu_pun_koneksi_jaringan` | BERJALAN |
+| 3.2 | Mesin deteksi tidak menyentuh jaringan | `app/deteksi.py`: `MesinDeteksi` | `tests/test_deteksi.py::test_modul_deteksi_tidak_menyentuh_jaringan` | BERJALAN |
+| 3.3 | Pemasangan luring dilarang menghubungi internet | `tools/pasang_luring.py` | `tests/test_paket_luring.py::test_pemasangan_dependensi_dilarang_menghubungi_internet` | BERJALAN |
+| 3.4 | Dasbor hanya menjalankan skrip miliknya sendiri (tanpa CDN) | `app/keamanan.py`: `HeaderKeamanan` | `tests/test_keamanan.py::test_header_keamanan` | BERJALAN |
+| 3.5 | Konektor waktu nyata ke Wazuh dan Suricata (baca-saja) | — | — | PETA JALAN (kini impor berkas) |
+
+## 4. Jejak tidak bisa ditulis ulang
+
+| # | Batasan | Ditegakkan di | Bukti uji | Status |
+| --- | --- | --- | --- | --- |
+| 4.1 | Isi log audit diubah atau dihapus → tertangkap beserta nomornya, tanpa *server* | `tools/verifikasi_audit.py` | `tests/test_verifikasi_audit.py::test_isi_entri_diubah_tertangkap_beserta_nomornya`, `tests/test_verifikasi_audit.py::test_entri_dihapus_di_tengah_tertangkap` | BERJALAN |
+| 4.2 | Titik periksa Ed25519 diperiksa dengan kunci publik saja; pencuri kunci terkini tidak bisa menulis ulang masa lalu | `app/titik_periksa.py`: `TitikPeriksa` | `tests/test_titik_periksa.py::test_titik_periksa_berkala_dan_auditor_cukup_kunci_publik`, `tests/test_titik_periksa.py::test_pencuri_kunci_terkini_tidak_bisa_menulis_ulang_masa_lalu` | BERJALAN |
+| 4.3 | Saksi Berjenjang: riwayat yang digulung mundur atau bercabang ditolak satuan atasan | `tools/saksi.py` | `tests/test_saksi.py::test_saksi_lama_sesudah_saksi_baru_ditolak_digulung_mundur`, `tests/test_saksi.py::test_riwayat_bercabang_dengan_tanda_tangan_sah_ditolak` | BERJALAN |
+| 4.4 | Listrik padam: hanya baris terakhir yang terpotong boleh dikarantina, dengan sidik jari untuk berita acara | `tools/verifikasi_audit.py`: `karantina_ekor()` | `tests/test_verifikasi_audit.py::test_baris_terakhir_terpotong_menghentikan_server_dengan_pesan_jelas_lalu_dikarantina`, `tests/test_verifikasi_audit.py::test_karantina_menolak_bila_kerusakan_bukan_sekadar_ekor` | BERJALAN |
+| 4.5 | Paket pasang bertanda tangan: satu bita berubah → pemasangan ditolak | `installer/pasang.sh` | `tests/test_paket_ubuntu.py::test_payload_diubah_satu_bita_ditolak_sebelum_ekstraksi`, `tests/test_paket_ubuntu.py::test_tanda_tangan_dari_kunci_lain_ditolak` | BERJALAN |
+
+## 5. Tidak ada data rekaan yang disajikan sebagai data nyata
+
+| # | Batasan | Ditegakkan di | Bukti uji | Status |
+| --- | --- | --- | --- | --- |
+| 5.1 | Log cerita Drill hanya memakai alamat dokumentasi (RFC 5737) | `app/drill.py` | `tests/test_drill.py::test_log_cerita_sintetis_hanya_memakai_alamat_dokumentasi` | BERJALAN |
+| 5.2 | Alat latihan tidak menghapus kejadian dari log asli; insiden log asli tidak disebut latihan | `app/main.py`: `_tolak_bila_data_nyata()` | `tests/test_latihan_terpisah.py::test_reset_dan_mesin_waktu_ditolak_selama_insiden_log_asli`, `tests/test_latihan_terpisah.py::test_pulih_insiden_log_asli_tidak_disebut_latihan` | BERJALAN |
+| 5.3 | Temuan Drill bukan log asli dan tidak bisa dibuka menjadi insiden | `app/main.py`: `buka_insiden_dari_temuan()` | `tests/test_insiden_temuan.py::test_temuan_drill_bukan_log_asli_dan_tidak_bisa_dibuka` | BERJALAN |
+| 5.4 | Temuan pada aset yang sedang dalam insiden berlabel jujur | `app/deteksi.py`: `MesinDeteksi` | `tests/test_deteksi.py::test_temuan_pada_aset_dalam_insiden_berlabel_jujur` | BERJALAN |
+
+## 6. Angka terukur: tanpa vs dengan
+
+Diukur dari lima contoh log di `docs/contoh-log/` lewat loket impor yang sama dengan dasbor. Setiap berkas diukur dari keadaan bersih. Siapa pun bisa mengulangnya tanpa internet:
+
+```bash
+python3 tools/ukur_banding.py --markdown
+```
+
+| Berkas | Tanpa: baris dibaca manusia | Peristiwa dikenali | Dengan: temuan beralasan | Teknik ATT&CK | Aset naik WASPADA | Diputus otomatis | Waktu analisis |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| `auth.log` | 13 | 12 | **2** | T1078, T1110 | 1 | 0 | 5 ms |
+| `ufw.log` | 20 | 20 | **1** | T1046 | 0 | 0 | 4 ms |
+| `peristiwa-ot.csv` | 5 | 5 | **3** | T0855, T0886 | 1 | 0 | 4 ms |
+| `wazuh-alerts.json` | 14 | 11 | **2** | T1078, T1110 | 1 | 0 | 4 ms |
+| `suricata-eve.json` | 26 | 25 | **4** | T0855, T0886, T1046 | 1 | 0 | 5 ms |
+| **Jumlah** | **78** | 73 | **12** | 5 teknik | — | **0** | 22 ms |
+
+Cara membaca:
+
+- **Tanpa** Nusantara Shield, petugas jaga membaca setiap baris. **Dengan** Nusantara Shield, ia menerima daftar pendek temuan, masing-masing dengan alasan dan kode teknik ATT&CK.
+- **Diputus otomatis selalu 0.** Mesin hanya menaikkan WASPADA; memutus tetap keputusan Operator (doktrin 2).
+- Contoh log sengaja pendek supaya mudah diperiksa, jadi perbandingan baris dan temuan di sini bukan janji untuk log satuan yang jauh lebih besar. Waktu analisis bergantung pada perangkat keras.
+- Angka di tabel ini dikunci `tests/test_bukti_terbuka.py::test_ukur_banding_terukur_ulang_dan_mesin_tidak_memutus_apa_pun`: uji gagal bila hasil ukur berubah tetapi tabel tidak diperbarui.
+
+## Yang sengaja tidak dibangun
+
+- **Aturan dua orang.** Dua orang bisa bersekongkol, sehingga aturan ini bisa dipolitisasi tergantung atasannya. Sebagai gantinya, setiap keputusan tidak bisa disangkal (baris 4.1–4.3) dan disaksikan satuan atasan di luar posko.
+- **Pemutusan otomatis oleh mesin**, termasuk mode IPS yang memutus sendiri. Bertentangan dengan doktrin 2.
+- **LLM awan** untuk ringkasan atau triase. Bertentangan dengan doktrin 3 dan 5.

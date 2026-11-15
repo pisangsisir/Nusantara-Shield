@@ -51,6 +51,7 @@ th, td { border: .5pt solid #c6cdc4; padding: 3pt 5pt; vertical-align: top; text
 th { background: #e3e8e1; }
 tr { break-inside: avoid; }
 code, pre { font-family: JetBrains, monospace; font-size: 8.5pt; }
+td code { overflow-wrap: anywhere; word-break: break-word; font-size: 7.5pt; }   /* nama uji panjang tetap di dalam halaman */
 pre { background: #eef1ec; padding: 6pt 8pt; white-space: pre-wrap; border-radius: 3pt; }
 blockquote { border-left: 3pt solid #b4232c; margin: 8pt 0; padding: 2pt 10pt; color: #3a4556; }
 img, svg { max-width: 100%%; height: auto; }
@@ -63,6 +64,8 @@ DOKUMEN = [
      "Masalah, solusi, keunggulan taktis, kelayakan penerapan, peta kriteria penilaian, dan asal setiap angka"),
     ("docs/02-Dokumentasi-Teknis-Nusantara-Shield.md", "Dokumentasi-Teknis-Nusantara-Shield.pdf", "Dokumentasi Teknis",
      "Arsitektur, aturan deteksi, keamanan posko, SOP respons insiden, Drill Kesiapan, pemasangan, dan uji"),
+    ("docs/04-Batasan-dan-Bukti-Uji.md", "Batasan-dan-Bukti-Uji-Nusantara-Shield.pdf", "Batasan dan Bukti Uji",
+     "Setiap janji dipetakan ke kode dan uji yang menegakkannya, plus angka terukur tanpa vs dengan"),
 ]
 SALIN = [
     ("docs/03-Panduan-Belajar-Nusantara-Shield.pdf", "Panduan-Belajar-Nusantara-Shield.pdf", "Panduan Belajar",

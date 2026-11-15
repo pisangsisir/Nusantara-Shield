@@ -9,7 +9,7 @@ Dasbor pusat operasi keamanan siber (SOC) **defensif** untuk Kartika Cyber Hacka
 (bukti → isolasi → LAPSIT, otomatis setelah satu keputusan Operator; perintah ke perangkat masih simulasi).
 *Server* FastAPI + browser Vanilla JS/Canvas, siaran langsung (SSE), dan jejak audit berantai HMAC.
 
-Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bukti tersegel, jalur terputus, dan LAPSIT terbit, dan otaknya (aturan deteksi, AI lokal, korelasi kabar ancaman) berjalan di *server* satuan sendiri, sehingga tidak ikut lumpuh saat koneksi internasional terganggu. Setiap klaim dikunci **512 uji** yang bisa dijalankan ulang siapa pun; angka di dasbor bukan animasi, dan asal setiap angka serta peta lima kriteria penilaian ada di [Proposal §7](docs/01-Proposal-Solusi-Nusantara-Shield.md#7-peta-kriteria-penilaian-dan-asal-angka).
+Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bukti tersegel, jalur terputus, dan LAPSIT terbit, dan otaknya (aturan deteksi, AI lokal, korelasi kabar ancaman) berjalan di *server* satuan sendiri, sehingga tidak ikut lumpuh saat koneksi internasional terganggu. Setiap klaim dikunci **517 uji** yang bisa dijalankan ulang siapa pun; angka di dasbor bukan animasi, dan asal setiap angka serta peta lima kriteria penilaian ada di [Proposal §7](docs/01-Proposal-Solusi-Nusantara-Shield.md#7-peta-kriteria-penilaian-dan-asal-angka).
 
 - **Isolasi tidak pernah otomatis.** Isolasi otomatis terdengar cepat, sampai ia memutus segmen OT karena alarm keliru. Di sini isolasi selalu didahului bukti tersegel dan keputusan Operator; yang diputus jalurnya, genset tetap menyala.
 - **"Tanpa awan" berlaku sampai ke demonya.** Aplikasi dipasang dari paket bersidik jari tanpa internet, lalu seluruh uji dijalankan di mesin itu juga.
@@ -23,6 +23,8 @@ Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bu
 
 <p align="center"><a href="https://www.youtube.com/watch?v=kndayn4vALg"><img src="situs/gambar/thumbnail.jpg" width="70%" alt="Putar video demo Nusantara Shield di YouTube"></a></p>
 
+**Janji yang bisa diperiksa:** [`docs/04-Batasan-dan-Bukti-Uji.md`](docs/04-Batasan-dan-Bukti-Uji.md) memetakan setiap batasan ke kode dan uji yang menegakkannya, ditambah angka terukur "tanpa vs dengan" dari contoh log (`python3 tools/ukur_banding.py`).
+
 **Situs *all-in-one* untuk Dewan Juri:** https://pisangsisir.github.io/Nusantara-Shield/ (sumber di `situs/`). Satu halaman berisi cara kerja, Drill Kesiapan, perbandingan, batas yang kami akui, dan semua unduhan (Proposal, Dokumentasi Teknis, dek PDF/PPTX, Panduan Belajar, poster, contoh LAPSIT, contoh log) beserta sidik jari SHA-256-nya.
 
 ## Struktur Repositori
@@ -30,11 +32,11 @@ Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bu
 ```
 app/            kode server: FastAPI, dapur situasi, rantai bukti, LAPSIT, AI lokal
 static/         dasbor (HTML, CSS, JavaScript polos; tanpa pustaka luar atau CDN)
-tests/          512 uji otomatis (pytest), dijalankan dengan ./run_tests.sh
+tests/          517 uji otomatis (pytest), dijalankan dengan ./run_tests.sh
 tools/          alat bantu: pengemasan rilis, paket pasang luring, paket Ubuntu bertanda tangan, verifikasi audit tanpa server
 installer/      pasang.sh, layanan systemd, dan pembungkus verifikasi audit untuk Ubuntu 24.04
 kunci/          kunci PUBLIK rilis (kunci privat tidak pernah ada di repo)
-docs/           Proposal, Dokumentasi Teknis, Panduan Belajar (PDF), contoh LAPSIT dan log, diagram alur, logo
+docs/           Proposal, Dokumentasi Teknis, Panduan Belajar (PDF), Batasan dan Bukti Uji, contoh LAPSIT dan log, diagram alur, logo
 presentation/   dek presentasi: index.html (satu berkas mandiri, bisa dibuka luring)
 LICENSE         GNU GPL v3.0 (GPL-3.0-only)
 CHANGELOG.md    riwayat versi v1.0 (15 Okt 2026) sampai v5.4.4 (15 Nov 2026)
@@ -66,6 +68,16 @@ CHANGELOG.md    riwayat versi v1.0 (15 Okt 2026) sampai v5.4.4 (15 Nov 2026)
 > dirakit khusus untuk satu komputer (berisi path dan versi Python komputer itu), sehingga pasti rusak
 > bila disalin ke komputer lain. Setiap orang membuatnya sendiri dengan langkah 2 di bawah.
 > `.venv/` sudah tercantum di `.gitignore`.
+
+### Cara tercepat: klik dua kali
+
+| Sistem | Berkas | Catatan |
+| --- | --- | --- |
+| Windows | `Jalankan-Windows.bat` | Python 3.11+ dari python.org, dengan "Add python.exe to PATH" dicentang |
+| macOS | `Jalankan-Mac-Linux.command` | Bila diblokir: klik kanan → **Buka** → **Buka** |
+| Linux | `./Jalankan-Mac-Linux.command` | |
+
+Peluncur membuat `.venv`, memasang perlengkapan bila belum ada (sekali, butuh internet), menyalakan *server*, lalu membuka peramban begitu siap. Sandi sementara `operator` dan `pengamat` tercetak di jendelanya dengan awalan `[DEMO]`. Langkah manual di bawah ini sama persis dengan isi peluncur.
 
 ### macOS / Linux
 
@@ -424,7 +436,7 @@ kelompok muncul setiap kali pytest pindah bagian, dan di akhir tampil ringkasan 
 Contoh memilih sebagian: `./run_tests.sh -k akun`, `./run_tests.sh tests/test_rantai_bukti.py`,
 `./run_tests.sh --lf` (ulangi yang gagal). **Jangan memakai `-q`** — opsi itu menyembunyikan nama uji.
 
-**Total: 512 uji** dalam 26 kelompok. Di akhir `./run_tests.sh`, uji yang lulus juga diringkas **per aturan doktrin** (Tangkal lebih dulu 135 · Manusia memutuskan 170, termasuk drill kesiapan, tindak lanjut LAPSIT, pemisahan latihan dari operasi, dan akun terkendali · Bukti dulu, baru putus 37 · Jejak tidak bisa ditulis ulang 67 · Luring dan paket tepercaya 32 · pendukung 71), karena jumlah uji sendiri bukan ukuran mutu.
+**Total: 517 uji** dalam 27 kelompok. Di akhir `./run_tests.sh`, uji yang lulus juga diringkas **per aturan doktrin** (Tangkal lebih dulu 135 · Manusia memutuskan 170, termasuk drill kesiapan, tindak lanjut LAPSIT, pemisahan latihan dari operasi, dan akun terkendali · Bukti dulu, baru putus 37 · Jejak tidak bisa ditulis ulang 67 · Luring dan paket tepercaya 32 · pendukung 76), karena jumlah uji sendiri bukan ukuran mutu.
 
 **Keamanan & akses** — `tests/test_keamanan.py` (38 uji)
 - Semua loket menolak permintaan tanpa login; token palsu & sandi salah ditolak; logout mencabut token
@@ -558,6 +570,11 @@ Contoh memilih sebagian: `./run_tests.sh -k akun`, `./run_tests.sh tests/test_ra
 - Banjir `LOGIN_GAGAL` dari luar diringkas, tidak ditulis satu per satu; jatah laju per akun; LAPSIT dan Saksi tidak berebut jatah
 - Operator baru wajib kode undangan, juga dari dasbor; akun dinonaktifkan (tidak dihapus), sesinya langsung putus, status bertahan setelah *server* menyala ulang
 
+**Batasan dan bukti uji** — `tests/test_bukti_terbuka.py` (5 uji)
+- Setiap uji, berkas, dan fungsi yang dirujuk tabel `docs/04-Batasan-dan-Bukti-Uji.md` benar-benar ada
+- Angka "tanpa vs dengan" diukur ulang dari contoh log; mesin tidak memutus apa pun
+- Peluncur klik-ganda memakai perintah resmi README; pembuka peramban hanya membuka alamat lokal
+
 **Tindak lanjut LAPSIT** — `tests/test_tindak_lanjut.py` (7 uji)
 - Kondisi rutin: saran cadangan berdasar umur dan status uji pulih, tanpa butir SEGERA
 - Doktrin: insiden baru → amankan bukti; bukti disegel → selesaikan pemutus; terisolasi → kontinjensi, uji pulih, serahkan bukti
@@ -671,7 +688,7 @@ static/peta.js        Peta Ancaman Global (Canvas)
 static/penjadwal.js   satu mesin animasi berbasis visibilitas
 static/style.css      tema gelap + aksen hijau neon
 docs/                 diagram alur (sumber Mermaid + SVG)
-tests/                512 uji otomatis (lihat bagian 6)
+tests/                517 uji otomatis (lihat bagian 6)
 tools/kemas_rilis.py  pembuat zip rilis bersih
 tools/bangun_situs.py  membangun unduhan situs (PDF dari Markdown, dek PDF/PPTX) dan menulis sidik jarinya
 situs/                situs statis (GitHub Pages): huruf disimpan sendiri, tanpa CDN

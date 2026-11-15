@@ -37,6 +37,7 @@ KELOMPOK = {
     "test_tindak_lanjut.py": "Tindak lanjut LAPSIT: aturan tetap, berdasar data, saran bukan perintah, bukti dulu",
     "test_latihan_terpisah.py": "Latihan terpisah dari operasi: reset dan mesin waktu tidak menghapus kejadian sungguhan",
     "test_akun_terkendali.py": "Akun terkendali: kunci per akun, log tidak bisa dibanjiri, jatah laju per akun, Operator lahir dari administrator",
+    "test_bukti_terbuka.py": "Batasan dan bukti uji: setiap janji di docs/04 menunjuk kode dan uji yang benar-benar ada",
     "test_drill.py": "Drill kesiapan: log cerita sintetis lewat aturan yang sama, nilai dari jejak tercatat",
 }
 _berkas_terakhir = {"nama": None}
@@ -78,7 +79,7 @@ DOKTRIN = [
                                                                    "test_saksi.py"]),
     ("Luring dan paket tepercaya: sidik jari, tanda tangan", ["test_paket_luring.py", "test_paket_ubuntu.py"]),
     ("Pendukung (bukan doktrin): istilah, versi, siaran, linimasa", ["test_istilah.py", "test_versi.py", "test_telemetri.py",
-                                                                     "test_linimasa.py"]),
+                                                                     "test_linimasa.py", "test_bukti_terbuka.py"]),
 ]
 
 

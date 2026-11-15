@@ -29,6 +29,13 @@ LAPSIT kini ditutup dengan rekomendasi, seperti laporan situasi militer. Rilis v
 - **7 uji baru** (`tests/test_tindak_lanjut.py`); dua uji lama disesuaikan dengan laporan rutin dua halaman. Total **492** (24 kelompok, ≈60 detik): Tangkal 135, Manusia 155, Bukti 37, Jejak 62, Luring 32, Pendukung 71.
 - Contoh LAPSIT, poster, dek, Proposal, Dokumentasi Teknis (§3.8 baru), dan unduhan situs diperbarui.
 
+## Dokumen dan alat — 15 November 2026 (tanpa perubahan kode aplikasi; versi tetap v5.4.4)
+
+- **Batasan dan Bukti Uji** (`docs/04-Batasan-dan-Bukti-Uji.md`, juga PDF di situs): 28 batasan dari lima doktrin, masing-masing dengan berkas dan fungsi penegaknya, uji yang gagal bila batasan dilanggar, dan statusnya (**BERJALAN**, **SIMULASI**, **PETA JALAN**). Tabel ini dijaga uji: rujukan yang tidak ada membuat uji gagal.
+- **Angka terukur "tanpa vs dengan"** (`tools/ukur_banding.py`): lima contoh log diimpor lewat loket yang sama dengan dasbor; 78 baris mentah menjadi 12 temuan beralasan (5 teknik ATT&CK), dan tidak ada yang diputus otomatis. Angka di tabel dikunci uji.
+- **Peluncur klik-ganda**: `Jalankan-Windows.bat` dan `Jalankan-Mac-Linux.command` membuat `.venv`, memasang perlengkapan, menyalakan *server*, lalu membuka peramban (`tools/buka_peramban.py`, hanya alamat lokal).
+- **5 uji baru** (`tests/test_bukti_terbuka.py`, kelompok pendukung). Total **517** (27 kelompok): Tangkal 135, Manusia 170, Bukti 37, Jejak 67, Luring 32, Pendukung 76.
+
 ## v5.4.4 — 15 November 2026
 
 Perbaikan hasil audit internal (tanpa celah kritis atau tinggi). Rilis v5.4.3 tidak diubah.
