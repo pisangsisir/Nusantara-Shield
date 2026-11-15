@@ -249,6 +249,12 @@ sudo sh pasang.sh            # --uji: jalankan seluruh uji dulu · --kembali · 
 
 ---
 
+### Di mana Nusantara Shield dipasang
+
+<p align="center"><img src="docs/gambar/denah-posko.png" width="100%" alt="Denah posko siber satuan: server khusus Nusantara Shield di ruang posko bersama meja Operator dan Pengamat; log jaringan kantor masuk baca-saja, perintah putus jalur masih simulasi, hasil deteksi OT naik satu arah, tanpa internet, saksi diantar ke satuan atasan."></p>
+
+Satu *server* khusus di ruang posko yang terkunci: sensor yang sudah ada menjadi mata, mesin menandai WASPADA, Operator yang memutus. Rincian sambungan dan aturannya ada di Dokumentasi Teknis §4.5 (rancangan, belum diuji di jaringan satuan).
+
 ## 2. Akun & peran
 
 | Peran | Boleh | Cara mendapatkan akun |
