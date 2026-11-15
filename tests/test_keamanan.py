@@ -22,6 +22,7 @@ from app.keamanan import PEMBATAS
 def bersihkan():
     PEMBATAS.reset()
     main.LAYANAN = main.salin_layanan_awal()
+    main.MENARA.reset()     # v5.4.4: temuan log asli dari berkas uji sebelumnya mengunci mesin waktu demo
     yield
 
 

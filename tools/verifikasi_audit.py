@@ -26,6 +26,12 @@ Pemakaian (dari akar repo):
     python3 tools/verifikasi_audit.py data/audit_log.jsonl --kunci-berkas /media/usb/kunci-audit.txt
     python3 tools/verifikasi_audit.py --cocokkan 9a829ef7534962403f68a25acb79deba8c44ddb7c1866f4dd3c91e4f26542971
     python3 tools/verifikasi_audit.py --json
+    python3 tools/verifikasi_audit.py --karantina-ekor   # v5.4.4: hanya baris TERAKHIR yang terpotong (listrik padam)
+
+--karantina-ekor (v5.4.4): bila server menolak menyala karena baris TERAKHIR sebuah berkas bukan JSON yang sah (server
+mati di tengah penulisan), baris itu dipindahkan apa adanya ke berkas <nama>.ekor-rusak-<waktu UTC> beserta SHA-256-nya,
+dan berkas log dikembalikan ke bagian yang utuh. Alat ini MENOLAK bila kerusakan ada di tempat lain, bila bagian sisanya
+tidak lolos verifikasi rantai, atau bila baris terakhir sebenarnya JSON yang sah. Tidak ada entri utuh yang dibuang.
 
 Kode keluar: 0 = semua berkas utuh (dan sidik jari yang dicocokkan ditemukan), 1 = rusak atau tidak cocok,
 2 = tidak bisa memeriksa (kunci atau berkas tidak ada, argumen salah).
@@ -39,6 +45,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 HASH_AWAL = "0" * 64
@@ -94,6 +101,61 @@ def periksa_berkas(berkas: Path, kunci: bytes) -> dict:
     return hasil
 
 
+def karantina_ekor(berkas: Path, kunci: bytes, tulis) -> int:
+    """Pindahkan HANYA baris terakhir yang bukan JSON ke berkas karantina. 0 = dipindahkan, 1 = ditolak."""
+    data = berkas.read_bytes()
+    badan = data[:-1] if data.endswith(b"\n") else data
+    pos = badan.rfind(b"\n")
+    ekor, simpan = badan[pos + 1:], data[:pos + 1]
+    if not ekor.strip():
+        tulis(f"[DITOLAK] {berkas}: baris terakhir kosong; tidak ada yang perlu dikarantina.")
+        return 1
+    try:
+        utuh_json = isinstance(json.loads(ekor.decode("utf-8")), dict)
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        utuh_json = False
+    if utuh_json:
+        tulis(f"[DITOLAK] {berkas}: baris terakhir adalah JSON yang sah. Karantina hanya untuk baris terpotong; "
+              "periksa kerusakan lain dengan alat ini tanpa --karantina-ekor.")
+        return 1
+    sementara = berkas.with_name(berkas.name + ".periksa")
+    sementara.write_bytes(simpan)
+    try:
+        hasil = periksa_berkas(sementara, kunci) if simpan.strip() else {"utuh": True, "jumlah": 0, "hash_terakhir": None}
+    finally:
+        sementara.unlink(missing_ok=True)
+    if not hasil["utuh"]:
+        tulis(f"[DITOLAK] {berkas}: bagian sebelum baris terakhir juga rusak ({hasil['pesan']}). Kerusakan bukan sekadar "
+              "baris terpotong; jangan diperbaiki sendiri, laporkan ke satuan atasan.")
+        return 1
+    waktu = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    karantina = berkas.with_name(f"{berkas.name}.ekor-rusak-{waktu}")
+    info = os.stat(berkas)
+    fd = os.open(karantina, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "wb") as f:
+        f.write(ekor)
+        f.flush()
+        os.fsync(f.fileno())
+    baru = berkas.with_name(berkas.name + ".baru")
+    fd = os.open(baru, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, info.st_mode & 0o777)
+    with os.fdopen(fd, "wb") as f:
+        f.write(simpan)
+        f.flush()
+        os.fsync(f.fileno())
+    for jalur in (baru, karantina):              # pemilik tetap (layanan berjalan sebagai pengguna nshield, bukan root)
+        try:
+            os.chown(jalur, info.st_uid, info.st_gid)
+        except OSError:
+            pass
+    os.replace(baru, berkas)
+    tulis(f"[KARANTINA] {berkas}: baris terakhir ({len(ekor)} bita, SHA-256 {hashlib.sha256(ekor).hexdigest()}) "
+          f"dipindahkan ke {karantina}.")
+    tulis(f"            Sisa log utuh: {hasil['jumlah']} entri"
+          + (f", sidik jari terakhir {hasil['hash_terakhir']}." if hasil["hash_terakhir"] else "."))
+    tulis("            Catat kedua angka di berita acara, lalu nyalakan ulang layanan.")
+    return 0
+
+
 def baca_kunci(berkas_kunci: str | None) -> bytes | None:
     if berkas_kunci:
         teks = Path(berkas_kunci).read_text(encoding="utf-8").strip().splitlines()
@@ -109,6 +171,8 @@ def main(argv: list[str] | None = None, keluar=sys.stdout) -> int:
     p.add_argument("--kunci-berkas", help="berkas berisi kunci NS_AUDIT_KEY (baris pertama); bawaan: variabel lingkungan")
     p.add_argument("--cocokkan", metavar="SIDIK_JARI", help="sidik jari dari LAPSIT/berita acara yang harus ada di rantai")
     p.add_argument("--json", action="store_true", help="keluaran JSON untuk diolah alat lain")
+    p.add_argument("--karantina-ekor", action="store_true",
+                   help="pindahkan HANYA baris terakhir yang terpotong (server mati saat menulis) ke berkas karantina")
     a = p.parse_args(argv)
 
     tulis = lambda teks="": print(teks, file=keluar)
@@ -133,6 +197,16 @@ def main(argv: list[str] | None = None, keluar=sys.stdout) -> int:
     if hilang:
         tulis(f"GAGAL: berkas tidak ditemukan: {', '.join(hilang)}")
         return 2
+
+    if a.karantina_ekor:
+        kode = 0
+        for b in daftar:
+            h = periksa_berkas(b, kunci)
+            if h["utuh"]:
+                tulis(f"[UTUH]  {b}: tidak ada yang perlu dikarantina.")
+            else:
+                kode = max(kode, karantina_ekor(b, kunci, tulis))
+        return kode
 
     hasil = [periksa_berkas(b, kunci) for b in daftar]
     cocok = None

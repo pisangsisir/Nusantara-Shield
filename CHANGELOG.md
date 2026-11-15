@@ -29,6 +29,34 @@ LAPSIT kini ditutup dengan rekomendasi, seperti laporan situasi militer. Rilis v
 - **7 uji baru** (`tests/test_tindak_lanjut.py`); dua uji lama disesuaikan dengan laporan rutin dua halaman. Total **492** (24 kelompok, ≈60 detik): Tangkal 135, Manusia 155, Bukti 37, Jejak 62, Luring 32, Pendukung 71.
 - Contoh LAPSIT, poster, dek, Proposal, Dokumentasi Teknis (§3.8 baru), dan unduhan situs diperbarui.
 
+## v5.4.4 — 15 November 2026
+
+Perbaikan hasil audit internal (tanpa celah kritis atau tinggi). Rilis v5.4.3 tidak diubah.
+
+### Latihan terpisah dari operasi
+- **Reset demo** dan mesin waktu ditolak (409) selama ada insiden dari log asli yang belum dipulihkan, atau temuan log asli yang belum dibuka maupun ditriase. Penolakan tercatat di log audit (`RESET_DEMO_DITOLAK`, `MAJUKAN_WAKTU_DEMO_DITOLAK`). Data latihan dan Drill tetap boleh direset.
+- `NS_LATIHAN=0` mematikan semua alat latihan (403) untuk posko operasi; impor log dan insiden dari temuan tetap berjalan. `pasang.sh` menulis `NS_LATIHAN=1`, dan potret telemetri memuat kolom `latihan`.
+- Insiden dari log asli yang dipulihkan kini tercatat "Insiden dari temuan log asli ditutup". Sebelumnya selalu tercatat "Insiden latihan ditutup" karena label dibaca sesudah insiden dikosongkan.
+
+### Log yang tahan listrik padam
+- *Server* menolak menyala di atas log yang tidak utuh dengan pesan yang menyebut nomor baris, dan membedakan baris terakhir (kemungkinan listrik padam) dari baris di tengah (kemungkinan disunting).
+- `tools/verifikasi_audit.py --karantina-ekor` (juga `sudo ns-verifikasi-audit --karantina-ekor`) memindahkan HANYA baris terakhir yang terpotong ke berkas karantina, lalu mencetak SHA-256-nya dan sidik jari terakhir yang tersisa untuk berita acara. Ditolak bila kerusakan ada di tempat lain atau baris terakhir sebenarnya JSON yang sah.
+- `NS_AUDIT_KEY` minimal 32 karakter; berkas log baru dibuat dengan izin 0600.
+
+### Akun terkendali
+- **Kunci per akun**: lima sandi salah untuk satu nama dalam 15 menit mengunci nama itu 15 menit, termasuk untuk sandi yang benar (`NS_KUNCI_GAGAL`, `NS_KUNCI_MENIT`). Nama yang tidak terdaftar diperlakukan sama. Nama akun yang ada tercatat sebagai `AKUN_DIKUNCI_SEMENTARA`.
+- **Log tidak bisa dibanjiri dari luar**: `LOGIN_GAGAL` dibatasi 20 per 10 menit; jumlah yang dilewati ditulis pada catatan berikutnya.
+- **Jatah laju per akun** untuk loket yang butuh login (sebelumnya per alamat IP); LAPSIT dan Berkas Saksi kini punya jatah sendiri.
+- **Operator lahir dari administrator**: akun Operator baru dari tab **Akun** juga wajib kode undangan (`AKUN_OPERATOR_DITOLAK` bila tidak).
+- **Penonaktifan akun** (`POST /api/akun/status`, tombol di tab **Akun**): akun tidak dihapus, sesinya langsung putus, status bertahan setelah *server* menyala ulang. Akun Operator wajib kode undangan; akun sendiri dan akun bawaan tidak bisa diubah dari dasbor.
+
+### Dokumen
+- Klaim dibetulkan: akun Operator lahir dari kode undangan administrator; brankas bukti adalah simulasi di memori; "dua kunci" berarti mesin menandai dan manusia memutus (bukan aturan dua orang; persekongkolan diawasi lewat Saksi Berjenjang); alat latihan dijelaskan terpisah dari alat Operator.
+- Prasyarat Python dibetulkan menjadi 3.11 atau lebih baru: teruji di 3.11, 3.12, dan 3.13 dengan pustaka versi terbaru.
+
+### Pemeriksaan
+- **20 uji baru**: `tests/test_latihan_terpisah.py` (5), `tests/test_akun_terkendali.py` (10), dan lima di `tests/test_verifikasi_audit.py`. Total **512** (26 kelompok): Tangkal 135, Manusia 170, Bukti 37, Jejak 67, Luring 32, Pendukung 71. Lulus di Python 3.11, 3.12, dan 3.13.
+
 ## Dokumen — 13 November 2026 (tanpa perubahan kode; versi tetap v5.4.2)
 
 - **Dek: slide Lampiran C · Prinsip yang Bisa Diuji** (dek kini 10 slide). Enam prinsip, masing-masing dengan uji yang gagal bila prinsip itu dilanggar: bukti dulu, manusia memutus, luring penuh, tanpa tuduhan (hanya alamat RFC 5737), laporan dari jejak, dan riwayat terkunci. Catatan pembicaranya memuat lima jawaban tanya jawab baru (LLM awan, AI salah tebak, asal IP penyerang, peta lintas Kodam dan patroli media sosial, asal angka).

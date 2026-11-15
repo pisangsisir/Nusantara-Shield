@@ -4,7 +4,7 @@ Uji Fase 5 (audit #7) — pendaftaran akun & dasbor akun operator.
 Prinsip yang dikunci:
 - Siapa pun boleh membuat akun PENGAMAT (hanya melihat); kata sandi minimal 12 karakter.
 - Akun OPERATOR (bisa memutus jaringan) TIDAK bisa dibuat sendiri tanpa kode undangan yang sah,
-  atau harus dibuatkan oleh operator yang sudah login.
+  baik saat mendaftar sendiri maupun saat dibuatkan Operator dari dasbor (v5.4.4).
 - Operator melihat jumlah pengamat terdaftar / sedang login / sedang memantau; pengamat tidak bisa.
 - Sandi tidak pernah tersimpan atau tercatat dalam bentuk asli.
 """
@@ -146,9 +146,14 @@ def test_ringkasan_wajib_login_operator(k):
     assert k.get("/api/akun/ringkasan", headers=h).status_code == 403
 
 
-def test_operator_membuat_akun_dari_dasbor(k):
+def test_operator_membuat_akun_dari_dasbor(k, monkeypatch):
     ho = operator(k)
+    # v5.4.4 (audit T7): Operator baru wajib kode undangan administrator, juga bila dibuat dari dasbor.
     r = k.post("/api/akun", headers=ho, json={"nama": "letda_sari", "sandi": SANDI, "peran": "operator"})
+    assert r.status_code == 403 and "letda_sari" not in AKUN
+    monkeypatch.setenv("NS_KODE_OPERATOR", "kode-undangan-uji-999")
+    r = k.post("/api/akun", headers=ho, json={"nama": "letda_sari", "sandi": SANDI, "peran": "operator",
+                                             "kode_operator": "kode-undangan-uji-999"})
     assert r.status_code == 201
     e = next(e for e in LOG.daftar(5) if e["aksi"] == "AKUN_DIBUAT")
     assert e["aktor"] == "operator" and e["detail"]["cara"] == "operator"

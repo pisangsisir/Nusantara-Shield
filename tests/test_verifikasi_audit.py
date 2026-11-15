@@ -158,3 +158,76 @@ def test_alat_berdiri_sendiri_tanpa_kode_aplikasi_dan_tanpa_jaringan():
     for terlarang in ("from app", "import app", "import socket", "import urllib", "import requests",
                       "import httpx", "subprocess"):
         assert terlarang not in sumber, terlarang
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# v5.4.4 (audit T3 dan T9): baris terakhir terpotong, kunci pendek, izin berkas
+# --------------------------------------------------------------------------------------------------------------------
+def potong_ekor(berkas: Path) -> str:
+    teks = berkas.read_text(encoding="utf-8")
+    with berkas.open("a", encoding="utf-8") as f:
+        f.write('{"urutan": 6, "waktu": "2026-11-15T03:')            # listrik padam di tengah penulisan
+    return teks
+
+
+def test_baris_terakhir_terpotong_menghentikan_server_dengan_pesan_jelas_lalu_dikarantina(log, monkeypatch):
+    buku, berkas = log
+    sidik_lama = buku.verifikasi()["hash_terakhir"]
+    utuh = potong_ekor(berkas)
+    with pytest.raises(RuntimeError) as galat:
+        LogAudit()
+    pesan = str(galat.value)
+    assert "baris 6" in pesan and "TERAKHIR" in pesan and "--karantina-ekor" in pesan
+    kode, teks = jalankan(str(berkas), "--karantina-ekor")
+    assert kode == 0 and "[KARANTINA]" in teks and sidik_lama in teks and "5 entri" in teks
+    assert berkas.read_text(encoding="utf-8") == utuh                  # tidak ada entri utuh yang dibuang
+    karantina = list(berkas.parent.glob("audit_log.jsonl.ekor-rusak-*"))
+    assert len(karantina) == 1 and karantina[0].read_text(encoding="utf-8").startswith('{"urutan": 6')
+    assert (karantina[0].stat().st_mode & 0o777) == 0o600
+    assert LogAudit().verifikasi()["hash_terakhir"] == sidik_lama      # server menyala lagi di atas log yang sama
+
+
+def test_karantina_menolak_bila_kerusakan_bukan_sekadar_ekor(log):
+    _, berkas = log
+    b = baris(berkas)
+    b[1] = b[1].replace('"SIMULASI_INSIDEN"', '"LOGIN"')               # entri #2 disunting
+    berkas.write_text("\n".join(b) + "\n", encoding="utf-8")
+    potong_ekor(berkas)
+    sebelum = berkas.read_bytes()
+    kode, teks = jalankan(str(berkas), "--karantina-ekor")
+    assert kode == 1 and "[DITOLAK]" in teks and "laporkan" in teks
+    assert berkas.read_bytes() == sebelum and not list(berkas.parent.glob("*.ekor-rusak-*"))
+
+
+def test_karantina_menolak_baris_terakhir_yang_json_sah(log):
+    _, berkas = log
+    b = baris(berkas)
+    b[-1] = b[-1].replace('"EKSPOR_LAPSIT"', '"LOGOUT"')               # JSON sah, tetapi isinya diubah
+    berkas.write_text("\n".join(b) + "\n", encoding="utf-8")
+    sebelum = berkas.read_bytes()
+    kode, teks = jalankan(str(berkas), "--karantina-ekor")
+    assert kode == 1 and "JSON yang sah" in teks and berkas.read_bytes() == sebelum
+    with pytest.raises(RuntimeError) as galat:                          # server tetap menolak, karena isinya diubah
+        LogAudit()
+    assert "rusak saat dimuat" in str(galat.value)
+
+
+def test_baris_rusak_di_tengah_disebut_bukan_baris_terakhir(log):
+    _, berkas = log
+    b = baris(berkas)
+    b[2] = b[2][:40]
+    berkas.write_text("\n".join(b) + "\n", encoding="utf-8")
+    with pytest.raises(RuntimeError) as galat:
+        LogAudit()
+    assert "baris 3" in str(galat.value) and "TENGAH" in str(galat.value)
+
+
+def test_kunci_audit_pendek_ditolak_dan_berkas_baru_berizin_600(tmp_path, monkeypatch):
+    monkeypatch.setenv("NS_AUDIT_FILE", str(tmp_path / "audit_log.jsonl"))
+    monkeypatch.setenv("NS_AUDIT_KEY", "kunci-pendek")
+    with pytest.raises(RuntimeError) as galat:
+        LogAudit()
+    assert "minimal 32 karakter" in str(galat.value)
+    monkeypatch.setenv("NS_AUDIT_KEY", KUNCI)
+    LogAudit().catat("operator", "LOGIN", {})
+    assert ((tmp_path / "audit_log.jsonl").stat().st_mode & 0o777) == 0o600

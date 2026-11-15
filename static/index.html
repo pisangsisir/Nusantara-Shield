@@ -505,7 +505,7 @@
           <div class="kartu tanpa-isi">
             <div class="gulir">
               <table class="tabel">
-                <thead><tr><th scope="col">Nama</th><th scope="col">Peran</th><th scope="col">Dibuat lewat</th><th scope="col">Status</th></tr></thead>
+                <thead><tr><th scope="col">Nama</th><th scope="col">Peran</th><th scope="col">Dibuat lewat</th><th scope="col">Status</th><th scope="col">Tindakan</th></tr></thead>
                 <tbody id="isi-akun"></tbody>
               </table>
             </div>
@@ -517,8 +517,10 @@
             <label class="bidang"><span>Peran</span>
               <select id="baru-peran"><option value="pengamat">Pengamat</option><option value="operator">Operator</option></select>
             </label>
+            <label class="bidang"><span>Kode undangan administrator (wajib untuk Operator)</span><input id="baru-kode" type="password" maxlength="128" autocomplete="off"></label>
             <button class="tombol utama" type="submit" id="tombol-akun-baru" data-ubah>Tambah</button>
             <p id="pesan-akun-baru" class="pesan galat" role="alert"></p>
+            <p class="redup kecil catatan-akun">Akun Operator baru, dan menonaktifkan atau mengaktifkan akun Operator, memerlukan kode undangan dari administrator. Akun yang dinonaktifkan tidak dihapus; jejaknya tetap di log audit.</p>
           </form>
         </div>
       </section>

@@ -5,6 +5,7 @@
 #     sudo ns-verifikasi-audit
 #     sudo ns-verifikasi-audit --cocokkan <sidik jari dari LAPSIT>
 #     sudo ns-verifikasi-audit --json
+#     sudo ns-verifikasi-audit --karantina-ekor   (hanya bila server menolak menyala karena baris terakhir terpotong)
 # Kunci NS_AUDIT_KEY dibaca dari /etc/nusantara-shield/env lalu diteruskan lewat variabel lingkungan
 # (tidak lewat argumen, jadi tidak terlihat di daftar proses dan tidak dicetak).
 set -eu

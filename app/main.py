@@ -58,7 +58,8 @@ from .data_contoh import (BATAS_JAM_BACKUP, INDEKS_BERITA, INDEKS_INDIKATOR, LOG
 from .keamanan import (KONFIG, MIN_SANDI, SIARAN, Akun, BatasBody, GalatAkun, HeaderKeamanan, akun_dari_token,
                        batasi, buat_token, butuh_izin, cabut_token, daftarkan_akun, kode_operator_sah,
                        pendaftaran_pengamat_terbuka, periksa_sandi, pengguna_saat_ini, pengguna_sesi, ringkasan_akun)
-from .keamanan import cabut_sesi_lain, ganti_sandi as _ganti_sandi
+from .keamanan import KUNCI_LOGIN, PEREDAM_LOGIN_GAGAL, AKUN, cabut_sesi_lain, ubah_status_akun
+from .keamanan import ganti_sandi as _ganti_sandi
 from .delta import beda
 from .siaran import HUB
 from .lapsit import buat_pdf
@@ -193,10 +194,18 @@ class DaftarMasuk(Formulir):
 
 
 class BuatAkunMasuk(Formulir):
-    """Dibuat oleh operator dari dasbor (tanpa kode undangan: operatornya sendiri yang bertanggung jawab)."""
+    """Dibuat Operator dari dasbor. v5.4.4 (audit T7): akun OPERATOR baru tetap wajib kode undangan dari
+    administrator, sehingga Operator tidak bisa melahirkan Operator lain sendirian."""
     nama: str = Field(pattern=POLA_NAMA_AKUN)
     sandi: str = Field(min_length=MIN_SANDI, max_length=128)
     peran: Literal["pengamat", "operator"] = "pengamat"
+    kode_operator: str | None = Field(default=None, max_length=128)
+
+
+class StatusAkunMasuk(Formulir):
+    nama: str = Field(pattern=POLA_NAMA_AKUN)
+    aktif: bool
+    kode_operator: str | None = Field(default=None, max_length=128)
 
 
 class CariMasuk(Formulir):
@@ -285,10 +294,20 @@ def istilah() -> dict:
 
 @app.post("/api/login", dependencies=[Depends(batasi("login"))])
 def login(f: LoginMasuk) -> dict:
+    sisa = KUNCI_LOGIN.sisa_detik(f.nama)
+    if sisa:      # v5.4.4 (audit T5): terkunci = sandi yang benar pun ditolak sampai waktunya habis
+        raise HTTPException(429, f"Akun dikunci sementara karena terlalu banyak sandi salah; coba lagi "
+                                 f"{(sisa + 59) // 60} menit lagi", headers={"Retry-After": str(sisa)})
     akun = periksa_sandi(f.nama, f.sandi)
     if not akun:
-        LOG.catat("tidak-dikenal", "LOGIN_GAGAL", {})  # nama yang dicoba tidak dicatat
+        dikunci = KUNCI_LOGIN.gagal(f.nama)
+        boleh, dilewati = PEREDAM_LOGIN_GAGAL.boleh()
+        if boleh:     # nama yang dicoba tidak dicatat; banjir dari luar diringkas, tidak ditulis satu per satu
+            LOG.catat("tidak-dikenal", "LOGIN_GAGAL", {"tidak_dicatat_sebelumnya": dilewati} if dilewati else {})
+        if dikunci and f.nama in AKUN:   # nama akun yang ADA boleh dicatat: Operator perlu tahu siapa disasar
+            LOG.catat("sistem", "AKUN_DIKUNCI_SEMENTARA", {"nama": f.nama, "menit": KUNCI_LOGIN._aturan()[1] // 60})
         raise HTTPException(401, "Nama atau sandi salah")
+    KUNCI_LOGIN.berhasil(f.nama)
     LOG.catat(akun.nama, "LOGIN", {"peran": akun.peran})
     return {"token": buat_token(akun), "nama": akun.nama, "peran": akun.peran,
             "berlaku_detik": KONFIG.masa_berlaku_token_detik, "wajib_ganti": akun.wajib_ganti}
@@ -343,7 +362,29 @@ def daftar_mandiri(f: DaftarMasuk) -> dict:
 
 @app.post("/api/akun", status_code=201, dependencies=[Depends(batasi("ubah"))])
 def buat_akun_oleh_operator(f: BuatAkunMasuk, akun: Akun = Depends(butuh_izin("kelola_akun"))) -> dict:
+    if f.peran == "operator" and not kode_operator_sah(f.kode_operator):
+        LOG.catat(akun.nama, "AKUN_OPERATOR_DITOLAK", {"nama": f.nama})
+        raise HTTPException(403, "Akun Operator baru memerlukan kode undangan yang sah dari administrator")
     return _buat_akun(f.nama, f.sandi, f.peran, "operator", akun.nama)
+
+
+@app.post("/api/akun/status", dependencies=[Depends(batasi("ubah"))])
+def ubah_status(f: StatusAkunMasuk, akun: Akun = Depends(butuh_izin("kelola_akun"))) -> dict:
+    """v5.4.4 (audit T7): menonaktifkan atau mengaktifkan kembali akun terdaftar. Akun Pengamat cukup
+    oleh Operator; akun Operator wajib kode undangan administrator. Tidak boleh mengubah akun sendiri."""
+    if f.nama == akun.nama:
+        raise HTTPException(409, "Tidak bisa mengubah status akun sendiri")
+    sasaran = AKUN.get(f.nama)
+    if sasaran and sasaran.peran == "operator" and not kode_operator_sah(f.kode_operator):
+        LOG.catat(akun.nama, "STATUS_AKUN_DITOLAK", {"nama": f.nama, "aktif": f.aktif})
+        raise HTTPException(403, "Mengubah status akun Operator memerlukan kode undangan administrator")
+    try:
+        hasil = ubah_status_akun(f.nama, f.aktif)
+    except GalatAkun as e:
+        raise HTTPException(e.kode, e.pesan) from None
+    LOG.catat(akun.nama, "AKUN_DIAKTIFKAN" if f.aktif else "AKUN_DINONAKTIFKAN",
+              {"nama": hasil.nama, "peran": hasil.peran})
+    return {"nama": hasil.nama, "peran": hasil.peran, "aktif": hasil.aktif}
 
 
 @app.get("/api/akun/ringkasan", dependencies=[Depends(batasi("umum"))])
@@ -469,6 +510,31 @@ def mulai_tahan(f: TahanMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict
     return {"token": token, "minimal_ms": round((MIN_TAHAN[f.tujuan] + 0.1) * 1000), "berlaku_detik": UMUR_TAHAN}
 
 
+# --------------------------------------------------------------------------
+# v5.4.4 (audit T1) — ALAT LATIHAN TERPISAH DARI OPERASI. Simulasi, kabar CTI sintetis, latihan deteksi/AI, Drill,
+# mesin waktu, dan Reset demo adalah alat LATIHAN. Administrator posko operasi bisa mematikannya (NS_LATIHAN=0).
+# Reset demo dan mesin waktu juga ditolak selama masih ada data NYATA (insiden atau temuan dari log asli) yang belum
+# ditangani, supaya satu klik latihan tidak pernah menghapus kejadian sungguhan.
+# --------------------------------------------------------------------------
+def latihan_aktif() -> bool:
+    return os.getenv("NS_LATIHAN", "1") == "1"
+
+
+def _wajib_latihan() -> None:
+    if not latihan_aktif():
+        raise HTTPException(403, "Alat latihan dimatikan administrator (NS_LATIHAN=0): posko ini dipakai untuk "
+                                 "operasi sungguhan")
+
+
+def _tolak_bila_data_nyata(akun: Akun, aksi: str) -> None:
+    """Pemanggil WAJIB memegang _kunci_state. Penolakan ikut dicatat di log audit (jejak niat menghapus data)."""
+    alasan = MENARA.data_nyata_aktif(LAYANAN)
+    if alasan:
+        LOG.catat(akun.nama, f"{aksi}_DITOLAK", {"alasan": alasan})
+        raise HTTPException(409, f"Ditolak: {alasan}. Pulihkan insidennya atau triase temuannya dulu; alat latihan "
+                                 "tidak boleh menghapus kejadian sungguhan.")
+
+
 class InsidenTemuanMasuk(Formulir):
     temuan_id: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9._-]+$")
 
@@ -492,6 +558,7 @@ def buka_insiden_dari_temuan(f: InsidenTemuanMasuk, akun: Akun = Depends(butuh_i
 
 @app.post("/api/simulasi", dependencies=[Depends(batasi("ubah"))])
 def simulasi_insiden(f: SimulasiMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
+    _wajib_latihan()
     with _kunci_state:
         hasil = _mulai_insiden(f.layanan_id, f.skenario, f.gangguan_bukti)
     LOG.catat(akun.nama, "SIMULASI_INSIDEN", {"layanan": f.layanan_id, "skenario": f.skenario,
@@ -536,10 +603,11 @@ def pulihkan_layanan(f: LayananMasuk, akun: Akun = Depends(butuh_izin("ubah"))) 
             MENARA.verifikasi_untuk_pemulihan(LAYANAN, f.layanan_id, akun.nama)
         except ValueError as e:
             raise HTTPException(409, str(e)) from None
+        # v5.4.4 (audit T2): jenis insiden ditentukan SEBELUM insiden dikosongkan; dulu selalu terbaca "latihan".
+        jenis_insiden = "Insiden dari temuan log asli" if ins.get("temuan") else "Insiden latihan"
         l["insiden"] = None
         l["jam_sejak_backup"], l["backup_teruji"] = 0, True  # dipulihkan dari cadangan teruji
         MENARA.insiden_ditutup(f.layanan_id)
-        jenis_insiden = "Insiden dari temuan log asli" if l["insiden"] and l["insiden"].get("temuan") else "Insiden latihan"
         MENARA.catat("info", f"{l['nama']} dipulihkan dari cadangan teruji. {jenis_insiden} ditutup.",
                      layanan=f.layanan_id)
         MENARA.ubah()
@@ -583,7 +651,9 @@ def catat_backup(f: BackupMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> di
 def majukan_waktu(f: WaktuMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     """Mesin waktu demo: memajukan jam agar juri bisa melihat cadangan yang
     'menua' berubah dari hijau ke kuning tanpa menunggu sehari penuh."""
+    _wajib_latihan()
     with _kunci_state:
+        _tolak_bila_data_nyata(akun, "MAJUKAN_WAKTU_DEMO")
         for l in LAYANAN.values():
             l["jam_sejak_backup"] = min(l["jam_sejak_backup"] + f.jam, 9999)
         MENARA.catat("sedang", f"Mesin waktu demo: jam dimajukan {f.jam} jam")
@@ -596,7 +666,9 @@ def majukan_waktu(f: WaktuMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> di
 @app.post("/api/reset-demo", dependencies=[Depends(batasi("ubah"))])
 def reset_demo(akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     global LAYANAN
+    _wajib_latihan()
     with _kunci_state:
+        _tolak_bila_data_nyata(akun, "RESET_DEMO")
         LAYANAN = salin_layanan_awal()
         MENARA.reset()
         _TAHAN.clear()
@@ -617,7 +689,7 @@ def telemetri(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
     cadangan (polling) bila siaran langsung terputus."""
     with _kunci_state:
         hasil = MENARA.potret(LAYANAN, _tampilan)
-    return {**hasil, "peran": akun.peran}
+    return {**hasil, "peran": akun.peran, "latihan": latihan_aktif()}
 
 
 def _sse_mentah(jenis: str, json_satu_baris: str, eid: int | None = None) -> str:
@@ -778,6 +850,7 @@ def siarkan_cti(f: CtiMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     Tanpa tombol ini pun berita tetap terbit otomatis secara berkala."""
     if f.berita_id and f.berita_id not in INDEKS_BERITA:
         raise HTTPException(404, "Berita tidak ada di katalog")
+    _wajib_latihan()
     with _kunci_state:
         b = MENARA.siarkan_berita(LAYANAN, f.berita_id)
         hasil = {"id": b["id"], "judul": b["judul"], "korelasi": b.get("korelasi", [])}
@@ -852,6 +925,7 @@ def tutup_peringatan(f: TutupPeringatanMasuk, akun: Akun = Depends(butuh_izin("u
 def latihan_deteksi(f: LatihanDeteksiMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     """Mesin deteksi aturan (app/deteksi.py): putar peristiwa mentah sintetis (login / koneksi). Temuan lahir dari aturan dengan
     ambang terbuka (app/deteksi.py) dan hanya menaikkan status; memutus jaringan tetap keputusan Operator."""
+    _wajib_latihan()
     with _kunci_state:
         try:
             hasil = MENARA.latihan_deteksi(LAYANAN, f.jenis, f.aset_id)
@@ -885,6 +959,7 @@ def impor_log(f: ImporLogMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dic
 def latihan_ai(f: LatihanAIMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     """AI lokal: suntikkan pola lalu lintas tidak wajar (data sintetis) ke satu aset, lalu mesin
     deteksi anomali (Isolation Forest, berjalan di server ini) menilainya. Tidak ada panggilan ke luar."""
+    _wajib_latihan()
     with _kunci_state:
         hasil = MENARA.latihan_ai(LAYANAN, f.aset_id, f.pola)
     LOG.catat(akun.nama, "AI_LATIHAN", {"aset": f.aset_id, "pola": hasil["pola"]})
@@ -914,6 +989,7 @@ def lihat_drill(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
 def mulai_drill(f: DrillMulaiMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     """Log cerita sintetis lewat jalur impor yang sama dengan log asli, lalu insiden latihan di layanan sasaran."""
     k = KATALOG_DRILL[f.kode]
+    _wajib_latihan()
     with _kunci_state:
         if DRILL.aktif:
             raise HTTPException(409, f"Drill {DRILL.aktif['id']} masih berjalan: selesaikan dulu")
@@ -988,7 +1064,7 @@ def verifikasi_audit(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
     return {**LOG.verifikasi(), "titik_periksa": TITIK.ringkasan()}
 
 
-@app.post("/api/saksi", dependencies=[Depends(batasi("pdf"))])
+@app.post("/api/saksi", dependencies=[Depends(batasi("saksi"))])
 def ekspor_saksi(akun: Akun = Depends(butuh_izin("ubah"))) -> Response:
     """Saksi Berjenjang Luring: rantai titik periksa untuk diserahkan ke satuan atasan (tools/saksi.py)."""
     if not TITIK.aktif:
@@ -1003,7 +1079,7 @@ def ekspor_saksi(akun: Akun = Depends(butuh_izin("ubah"))) -> Response:
                     headers={"Content-Disposition": f'attachment; filename="{nama_berkas}"'})
 
 
-@app.post("/api/lapsit", dependencies=[Depends(batasi("pdf"))])
+@app.post("/api/lapsit", dependencies=[Depends(batasi("lapsit"))])
 def ekspor_lapsit(akun: Akun = Depends(butuh_izin("lihat"))) -> Response:
     with _kunci_state:
         data = [_tampilan(l) for l in LAYANAN.values()]

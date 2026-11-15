@@ -1,4 +1,4 @@
-# Nusantara Shield v5.4.3
+# Nusantara Shield v5.4.4
 
 <p align="center"><img src="docs/logo/banner.png" width="100%" alt="Nusantara Shield: perisai berisi Merah Putih, radar dua cincin, peta Nusantara, dan titik ancaman yang terkunci di cincin luar. Mendeteksi, mencegah, membantu merespons. Kartika Cyber Hackathon 2026, Kategori 02 Penangkalan."></p>
 
@@ -9,7 +9,7 @@ Dasbor pusat operasi keamanan siber (SOC) **defensif** untuk Kartika Cyber Hacka
 (bukti → isolasi → LAPSIT, otomatis setelah satu keputusan Operator; perintah ke perangkat masih simulasi).
 *Server* FastAPI + browser Vanilla JS/Canvas, siaran langsung (SSE), dan jejak audit berantai HMAC.
 
-Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bukti tersegel, jalur terputus, dan LAPSIT terbit, dan otaknya (aturan deteksi, AI lokal, korelasi kabar ancaman) berjalan di *server* satuan sendiri, sehingga tidak ikut lumpuh saat koneksi internasional terganggu. Setiap klaim dikunci **485 uji** yang bisa dijalankan ulang siapa pun; angka di dasbor bukan animasi, dan asal setiap angka serta peta lima kriteria penilaian ada di [Proposal §7](docs/01-Proposal-Solusi-Nusantara-Shield.md#7-peta-kriteria-penilaian-dan-asal-angka).
+Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bukti tersegel, jalur terputus, dan LAPSIT terbit, dan otaknya (aturan deteksi, AI lokal, korelasi kabar ancaman) berjalan di *server* satuan sendiri, sehingga tidak ikut lumpuh saat koneksi internasional terganggu. Setiap klaim dikunci **512 uji** yang bisa dijalankan ulang siapa pun; angka di dasbor bukan animasi, dan asal setiap angka serta peta lima kriteria penilaian ada di [Proposal §7](docs/01-Proposal-Solusi-Nusantara-Shield.md#7-peta-kriteria-penilaian-dan-asal-angka).
 
 - **Isolasi tidak pernah otomatis.** Isolasi otomatis terdengar cepat, sampai ia memutus segmen OT karena alarm keliru. Di sini isolasi selalu didahului bukti tersegel dan keputusan Operator; yang diputus jalurnya, genset tetap menyala.
 - **"Tanpa awan" berlaku sampai ke demonya.** Aplikasi dipasang dari paket bersidik jari tanpa internet, lalu seluruh uji dijalankan di mesin itu juga.
@@ -19,6 +19,10 @@ Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bu
 - Berjalan **luring** (tanpa internet): tidak ada CDN, font, atau gambar dari luar.
 - Tidak menyimpan data pribadi; log audit tidak menyimpan alamat IP pengunjung.
 
+**Video demo (YouTube):** https://www.youtube.com/watch?v=kndayn4vALg
+
+<p align="center"><a href="https://www.youtube.com/watch?v=kndayn4vALg"><img src="situs/gambar/thumbnail.jpg" width="70%" alt="Putar video demo Nusantara Shield di YouTube"></a></p>
+
 **Situs *all-in-one* untuk Dewan Juri:** https://pisangsisir.github.io/Nusantara-Shield/ (sumber di `situs/`). Satu halaman berisi cara kerja, Drill Kesiapan, perbandingan, batas yang kami akui, dan semua unduhan (Proposal, Dokumentasi Teknis, dek PDF/PPTX, Panduan Belajar, poster, contoh LAPSIT, contoh log) beserta sidik jari SHA-256-nya.
 
 ## Struktur Repositori
@@ -26,14 +30,14 @@ Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bu
 ```
 app/            kode server: FastAPI, dapur situasi, rantai bukti, LAPSIT, AI lokal
 static/         dasbor (HTML, CSS, JavaScript polos; tanpa pustaka luar atau CDN)
-tests/          492 uji otomatis (pytest), dijalankan dengan ./run_tests.sh
+tests/          512 uji otomatis (pytest), dijalankan dengan ./run_tests.sh
 tools/          alat bantu: pengemasan rilis, paket pasang luring, paket Ubuntu bertanda tangan, verifikasi audit tanpa server
 installer/      pasang.sh, layanan systemd, dan pembungkus verifikasi audit untuk Ubuntu 24.04
 kunci/          kunci PUBLIK rilis (kunci privat tidak pernah ada di repo)
 docs/           Proposal, Dokumentasi Teknis, Panduan Belajar (PDF), contoh LAPSIT dan log, diagram alur, logo
 presentation/   dek presentasi: index.html (satu berkas mandiri, bisa dibuka luring)
 LICENSE         GNU GPL v3.0 (GPL-3.0-only)
-CHANGELOG.md    riwayat versi v1.0 (15 Okt 2026) sampai v5.4.3 (13 Nov 2026)
+CHANGELOG.md    riwayat versi v1.0 (15 Okt 2026) sampai v5.4.4 (15 Nov 2026)
 ```
 
 > **Folder proyek dipindah lalu muncul `cannot execute: No such file or directory` atau `No module named 'numpy'`?**
@@ -56,7 +60,7 @@ CHANGELOG.md    riwayat versi v1.0 (15 Okt 2026) sampai v5.4.3 (13 Nov 2026)
 
 ## 1. Cara menjalankan
 
-**Prasyarat:** Python 3.10 atau lebih baru.
+**Prasyarat:** Python 3.11 atau lebih baru (teruji di 3.11, 3.12, dan 3.13 dengan pustaka versi terbaru pada 15 November 2026).
 
 > **Penting — folder `.venv` tidak ikut repositori/zip.** `.venv` adalah "ruang kerja" Python yang
 > dirakit khusus untuk satu komputer (berisi path dan versi Python komputer itu), sehingga pasti rusak
@@ -67,7 +71,7 @@ CHANGELOG.md    riwayat versi v1.0 (15 Okt 2026) sampai v5.4.3 (13 Nov 2026)
 
 ```bash
 # 1. Masuk ke folder proyek
-cd nusantara-shield-v5.4.3
+cd nusantara-shield-v5.4.4
 
 # 2. Buat ruang kerja Python milik Anda sendiri (sekali saja)
 python3 -m venv .venv
@@ -83,7 +87,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log --no
 ### Windows (PowerShell)
 
 ```powershell
-cd nusantara-shield-v5.4.3
+cd nusantara-shield-v5.4.4
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # CMD: .venv\Scripts\activate.bat
 pip install -r requirements.txt
@@ -117,6 +121,25 @@ Setiap entri dihitung ulang: nomor urut, mata rantai (`hash_sebelumnya`), dan HM
 disebut letaknya (misalnya "Sidik jari entri #2 tidak cocok"). `--cocokkan` memastikan sidik jari yang tercetak
 di LAPSIT ada di rantai, sehingga log yang dipotong di ujungnya juga ketahuan. Kode keluar: 0 utuh, 1 rusak
 atau tidak cocok, 2 tidak bisa memeriksa. Kunci tidak diterima sebagai argumen dan tidak pernah dicetak.
+
+### Latihan terpisah dari operasi, dan log yang tahan listrik padam (v5.4.4)
+
+Hasil audit internal 15 November 2026, tanpa celah kritis atau tinggi:
+- **Reset demo** dan mesin waktu ditolak (409) selama masih ada insiden dari log asli yang belum dipulihkan, atau temuan
+  log asli yang belum dibuka maupun ditriase. Penolakannya tercatat di log audit. Data latihan dan Drill tetap bisa direset.
+- `NS_LATIHAN=0` mematikan semua alat latihan untuk posko operasi; jalur operasi (impor log, insiden dari temuan) tetap jalan.
+- Insiden dari log asli yang dipulihkan kini tercatat "Insiden dari temuan log asli ditutup", bukan "Insiden latihan".
+- Bila listrik padam saat log ditulis, *server* menolak menyala dengan pesan yang jelas, lalu
+  `tools/verifikasi_audit.py --karantina-ekor` (atau `sudo ns-verifikasi-audit --karantina-ekor`) memindahkan HANYA baris
+  terakhir yang terpotong ke berkas karantina beserta SHA-256-nya. Kerusakan di tempat lain tetap ditolak.
+- `NS_AUDIT_KEY` minimal 32 karakter, dan berkas log baru dibuat dengan izin 0600.
+- **Akun terkendali.** Lima sandi salah untuk satu nama dalam 15 menit mengunci nama itu 15 menit, termasuk untuk sandi
+  yang benar (`NS_KUNCI_GAGAL`, `NS_KUNCI_MENIT`); nama yang tidak terdaftar diperlakukan sama. Catatan `LOGIN_GAGAL`
+  dari luar dibatasi 20 per 10 menit, dan yang dilewati dijumlahkan di catatan berikutnya. Jatah laju loket yang butuh
+  login dihitung per akun; LAPSIT dan Berkas Saksi punya jatah sendiri.
+- **Operator lahir dari administrator.** Akun Operator baru, termasuk yang dibuat dari tab **Akun**, wajib membawa kode
+  undangan. Akun bisa **dinonaktifkan** (tidak dihapus): sesinya langsung putus dan jejaknya tetap di log audit. Akun
+  Operator hanya bisa dinonaktifkan atau diaktifkan dengan kode undangan.
 
 ### Tindak lanjut yang disarankan di LAPSIT (v5.4.3)
 
@@ -165,7 +188,7 @@ menerima rekap juga menangkap bila jenjang bawah menulis ulang Buku Saksinya sen
 ### Mengemas zip untuk juri / repositori
 
 ```bash
-python tools/kemas_rilis.py            # → dist/nusantara-shield-v5.4.3.zip (versi dari app/versi.py)
+python tools/kemas_rilis.py            # → dist/nusantara-shield-v5.4.4.zip (versi dari app/versi.py)
 python tools/kemas_rilis.py --periksa  # hanya menampilkan daftar berkas
 ```
 
@@ -181,7 +204,7 @@ Untuk posko yang sama sekali tidak tersambung internet, kode dan seluruh pustaka
 python tools/kemas_luring.py --platform win_amd64 --python 3.12           # posko Windows 64-bit
 python tools/kemas_luring.py --platform macosx_14_0_arm64 --python 3.12   # posko Mac Apple Silicon
 python tools/kemas_luring.py                                              # posko sama dengan komputer ini
-#    → dist/nusantara-shield-v5.4.3-luring-<platform>.zip + dua sidik jari untuk berita acara
+#    → dist/nusantara-shield-v5.4.4-luring-<platform>.zip + dua sidik jari untuk berita acara
 
 # 2) Di posko tanpa internet: ekstrak zip, masuk ke foldernya, lalu
 python pasang_luring.py --periksa-saja    # cocokkan sidik jari SHA256SUMS dengan berita acara
@@ -206,13 +229,13 @@ sidik jari kunci (berita acara) → SHA256SUMS.sig (Ed25519) → SHA256SUMS → 
 python3 tools/kunci_rilis.py buat
 # Setiap rilis (pohon kerja git harus bersih):
 python3 tools/kemas_installer.py susun                         # payload + manifest + SHA256SUMS
-python3 tools/kunci_rilis.py tandatangani dist/nusantara-shield-5.4.3-ubuntu24.04-amd64/SHA256SUMS
-python3 tools/kemas_installer.py bungkus dist/nusantara-shield-5.4.3-ubuntu24.04-amd64
-#   → dist/nusantara-shield-5.4.3-ubuntu24.04-amd64.tar + SIDIK-JARI-PAKET-<tanggal>-v5.4.3.txt
+python3 tools/kunci_rilis.py tandatangani dist/nusantara-shield-5.4.4-ubuntu24.04-amd64/SHA256SUMS
+python3 tools/kemas_installer.py bungkus dist/nusantara-shield-5.4.4-ubuntu24.04-amd64
+#   → dist/nusantara-shield-5.4.4-ubuntu24.04-amd64.tar + SIDIK-JARI-PAKET-<tanggal>-v5.4.4.txt
 
 # Di Ubuntu 24.04 tanpa internet (langkah lengkap ada di BACA-SAYA.txt dalam paket):
-sha256sum nusantara-shield-5.4.3-ubuntu24.04-amd64.tar      # cocokkan dengan berita acara
-tar -xf nusantara-shield-5.4.3-ubuntu24.04-amd64.tar && cd nusantara-shield-5.4.3-ubuntu24.04-amd64
+sha256sum nusantara-shield-5.4.4-ubuntu24.04-amd64.tar      # cocokkan dengan berita acara
+tar -xf nusantara-shield-5.4.4-ubuntu24.04-amd64.tar && cd nusantara-shield-5.4.4-ubuntu24.04-amd64
 openssl pkeyutl -verify -pubin -inkey kunci-publik-rilis.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig
 sudo sh pasang.sh            # --uji: jalankan seluruh uji dulu · --kembali · --hapus · --bantuan
 ```
@@ -231,14 +254,18 @@ sudo sh pasang.sh            # --uji: jalankan seluruh uji dulu · --kembali · 
 | Peran | Boleh | Cara mendapatkan akun |
 | --- | --- | --- |
 | **Pengamat** | Melihat seluruh dasbor | Bawaan `pengamat`, **atau daftar sendiri** lewat "Buat akun" di halaman masuk |
-| **Operator** | Melihat + memicu latihan, isolasi, pemulihan, mengelola akun | Bawaan `operator`, **atau** daftar sendiri dengan **kode undangan** (`NS_KODE_OPERATOR`), **atau** dibuatkan Operator lain dari tab **Akun** |
+| **Operator** | Melihat + memicu latihan, isolasi, pemulihan, mengelola akun | Bawaan `operator`, **atau** daftar sendiri dengan **kode undangan** (`NS_KODE_OPERATOR`), **atau** dibuatkan dari tab **Akun** dengan kode undangan yang sama |
 
 - Nama akun 3–20 karakter (huruf kecil, angka, `_`, diawali huruf); kata sandi minimal 12 karakter dan
   tidak boleh memuat nama akun. Sandi disimpan sebagai hash PBKDF2 (200.000 putaran) + garam acak.
 - Tanpa `NS_KODE_OPERATOR`, pendaftaran Operator mandiri **tertutup**: akun yang bisa memutus jaringan
   tidak boleh dicetak sendiri oleh siapa pun.
 - Pendaftaran dibatasi 5 kali per 5 menit per alamat. `NS_DAFTAR_PENGAMAT=0` menutup pendaftaran Pengamat; pemasang produksi (`pasang.sh`) menulisnya bawaan sejak v5.4.1.
-- Pengamat boleh mencetak LAPSIT (pimpinan memang pembaca LAPSIT). Akun belum bisa dinonaktifkan dari dasbor (peta jalan).
+- Akun Operator selalu lahir dari kode undangan administrator, baik mendaftar sendiri maupun dibuatkan dari tab **Akun**, dan tercatat di log audit (`AKUN_DIBUAT`). Operator tidak bisa melahirkan Operator lain sendirian (v5.4.4).
+- Akun terdaftar bisa dinonaktifkan dan diaktifkan kembali dari tab **Akun** (`AKUN_DINONAKTIFKAN`, `AKUN_DIAKTIFKAN`); akun Operator memerlukan kode undangan. Akun bawaan dikelola lewat berkas pengaturan *server*.
+- Lima sandi salah untuk satu nama mengunci nama itu sementara (`AKUN_DIKUNCI_SEMENTARA`).
+- `NS_LATIHAN=0` mematikan semua alat latihan (simulasi, kabar CTI sintetis, latihan deteksi dan AI, Drill, mesin waktu, **Reset demo**) untuk posko yang dipakai operasi sungguhan. Bawaan `1` (v5.4.4).
+- Pengamat boleh mencetak LAPSIT (pimpinan memang pembaca LAPSIT).
 - **Tab Akun (khusus Operator)** menampilkan jumlah Pengamat **terdaftar**, **sedang login**, dan
   **sedang memantau** dasbor (siaran terbuka), diperbarui otomatis tiap 5 detik, plus formulir tambah akun.
 
@@ -391,7 +418,7 @@ kelompok muncul setiap kali pytest pindah bagian, dan di akhir tampil ringkasan 
 Contoh memilih sebagian: `./run_tests.sh -k akun`, `./run_tests.sh tests/test_rantai_bukti.py`,
 `./run_tests.sh --lf` (ulangi yang gagal). **Jangan memakai `-q`** — opsi itu menyembunyikan nama uji.
 
-**Total: 492 uji** dalam 24 kelompok. Di akhir `./run_tests.sh`, uji yang lulus juga diringkas **per aturan doktrin** (Tangkal lebih dulu 135 · Manusia memutuskan 155, termasuk drill kesiapan dan tindak lanjut LAPSIT · Bukti dulu, baru putus 37 · Jejak tidak bisa ditulis ulang 62 · Luring dan paket tepercaya 32 · pendukung 71), karena jumlah uji sendiri bukan ukuran mutu.
+**Total: 512 uji** dalam 26 kelompok. Di akhir `./run_tests.sh`, uji yang lulus juga diringkas **per aturan doktrin** (Tangkal lebih dulu 135 · Manusia memutuskan 170, termasuk drill kesiapan, tindak lanjut LAPSIT, pemisahan latihan dari operasi, dan akun terkendali · Bukti dulu, baru putus 37 · Jejak tidak bisa ditulis ulang 67 · Luring dan paket tepercaya 32 · pendukung 71), karena jumlah uji sendiri bukan ukuran mutu.
 
 **Keamanan & akses** — `tests/test_keamanan.py` (38 uji)
 - Semua loket menolak permintaan tanpa login; token palsu & sandi salah ditolak; logout mencabut token
@@ -515,6 +542,16 @@ Contoh memilih sebagian: `./run_tests.sh -k akun`, `./run_tests.sh tests/test_ra
 - Semua jalur pemutus: aksi gabungan, tindakan pemutus satuan, centang manual langkah pemutus, isolasi darurat (1,5 detik)
 - Lama tahan tercatat di log audit; token dibuang saat reset; batas 200 token
 
+**Latihan terpisah dari operasi** — `tests/test_latihan_terpisah.py` (5 uji)
+- Reset demo dan mesin waktu ditolak selama insiden atau temuan log asli belum ditangani; penolakan tercatat di log audit
+- Data latihan dan Drill tetap boleh direset; `NS_LATIHAN=0` mematikan semua alat latihan tanpa mengganggu jalur operasi
+- Insiden dari log asli yang dipulihkan tidak disebut "latihan"
+
+**Akun terkendali** — `tests/test_akun_terkendali.py` (10 uji)
+- Lima sandi salah mengunci nama itu, termasuk untuk sandi yang benar; nama tak terdaftar diperlakukan sama
+- Banjir `LOGIN_GAGAL` dari luar diringkas, tidak ditulis satu per satu; jatah laju per akun; LAPSIT dan Saksi tidak berebut jatah
+- Operator baru wajib kode undangan, juga dari dasbor; akun dinonaktifkan (tidak dihapus), sesinya langsung putus, status bertahan setelah *server* menyala ulang
+
 **Tindak lanjut LAPSIT** — `tests/test_tindak_lanjut.py` (7 uji)
 - Kondisi rutin: saran cadangan berdasar umur dan status uji pulih, tanpa butir SEGERA
 - Doktrin: insiden baru → amankan bukti; bukti disegel → selesaikan pemutus; terisolasi → kontinjensi, uji pulih, serahkan bukti
@@ -553,7 +590,8 @@ dibatasi lajunya dan dicatat di log audit.
 | --- | --- | --- |
 | `POST /api/login` · `POST /api/logout` | publik · semua | Masuk (token 8 jam) / keluar |
 | `POST /api/akun/daftar` | publik | Daftar mandiri `{nama, sandi, peran, kode_operator?}` |
-| `POST /api/akun` | Operator | Operator membuat akun `{nama, sandi, peran}` |
+| `POST /api/akun` | Operator | Operator membuat akun `{nama, sandi, peran, kode_operator?}`; Operator baru wajib kode undangan |
+| `POST /api/akun/status` | Operator | Menonaktifkan atau mengaktifkan akun terdaftar `{nama, aktif, kode_operator?}`; akun Operator wajib kode undangan |
 | `GET /api/akun/ringkasan` | Operator | Jumlah & daftar akun (terdaftar / login / memantau) |
 | `GET /api/telemetri` · `GET /api/telemetri/siaran` | semua | Potret situasi · siaran langsung SSE (tambalan delta) |
 | `POST /api/simulasi` | Operator | Picu latihan `{layanan_id, skenario, gangguan_bukti?}` |
@@ -575,7 +613,8 @@ dibatasi lajunya dan dicatat di log audit.
 | `POST /api/saksi` | Operator | Berkas Saksi (rantai titik periksa) untuk satuan atasan; 409 di mode demo |
 | `POST /api/insiden/dari-temuan` | Operator | Buka insiden dari temuan log asli (aset, kronologi, sidik jari berkas dari temuan) |
 | `POST /api/tahan` | Operator | Token tahan sekali pakai saat tombol pemutus mulai ditahan; tanpanya pemutusan ditolak 428 |
-| `POST /api/indikator/cari`, `/api/backup/catat`, `/api/demo/majukan-waktu`, `/api/reset-demo` | campuran | Alat Operator |
+| `POST /api/indikator/cari`, `/api/backup/catat` | campuran | Alat Operator |
+| `POST /api/demo/majukan-waktu`, `/api/reset-demo` | Operator | Alat latihan; mati bila `NS_LATIHAN=0`, dan ditolak 409 selama ada insiden atau temuan log asli yang belum ditangani (v5.4.4) |
 | `GET /api/health` · `GET /api/istilah` | publik | Status minimal · kamus label |
 
 ---
@@ -586,8 +625,8 @@ dibatasi lajunya dan dicatat di log audit.
 | --- | --- | --- |
 | Autentikasi | Token acak 8 jam; *server* hanya menyimpan hash token; sandi PBKDF2 200.000 putaran | `app/keamanan.py` |
 | Otorisasi | Peran `pengamat` (lihat) dan `operator` (lihat, ubah, kelola akun) | `app/keamanan.py` |
-| Pendaftaran aman | Operator hanya dengan kode undangan atau oleh Operator; pembatasan laju | `app/keamanan.py`, `app/main.py` |
-| Batas laju | Login 5/menit, daftar 5/5 menit, ubah 30/menit, PDF 5/menit, baca 120/menit | `app/keamanan.py` |
+| Pendaftaran aman | Operator hanya dengan kode undangan, juga bila dibuat dari dasbor; akun bisa dinonaktifkan; kunci sementara per nama setelah 5 sandi salah | `app/keamanan.py`, `app/main.py` |
+| Batas laju | Login 5/menit dan daftar 5/5 menit per alamat; setelah login dihitung per akun: ubah 30/menit, LAPSIT 5/menit, Berkas Saksi 5/menit, baca 120/menit | `app/keamanan.py` |
 | Batas ukuran | Kiriman > 16 KB ditolak di middleware ASGI sebelum router; impor log ≈2,6 MB hanya dengan token sah | `app/keamanan.py` |
 | Header keamanan | CSP ketat, nosniff, anti-iframe, no-referrer, HSTS bila HTTPS | `app/keamanan.py` |
 | Validasi input | Pydantic `extra="forbid"`, daftar nilai tetap, batas panjang | `app/main.py` |
@@ -609,7 +648,7 @@ Model ancaman terhadap posko itu sendiri beserta batasnya ada di Dokumentasi Tek
 app/main.py           loket-loket API
 app/keamanan.py       akun, pendaftaran, token, peran, batas laju, middleware
 app/audit.py          buku berantai HMAC (dipakai log audit & Buku Rantai Bukti)
-app/bukti.py          brankas bukti, SHA-256, berita acara
+app/bukti.py          brankas bukti (simulasi di memori), SHA-256, berita acara
 app/telemetri.py      "dapur": topologi, dampak skenario, SOAR, radar, CTI, kunci urutan
 app/ai_anomali.py     AI lokal: Isolation Forest (scikit-learn), dilatih & dijalankan di server ini
 app/siaran.py         Hub siaran tunggal
@@ -626,7 +665,7 @@ static/peta.js        Peta Ancaman Global (Canvas)
 static/penjadwal.js   satu mesin animasi berbasis visibilitas
 static/style.css      tema gelap + aksen hijau neon
 docs/                 diagram alur (sumber Mermaid + SVG)
-tests/                492 uji otomatis (lihat bagian 6)
+tests/                512 uji otomatis (lihat bagian 6)
 tools/kemas_rilis.py  pembuat zip rilis bersih
 tools/bangun_situs.py  membangun unduhan situs (PDF dari Markdown, dek PDF/PPTX) dan menulis sidik jarinya
 situs/                situs statis (GitHub Pages): huruf disimpan sendiri, tanpa CDN
@@ -653,7 +692,7 @@ pytest.ini            pengaturan tampilan pytest
 
 **Status fitur — jujur dan tegas.**
 
-| Sudah berjalan (purwarupa v5.4.3) | Belum dibangun (peta jalan: Mode Hybrid dan eskalasi) |
+| Sudah berjalan (purwarupa v5.4.4) | Belum dibangun (peta jalan: Mode Hybrid dan eskalasi) |
 | --- | --- |
 | Operasi luring penuh di 1 satuan/RS (*on-premise*) | Pengiriman LAPSIT otomatis berjenjang ke Sansidam (Kodam) dan Kartika CSIRT (Pussiberad) |
 | Peran Pengamat dan Operator | Akses dan tampilan lintas satuan untuk pemantauan serentak di Mabes |

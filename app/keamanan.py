@@ -87,6 +87,7 @@ class Akun:
     dibuat: str = ""
     asal: str = "bawaan"      # bawaan (dari environment) | mandiri | kode_undangan | operator
     wajib_ganti: bool = False  # True = sandi awal dari pemasang; hanya boleh mengganti sandi atau keluar
+    aktif: bool = True         # v5.4.4: False = dinonaktifkan; tidak bisa login, sesinya dicabut, catatannya tetap ada
 
 
 def _muat_akun() -> dict[str, Akun]:
@@ -165,7 +166,7 @@ def _simpan_akun() -> None:
     if not berkas:
         return
     isi = {a.nama: {"peran": a.peran, "garam": a.garam.hex(), "hash": a.hash_sandi.hex(),
-                    "dibuat": a.dibuat, "asal": a.asal}
+                    "dibuat": a.dibuat, "asal": a.asal, **({} if a.aktif else {"nonaktif": True})}
            for a in AKUN.values() if a.asal != "bawaan"}
     # Akun bawaan yang sudah mengganti sandinya: hanya garam + hash pengganti (sandi env tidak berlaku lagi).
     diganti = {a.nama: {"garam": a.garam.hex(), "hash": a.hash_sandi.hex()}
@@ -195,7 +196,7 @@ def muat_akun_terdaftar(berkas: Path | None = None) -> int:
             if nama in AKUN or d.get("peran") not in PERAN_IZIN or not POLA_NAMA.match(nama):
                 continue
             AKUN[nama] = Akun(nama, d["peran"], bytes.fromhex(d["garam"]), bytes.fromhex(d["hash"]),
-                              d.get("dibuat", ""), d.get("asal", "mandiri"))
+                              d.get("dibuat", ""), d.get("asal", "mandiri"), aktif=not d.get("nonaktif", False))
             n += 1
     return n
 
@@ -254,7 +255,117 @@ def periksa_sandi(nama: str, sandi: str) -> Akun | None:
     garam = akun.garam if akun else _GARAM_PALSU
     target = akun.hash_sandi if akun else _HASH_PALSU
     cocok = hmac.compare_digest(_hash_sandi(sandi, garam), target)
-    return akun if (akun and cocok) else None
+    return akun if (akun and cocok and akun.aktif) else None
+
+
+def ubah_status_akun(nama: str, aktif: bool) -> Akun:
+    """v5.4.4 (audit T7): menonaktifkan atau mengaktifkan kembali akun TERDAFTAR. Akun tidak dihapus,
+    agar jejak siapa pernah memegang peran apa tetap utuh. Akun bawaan dikelola lewat berkas env server.
+    Pemeriksaan HAK (siapa boleh) dilakukan di loket."""
+    with _kunci_akun:
+        akun = AKUN.get(nama)
+        if not akun:
+            raise GalatAkun(404, "Akun tidak ditemukan")
+        if akun.asal == "bawaan":
+            raise GalatAkun(409, "Akun bawaan dikelola lewat berkas pengaturan server, bukan dari dasbor")
+        akun.aktif = aktif
+        _simpan_akun()
+    if not aktif:
+        with _kunci_sesi:
+            for h in [h for h, (n, _) in _sesi.items() if n == nama]:
+                del _sesi[h]
+    return akun
+
+
+# --------------------------------------------------------------------------
+# PENGUNCIAN PER AKUN (v5.4.4, audit T5)
+# --------------------------------------------------------------------------
+# Batas laju per alamat IP saja bisa diakali dengan menebak dari banyak komputer. Penguncian ini
+# menghitung kegagalan per NAMA yang dicoba: 5 kali gagal dalam 15 menit → nama itu dikunci 15 menit,
+# termasuk untuk sandi yang benar. Nama yang tidak terdaftar dikunci dengan cara yang sama, sehingga
+# jawaban server tidak membocorkan nama mana yang ada. Disimpan di memori saja.
+class PenguncianLogin:
+    MAKS_NAMA = 5000
+
+    def __init__(self) -> None:
+        self._gagal: dict[str, deque] = defaultdict(deque)
+        self._sampai: dict[str, float] = {}
+        self._kunci = threading.Lock()
+
+    @staticmethod
+    def _aturan() -> tuple[int, int]:
+        return int(os.getenv("NS_KUNCI_GAGAL", "5")), int(os.getenv("NS_KUNCI_MENIT", "15")) * 60
+
+    def sisa_detik(self, nama: str) -> int:
+        with self._kunci:
+            sampai = self._sampai.get(nama, 0.0)
+            sisa = sampai - time.monotonic()
+            if sisa <= 0:
+                self._sampai.pop(nama, None)
+                return 0
+            return int(sisa) + 1
+
+    def gagal(self, nama: str) -> bool:
+        """Mencatat satu kegagalan. True bila kegagalan ini membuat nama itu terkunci."""
+        batas, jendela = self._aturan()
+        sekarang = time.monotonic()
+        with self._kunci:
+            if len(self._gagal) >= self.MAKS_NAMA and nama not in self._gagal:
+                self._gagal.pop(next(iter(self._gagal)))        # buang yang paling lama tercatat
+            antre = self._gagal[nama]
+            while antre and antre[0] <= sekarang - jendela:
+                antre.popleft()
+            antre.append(sekarang)
+            if len(antre) >= batas:
+                self._sampai[nama] = sekarang + jendela
+                antre.clear()
+                return True
+            return False
+
+    def berhasil(self, nama: str) -> None:
+        with self._kunci:
+            self._gagal.pop(nama, None)
+
+    def reset(self) -> None:
+        with self._kunci:
+            self._gagal.clear()
+            self._sampai.clear()
+
+
+KUNCI_LOGIN = PenguncianLogin()
+
+
+class PeredamCatatan:
+    """Membatasi berapa banyak catatan dari pihak yang BELUM login (mis. LOGIN_GAGAL) yang ditulis ke
+    log audit, agar log tidak bisa dibanjiri dari luar. Yang tidak ditulis tetap dihitung dan jumlahnya
+    dilaporkan pada catatan berikutnya yang ditulis, jadi tidak ada yang hilang tanpa jejak."""
+
+    def __init__(self, batas: int = 20, jendela_detik: int = 600) -> None:
+        self.batas, self.jendela = batas, jendela_detik
+        self._waktu: deque = deque()
+        self._dilewati = 0
+        self._kunci = threading.Lock()
+
+    def boleh(self) -> tuple[bool, int]:
+        """(boleh_ditulis, jumlah_yang_dilewati_sebelumnya)."""
+        sekarang = time.monotonic()
+        with self._kunci:
+            while self._waktu and self._waktu[0] <= sekarang - self.jendela:
+                self._waktu.popleft()
+            if len(self._waktu) >= self.batas:
+                self._dilewati += 1
+                return False, 0
+            self._waktu.append(sekarang)
+            dilewati, self._dilewati = self._dilewati, 0
+            return True, dilewati
+
+    def reset(self) -> None:
+        with self._kunci:
+            self._waktu.clear()
+            self._dilewati = 0
+
+
+PEREDAM_LOGIN_GAGAL = PeredamCatatan()
 
 
 # --------------------------------------------------------------------------
@@ -304,7 +415,8 @@ def akun_dari_token(token: str) -> Akun | None:
         if data and data[1] < time.time():
             _sesi.pop(kunci, None)  # token kedaluwarsa dibuang
             data = None
-    return AKUN[data[0]] if data else None
+    akun = AKUN.get(data[0]) if data else None
+    return akun if (akun and akun.aktif) else None
 
 
 def pengguna_sesi(
@@ -368,10 +480,10 @@ def ringkasan_akun() -> dict:
     daftar = []
     for a in sorted(AKUN.values(), key=lambda a: (a.peran, a.nama)):
         daftar.append({"nama": a.nama, "peran": a.peran, "asal": a.asal, "dibuat": a.dibuat or None,
-                       "sesi": sesi.get(a.nama, 0), "siaran": SIARAN.jumlah(a.nama)})
+                       "aktif": a.aktif, "sesi": sesi.get(a.nama, 0), "siaran": SIARAN.jumlah(a.nama)})
     hitung = {}
     for peran in PERAN_IZIN:
-        milik = [d for d in daftar if d["peran"] == peran]
+        milik = [d for d in daftar if d["peran"] == peran and d["aktif"]]
         hitung[peran] = {"terdaftar": len(milik), "aktif": sum(1 for d in milik if d["sesi"]),
                          "memantau": sum(1 for d in milik if d["siaran"])}
     return {"hitung": hitung, "akun": daftar,
@@ -384,10 +496,14 @@ def _uji_reset_akun() -> None:
     with _kunci_akun:
         for nama in [n for n, a in AKUN.items() if a.asal != "bawaan"]:
             del AKUN[nama]
+        for a in AKUN.values():
+            a.aktif = True
         for nama, (garam, hash_sandi, wajib) in _BAWAAN_AWAL.items():
             AKUN[nama].garam, AKUN[nama].hash_sandi, AKUN[nama].wajib_ganti = garam, hash_sandi, wajib
     with _kunci_sesi:
         _sesi.clear()
+    KUNCI_LOGIN.reset()
+    PEREDAM_LOGIN_GAGAL.reset()
 
 
 def butuh_izin(izin: str):
@@ -432,18 +548,33 @@ ATURAN_LAJU = {
     "login": (5, 60),     # tebak sandi paling banyak 5x per menit
     "daftar": (5, 300),   # Fase 5: pembuatan akun mandiri paling banyak 5x per 5 menit per alamat
     "ubah": (30, 60),     # tindakan yang mengubah data
-    "pdf": (5, 60),       # membuat PDF cukup berat
+    "lapsit": (5, 60),    # membuat PDF LAPSIT cukup berat
+    "saksi": (5, 60),     # v5.4.4 (audit T6): Berkas Saksi punya jatah sendiri, tidak berebut dengan LAPSIT
     "impor": (6, 60),     # impor log luring: berkas sampai 2 MB, dibatasi lebih ketat
     "umum": (120, 60),    # baca biasa
 }
+
+
+EMBER_TANPA_LOGIN = {"login", "daftar"}
+
+
+def _kunci_laju(request: Request, ember: str) -> str:
+    """v5.4.4 (audit T6): loket yang butuh login dihitung per AKUN, bukan per alamat IP, sehingga
+    beberapa Operator di balik satu alamat (NAT posko) tidak saling menghabiskan jatah, dan satu akun
+    tidak bisa menghindari batas dengan berganti alamat. Token yang tidak sah → dihitung per IP."""
+    ip = request.client.host if request.client else "tanpa-ip"
+    if ember in EMBER_TANPA_LOGIN:
+        return f"ip:{ip}"
+    jenis, _, token = request.headers.get("authorization", "").partition(" ")
+    akun = akun_dari_token(token) if jenis.lower() == "bearer" and token else None
+    return f"akun:{akun.nama}" if akun else f"ip:{ip}"
 
 
 def batasi(ember: str):
     batas, jendela = ATURAN_LAJU[ember]
 
     def gerbang(request: Request) -> None:
-        ip = request.client.host if request.client else "tanpa-ip"
-        if not PEMBATAS.izinkan(ip, ember, batas, jendela):
+        if not PEMBATAS.izinkan(_kunci_laju(request, ember), ember, batas, jendela):
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
                                 "Terlalu banyak permintaan, coba lagi sebentar lagi",
                                 headers={"Retry-After": str(jendela)})
