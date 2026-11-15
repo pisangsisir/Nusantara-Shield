@@ -1,0 +1,113 @@
+# Membangun aplikasi siap-klik (Python dan semua pustaka di dalam satu berkas) di mesin Windows, macOS, dan Linux
+# sungguhan, menguji masing-masing (paket/uji_asap.py), lalu:
+#   - saat rilis diterbitkan: menempelkan berkasnya ke rilis itu, beserta SHA256SUMS-aplikasi.txt;
+#   - saat dijalankan manual dengan tag: menempelkannya ke rilis yang sudah terbit itu;
+#   - saat cabang paket/** didorong atau dijalankan manual tanpa tag: menyimpannya sebagai artefak untuk diperiksa.
+# Berkas ini tidak ditandatangani sertifikat pengembang berbayar; paket pasang luring Ed25519 tetap jalur posko.
+name: Paket aplikasi siap-klik
+on:
+  release:
+    types: [published]
+  push:
+    branches: ["paket/**"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag rilis yang sudah terbit untuk ditempeli (mis. v5.4.4). Kosongkan untuk artefak saja."
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: paket-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PYTHONIOENCODING: utf-8
+jobs:
+  bangun:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            nama: Nusantara-Shield-Windows.exe
+            opsional: false
+          - os: macos-latest
+            nama: Nusantara-Shield-macOS-AppleSilicon.dmg
+            opsional: false
+          - os: macos-15-intel
+            nama: Nusantara-Shield-macOS-Intel.dmg
+            opsional: true          # runner Mac Intel bisa sudah tidak tersedia; kegagalannya tidak menahan rilis
+          - os: ubuntu-22.04
+            nama: Nusantara-Shield-Linux-x86_64.tar.gz
+            opsional: false
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.opsional }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pasang perlengkapan
+        run: |
+          python -m pip install --upgrade pip
+          # --only-binary: pakai paket jadi saja. Kompilasi ulang (mis. cryptography di Mac Intel) mengikat pustaka ke
+          # OpenSSL sistem yang bentrok dengan OpenSSL bawaan Python di dalam berkas siap-klik.
+          python -m pip install --only-binary=cryptography,cffi,numpy,scipy,scikit-learn -r requirements.txt "pyinstaller>=6.10"
+      - name: Bungkus dengan PyInstaller
+        run: pyinstaller --noconfirm --clean --log-level WARN paket/nusantara-shield.spec
+      - name: Uji asap (Windows)
+        if: runner.os == 'Windows'
+        run: python paket/uji_asap.py dist/Nusantara-Shield.exe
+      - name: Uji asap (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: python paket/uji_asap.py dist/Nusantara-Shield
+      - name: Kemas (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir -p keluaran
+          cp dist/Nusantara-Shield.exe "keluaran/${{ matrix.nama }}"
+      - name: Kemas (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p keluaran dmg
+          cp dist/Nusantara-Shield "dmg/Nusantara Shield"
+          cp paket/BACA-SAYA.txt dmg/BACA-SAYA.txt
+          hdiutil create -volname "Nusantara Shield" -srcfolder dmg -ov -format UDZO "keluaran/${{ matrix.nama }}"
+      - name: Kemas (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p keluaran Nusantara-Shield
+          cp dist/Nusantara-Shield paket/BACA-SAYA.txt Nusantara-Shield/
+          tar -czf "keluaran/${{ matrix.nama }}" Nusantara-Shield
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.nama }}
+          path: keluaran/${{ matrix.nama }}
+          if-no-files-found: error
+          retention-days: 14
+
+  tempel:
+    needs: bangun
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: keluaran
+          merge-multiple: true
+      - name: Sidik jari SHA-256
+        run: |
+          cp paket/BACA-SAYA.txt keluaran/BACA-SAYA-aplikasi.txt
+          cd keluaran && sha256sum Nusantara-Shield-* BACA-SAYA-aplikasi.txt > SHA256SUMS-aplikasi.txt && cat SHA256SUMS-aplikasi.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHA256SUMS-aplikasi.txt
+          path: keluaran/SHA256SUMS-aplikasi.txt
+      - name: Tempel ke rilis
+        if: github.event_name == 'release' || inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$TAG" keluaran/* --clobber --repo "${{ github.repository }}"

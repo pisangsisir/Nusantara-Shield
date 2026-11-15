@@ -43,7 +43,7 @@
   <div class="kepala-isi">
     <a class="merek" href="#isi"><img src="gambar/simbol.svg" alt="" width="32" height="32"><span>Nusantara Shield</span></a>
     <nav aria-label="Bagian halaman">
-      <a href="#masalah">Masalah</a><a href="#doktrin">Doktrin</a><a href="#cara-kerja">Cara kerja</a>
+      <a href="#coba">Coba</a><a href="#masalah">Masalah</a><a href="#doktrin">Doktrin</a><a href="#cara-kerja">Cara kerja</a>
       <a href="#layar">Layar asli</a><a href="#drill">Drill</a><a href="#sensor">Sensor</a><a href="#periksa">Unduh</a>
     </nav>
     <a class="tombol kecil utama" href="#periksa">Periksa karya</a>
@@ -59,7 +59,8 @@
       <p class="pengantar">Pertahanan siber untuk aset IT dan OT satuan TNI AD, dari rumah sakit Kesdam sampai genset ruang ICU. Memperingatkan sebelum serangan, memutus jalur penyerang ≈1,2 detik setelah Operator memutuskan, dan tidak pernah menghapus barang bukti.</p>
       <p class="semboyan">Mesin mempercepat. Manusia memutuskan.</p>
       <div class="aksi">
-        <a class="tombol utama" href="#periksa"><svg class="ik"><use href="#i-unduh"/></svg>Unduh dan periksa</a>
+        <a class="tombol utama" href="#coba"><svg class="ik"><use href="#i-unduh"/></svg>Coba aplikasinya</a>
+        <a class="tombol" href="#periksa"><svg class="ik"><use href="#i-dokumen"/></svg>Dokumen</a>
         <a class="tombol" href="https://github.com/pisangsisir/Nusantara-Shield"><svg class="ik"><use href="#i-server"/></svg>Kode di GitHub</a>
         <a class="tombol" href="#video" id="tombol-video" hidden><svg class="ik"><use href="#i-petir"/></svg>Tonton video</a>
       </div>
@@ -95,6 +96,31 @@
     <span>LAPSIT terbit otomatis</span><span>Pemulihan terkunci</span><span>Log audit HMAC berantai</span>
     <span>Titik periksa Ed25519</span><span>Paket bertanda tangan</span><span>Drill Kesiapan bernilai</span>
   </div></div>
+
+  <!-- ============================================================ COBA -->
+  <section class="bagian" id="coba">
+    <p class="nomor">00 · Coba</p>
+    <h2>Coba tanpa memasang apa pun.</h2>
+    <div class="coba">
+      <p class="label-hud">Satu berkas · klik dua kali · Python dan semua pustaka sudah di dalamnya</p>
+      <div class="coba-pilihan">
+        <a class="tombol utama" href="https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-Windows.exe"><svg class="ik"><use href="#i-unduh"/></svg>Windows (.exe) · 74 MB</a>
+        <a class="tombol utama" href="https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-macOS-AppleSilicon.dmg"><svg class="ik"><use href="#i-unduh"/></svg>macOS Apple Silicon (.dmg) · 51 MB</a>
+        <a class="tombol utama" href="https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-macOS-Intel.dmg"><svg class="ik"><use href="#i-unduh"/></svg>macOS Intel (.dmg) · 56 MB</a>
+        <a class="tombol utama" href="https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-Linux-x86_64.tar.gz"><svg class="ik"><use href="#i-unduh"/></svg>Linux x86-64 (.tar.gz) · 97 MB</a>
+      </div>
+      <ol class="coba-langkah">
+        <li><b>Klik dua kali</b> berkasnya. Jendela terminal terbuka sebagai tanda <i>server</i> menyala; penyalaan pertama bisa sampai satu menit.</li>
+        <li>Peramban membuka halaman <b>Masuk</b> berisi nama dan sandi Operator serta Pengamat. Klik <b>Buka dasbor</b>.</li>
+        <li>Tutup jendela terminal untuk mematikan <i>server</i>.</li>
+      </ol>
+      <p class="kecil redup">Berkas belum ditandatangani sertifikat pengembang berbayar, jadi sistem operasi memberi peringatan sekali.
+        <b>Windows:</b> "Windows protected your PC" → <b>More info</b> → <b>Run anyway</b>.
+        <b>macOS:</b> bila diblokir, buka <b>System Settings → Privacy &amp; Security</b> → <b>Open Anyway</b>.
+        Mode demo: data latihan sintetis, hanya di komputer ini (127.0.0.1), tanpa internet. Berkas dibangun GitHub Actions dari kode sumber publik dan diuji di mesin pembangunnya;
+        sidik jarinya di <a href="https://github.com/pisangsisir/Nusantara-Shield/releases/latest">halaman rilis</a>.</p>
+    </div>
+  </section>
 
   <!-- ============================================================ VIDEO -->
   <section class="bagian" id="video" hidden>

@@ -1,0 +1,35 @@
+NUSANTARA SHIELD - APLIKASI SIAP-KLIK (MODE DEMO, LURING)
+=========================================================
+
+Tidak perlu memasang Python atau apa pun. Semua sudah ada di dalam satu berkas.
+
+CARA MENJALANKAN
+----------------
+Windows  : klik dua kali "Nusantara-Shield-Windows.exe".
+           Bila muncul "Windows protected your PC": klik "More info" -> "Run anyway".
+macOS    : buka berkas .dmg (AppleSilicon untuk M1/M2/M3/M4, Intel untuk Mac lama),
+           lalu klik dua kali "Nusantara Shield".
+           Bila diblokir ("cannot be opened"): buka System Settings -> Privacy & Security,
+           gulir ke bawah, klik "Open Anyway", lalu buka lagi. (macOS 14 ke bawah: klik kanan -> Open -> Open.)
+Linux    : ekstrak .tar.gz, lalu jalankan ./Nusantara-Shield
+
+Sebuah jendela terminal terbuka (tanda server menyala), lalu peramban membuka halaman "Masuk"
+berisi nama dan sandi akun Operator serta Pengamat. Klik "Buka dasbor".
+Penyalaan pertama bisa memakan waktu sampai satu menit.
+
+MEMATIKAN
+---------
+Tutup jendela terminal aplikasi (atau tekan Ctrl+C di dalamnya).
+
+CATATAN
+-------
+- Server hanya mendengar di 127.0.0.1 (komputer ini saja), port 8000 sampai 8010.
+- Sandi dibuat acak setiap aplikasi dinyalakan dan disimpan di Nusantara-Shield/MASUK.html di folder rumah Anda.
+- Mode demo: data latihan sintetis (alamat IP dari blok dokumentasi RFC 5737); log audit dan bukti hanya di memori.
+- Peringatan Windows dan macOS muncul karena berkas belum ditandatangani sertifikat pengembang berbayar,
+  bukan karena ada yang salah. Berkas ini dibangun otomatis oleh GitHub Actions dari kode sumber publik;
+  sidik jari SHA-256 tiap berkas ada di SHA256SUMS-aplikasi.txt pada halaman rilis.
+- Posko operasi memakai paket pasang luring bertanda tangan Ed25519 (README bagian 1), bukan aplikasi demo ini.
+
+Kode sumber dan petunjuk lengkap: https://github.com/pisangsisir/Nusantara-Shield
+Situs untuk Dewan Juri       : https://pisangsisir.github.io/Nusantara-Shield/

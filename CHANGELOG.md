@@ -29,6 +29,13 @@ LAPSIT kini ditutup dengan rekomendasi, seperti laporan situasi militer. Rilis v
 - **7 uji baru** (`tests/test_tindak_lanjut.py`); dua uji lama disesuaikan dengan laporan rutin dua halaman. Total **492** (24 kelompok, ≈60 detik): Tangkal 135, Manusia 155, Bukti 37, Jejak 62, Luring 32, Pendukung 71.
 - Contoh LAPSIT, poster, dek, Proposal, Dokumentasi Teknis (§3.8 baru), dan unduhan situs diperbarui.
 
+## Aplikasi siap-klik — 15 November 2026 (tanpa perubahan kode aplikasi; versi tetap v5.4.4)
+
+- **Satu berkas per sistem operasi**, Python dan semua pustaka di dalamnya: `Nusantara-Shield-Windows.exe`, `Nusantara-Shield-macOS-AppleSilicon.dmg`, `Nusantara-Shield-macOS-Intel.dmg`, dan `Nusantara-Shield-Linux-x86_64.tar.gz`. Dibangun GitHub Actions di mesin Windows, macOS, dan Linux sungguhan (`.github/workflows/paket-aplikasi.yml`), lalu ditempel ke rilis saat rilis diterbitkan, beserta `SHA256SUMS-aplikasi.txt`.
+- **Pintu masuk** (`paket/peluncur.py`): folder kerja `~/Nusantara-Shield`, port bebas 8000–8010 di 127.0.0.1 saja, sandi demo acak di halaman **Masuk** lokal (`MASUK.html`, izin 0600; tidak disajikan *server*), peramban terbuka begitu *server* siap. Klik kedua hanya membuka ulang halaman **Masuk**.
+- **Uji asap di setiap mesin pembangun** (`paket/uji_asap.py`): masuk, dasbor, telemetri, AI lokal, impor log contoh, dan LAPSIT PDF harus berhasil sebelum berkas ditempel ke rilis.
+- Situs dan README: tombol **Coba aplikasinya** dengan petunjuk peringatan Windows SmartScreen dan macOS Gatekeeper (berkas belum ditandatangani sertifikat pengembang berbayar).
+
 ## Dokumen dan alat — 15 November 2026 (tanpa perubahan kode aplikasi; versi tetap v5.4.4)
 
 - **Batasan dan Bukti Uji** (`docs/04-Batasan-dan-Bukti-Uji.md`, juga PDF di situs): 28 batasan dari lima doktrin, masing-masing dengan berkas dan fungsi penegaknya, uji yang gagal bila batasan dilanggar, dan statusnya (**BERJALAN**, **SIMULASI**, **PETA JALAN**). Tabel ini dijaga uji: rujukan yang tidak ada membuat uji gagal.

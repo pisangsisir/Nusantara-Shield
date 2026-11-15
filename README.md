@@ -23,6 +23,17 @@ Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bu
 
 <p align="center"><a href="https://www.youtube.com/watch?v=kndayn4vALg"><img src="situs/gambar/thumbnail.jpg" width="70%" alt="Putar video demo Nusantara Shield di YouTube"></a></p>
 
+**Coba tanpa memasang apa pun** (satu berkas, klik dua kali; Python dan semua pustaka sudah di dalamnya):
+
+| Sistem | Unduh | Bila muncul peringatan |
+| --- | --- | --- |
+| Windows | [Nusantara-Shield-Windows.exe](https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-Windows.exe) | "Windows protected your PC" → **More info** → **Run anyway** |
+| macOS Apple Silicon | [Nusantara-Shield-macOS-AppleSilicon.dmg](https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-macOS-AppleSilicon.dmg) | **System Settings → Privacy & Security** → **Open Anyway** |
+| macOS Intel | [Nusantara-Shield-macOS-Intel.dmg](https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-macOS-Intel.dmg) | sama dengan Apple Silicon |
+| Linux x86-64 | [Nusantara-Shield-Linux-x86_64.tar.gz](https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-Linux-x86_64.tar.gz) | ekstrak, lalu `./Nusantara-Shield` |
+
+Jendela terminal terbuka sebagai tanda *server* menyala, lalu peramban membuka halaman **Masuk** berisi nama dan sandi Operator serta Pengamat (sandi acak, dibuat setiap kali dinyalakan). Mode demo, luring, hanya di 127.0.0.1. Peringatan muncul karena berkas belum ditandatangani sertifikat pengembang berbayar; berkas dibangun GitHub Actions dari kode ini dan diuji di mesin pembangunnya, dengan sidik jari di halaman rilis. Posko operasi tetap memakai paket pasang luring bertanda tangan Ed25519 (§1).
+
 **Janji yang bisa diperiksa:** [`docs/04-Batasan-dan-Bukti-Uji.md`](docs/04-Batasan-dan-Bukti-Uji.md) memetakan setiap batasan ke kode dan uji yang menegakkannya, ditambah angka terukur "tanpa vs dengan" dari contoh log (`python3 tools/ukur_banding.py`).
 
 **Situs *all-in-one* untuk Dewan Juri:** https://pisangsisir.github.io/Nusantara-Shield/ (sumber di `situs/`). Satu halaman berisi cara kerja, Drill Kesiapan, perbandingan, batas yang kami akui, dan semua unduhan (Proposal, Dokumentasi Teknis, dek PDF/PPTX, Panduan Belajar, poster, contoh LAPSIT, contoh log) beserta sidik jari SHA-256-nya.
@@ -33,6 +44,7 @@ Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bu
 app/            kode server: FastAPI, dapur situasi, rantai bukti, LAPSIT, AI lokal
 static/         dasbor (HTML, CSS, JavaScript polos; tanpa pustaka luar atau CDN)
 tests/          517 uji otomatis (pytest), dijalankan dengan ./run_tests.sh
+paket/          aplikasi siap-klik (pintu masuk, resep PyInstaller, uji asap); dibangun .github/workflows/paket-aplikasi.yml
 tools/          alat bantu: pengemasan rilis, paket pasang luring, paket Ubuntu bertanda tangan, verifikasi audit tanpa server
 installer/      pasang.sh, layanan systemd, dan pembungkus verifikasi audit untuk Ubuntu 24.04
 kunci/          kunci PUBLIK rilis (kunci privat tidak pernah ada di repo)
@@ -70,6 +82,8 @@ CHANGELOG.md    riwayat versi v1.0 (15 Okt 2026) sampai v5.4.4 (15 Nov 2026)
 > `.venv/` sudah tercantum di `.gitignore`.
 
 ### Cara tercepat: klik dua kali
+
+Tanpa Python sama sekali: unduh aplikasi siap-klik di bagian atas README (Windows `.exe`, macOS `.dmg`, Linux `.tar.gz`). Dari kode sumber, bila Python 3.11+ sudah terpasang:
 
 | Sistem | Berkas | Catatan |
 | --- | --- | --- |
