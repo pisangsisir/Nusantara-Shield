@@ -1528,6 +1528,20 @@ class Menara:
         return {"layanan_id": lid, "layanan": layanan[lid]["nama"], "skenario": skenario, "judul": SKENARIO[skenario],
                 "aset": aset, "aset_nama": [INDEKS_SIMPUL[a]["nama"] for a in aset]}, None
 
+    def data_nyata_aktif(self, layanan: dict) -> str | None:
+        """v5.4.4 (audit T1): alasan bila masih ada data NYATA yang belum ditangani, yaitu insiden dari temuan log asli
+        yang belum dipulihkan, atau temuan log asli (bukan Drill) yang masih aktif dan belum dibuka atau ditriase.
+        Reset demo dan mesin waktu ditolak selama ini ada, supaya alat latihan tidak menghapus kejadian sungguhan.
+        None = aman (hanya data latihan)."""
+        for l in layanan.values():
+            if l["insiden"] and l["insiden"].get("temuan"):
+                return f"insiden dari log asli di {l['nama']} belum dipulihkan"
+        ditriase = {x for t in self._ditutup.values() for x in t.get("deteksi", ())}
+        for tm in self.deteksi.aktif(self._jam()):
+            if tm.asal == "impor" and not tm.drill and tm.id not in self._temuan_dibuka and tm.id not in ditriase:
+                return f"temuan log asli {tm.id} ({tm.nama}) dari {tm.berkas} belum ditriase"
+        return None
+
     def tutup_peringatan(self, layanan: dict, aset_id: str, status: str, alasan: str, oleh: str) -> dict:
         """Operator menutup peringatan WASPADA beralasan. Tidak ada yang dihapus: penutupan menjadi halaman
         baru di buku rantai bukti, dan bukti baru membuka peringatan lagi."""

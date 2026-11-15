@@ -469,6 +469,31 @@ def mulai_tahan(f: TahanMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict
     return {"token": token, "minimal_ms": round((MIN_TAHAN[f.tujuan] + 0.1) * 1000), "berlaku_detik": UMUR_TAHAN}
 
 
+# --------------------------------------------------------------------------
+# v5.4.4 (audit T1) — ALAT LATIHAN TERPISAH DARI OPERASI. Simulasi, kabar CTI sintetis, latihan deteksi/AI, Drill,
+# mesin waktu, dan Reset demo adalah alat LATIHAN. Administrator posko operasi bisa mematikannya (NS_LATIHAN=0).
+# Reset demo dan mesin waktu juga ditolak selama masih ada data NYATA (insiden atau temuan dari log asli) yang belum
+# ditangani, supaya satu klik latihan tidak pernah menghapus kejadian sungguhan.
+# --------------------------------------------------------------------------
+def latihan_aktif() -> bool:
+    return os.getenv("NS_LATIHAN", "1") == "1"
+
+
+def _wajib_latihan() -> None:
+    if not latihan_aktif():
+        raise HTTPException(403, "Alat latihan dimatikan administrator (NS_LATIHAN=0): posko ini dipakai untuk "
+                                 "operasi sungguhan")
+
+
+def _tolak_bila_data_nyata(akun: Akun, aksi: str) -> None:
+    """Pemanggil WAJIB memegang _kunci_state. Penolakan ikut dicatat di log audit (jejak niat menghapus data)."""
+    alasan = MENARA.data_nyata_aktif(LAYANAN)
+    if alasan:
+        LOG.catat(akun.nama, f"{aksi}_DITOLAK", {"alasan": alasan})
+        raise HTTPException(409, f"Ditolak: {alasan}. Pulihkan insidennya atau triase temuannya dulu; alat latihan "
+                                 "tidak boleh menghapus kejadian sungguhan.")
+
+
 class InsidenTemuanMasuk(Formulir):
     temuan_id: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9._-]+$")
 
@@ -492,6 +517,7 @@ def buka_insiden_dari_temuan(f: InsidenTemuanMasuk, akun: Akun = Depends(butuh_i
 
 @app.post("/api/simulasi", dependencies=[Depends(batasi("ubah"))])
 def simulasi_insiden(f: SimulasiMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
+    _wajib_latihan()
     with _kunci_state:
         hasil = _mulai_insiden(f.layanan_id, f.skenario, f.gangguan_bukti)
     LOG.catat(akun.nama, "SIMULASI_INSIDEN", {"layanan": f.layanan_id, "skenario": f.skenario,
@@ -536,10 +562,11 @@ def pulihkan_layanan(f: LayananMasuk, akun: Akun = Depends(butuh_izin("ubah"))) 
             MENARA.verifikasi_untuk_pemulihan(LAYANAN, f.layanan_id, akun.nama)
         except ValueError as e:
             raise HTTPException(409, str(e)) from None
+        # v5.4.4 (audit T2): jenis insiden ditentukan SEBELUM insiden dikosongkan; dulu selalu terbaca "latihan".
+        jenis_insiden = "Insiden dari temuan log asli" if ins.get("temuan") else "Insiden latihan"
         l["insiden"] = None
         l["jam_sejak_backup"], l["backup_teruji"] = 0, True  # dipulihkan dari cadangan teruji
         MENARA.insiden_ditutup(f.layanan_id)
-        jenis_insiden = "Insiden dari temuan log asli" if l["insiden"] and l["insiden"].get("temuan") else "Insiden latihan"
         MENARA.catat("info", f"{l['nama']} dipulihkan dari cadangan teruji. {jenis_insiden} ditutup.",
                      layanan=f.layanan_id)
         MENARA.ubah()
@@ -583,7 +610,9 @@ def catat_backup(f: BackupMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> di
 def majukan_waktu(f: WaktuMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     """Mesin waktu demo: memajukan jam agar juri bisa melihat cadangan yang
     'menua' berubah dari hijau ke kuning tanpa menunggu sehari penuh."""
+    _wajib_latihan()
     with _kunci_state:
+        _tolak_bila_data_nyata(akun, "MAJUKAN_WAKTU_DEMO")
         for l in LAYANAN.values():
             l["jam_sejak_backup"] = min(l["jam_sejak_backup"] + f.jam, 9999)
         MENARA.catat("sedang", f"Mesin waktu demo: jam dimajukan {f.jam} jam")
@@ -596,7 +625,9 @@ def majukan_waktu(f: WaktuMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> di
 @app.post("/api/reset-demo", dependencies=[Depends(batasi("ubah"))])
 def reset_demo(akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     global LAYANAN
+    _wajib_latihan()
     with _kunci_state:
+        _tolak_bila_data_nyata(akun, "RESET_DEMO")
         LAYANAN = salin_layanan_awal()
         MENARA.reset()
         _TAHAN.clear()
@@ -617,7 +648,7 @@ def telemetri(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
     cadangan (polling) bila siaran langsung terputus."""
     with _kunci_state:
         hasil = MENARA.potret(LAYANAN, _tampilan)
-    return {**hasil, "peran": akun.peran}
+    return {**hasil, "peran": akun.peran, "latihan": latihan_aktif()}
 
 
 def _sse_mentah(jenis: str, json_satu_baris: str, eid: int | None = None) -> str:
@@ -778,6 +809,7 @@ def siarkan_cti(f: CtiMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     Tanpa tombol ini pun berita tetap terbit otomatis secara berkala."""
     if f.berita_id and f.berita_id not in INDEKS_BERITA:
         raise HTTPException(404, "Berita tidak ada di katalog")
+    _wajib_latihan()
     with _kunci_state:
         b = MENARA.siarkan_berita(LAYANAN, f.berita_id)
         hasil = {"id": b["id"], "judul": b["judul"], "korelasi": b.get("korelasi", [])}
@@ -852,6 +884,7 @@ def tutup_peringatan(f: TutupPeringatanMasuk, akun: Akun = Depends(butuh_izin("u
 def latihan_deteksi(f: LatihanDeteksiMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     """Mesin deteksi aturan (app/deteksi.py): putar peristiwa mentah sintetis (login / koneksi). Temuan lahir dari aturan dengan
     ambang terbuka (app/deteksi.py) dan hanya menaikkan status; memutus jaringan tetap keputusan Operator."""
+    _wajib_latihan()
     with _kunci_state:
         try:
             hasil = MENARA.latihan_deteksi(LAYANAN, f.jenis, f.aset_id)
@@ -885,6 +918,7 @@ def impor_log(f: ImporLogMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dic
 def latihan_ai(f: LatihanAIMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     """AI lokal: suntikkan pola lalu lintas tidak wajar (data sintetis) ke satu aset, lalu mesin
     deteksi anomali (Isolation Forest, berjalan di server ini) menilainya. Tidak ada panggilan ke luar."""
+    _wajib_latihan()
     with _kunci_state:
         hasil = MENARA.latihan_ai(LAYANAN, f.aset_id, f.pola)
     LOG.catat(akun.nama, "AI_LATIHAN", {"aset": f.aset_id, "pola": hasil["pola"]})
@@ -914,6 +948,7 @@ def lihat_drill(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
 def mulai_drill(f: DrillMulaiMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     """Log cerita sintetis lewat jalur impor yang sama dengan log asli, lalu insiden latihan di layanan sasaran."""
     k = KATALOG_DRILL[f.kode]
+    _wajib_latihan()
     with _kunci_state:
         if DRILL.aktif:
             raise HTTPException(409, f"Drill {DRILL.aktif['id']} masih berjalan: selesaikan dulu")

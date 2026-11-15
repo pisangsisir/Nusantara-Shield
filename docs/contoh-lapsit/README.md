@@ -1,6 +1,6 @@
 # Contoh LAPSIT (Laporan Situasi) PDF
 
-Dua berkas ini diekspor langsung dari aplikasi Nusantara Shield pada 13 November 2026 (kode v5.4.3; kop memuat nomor versi dari
+Dua berkas ini diekspor langsung dari aplikasi Nusantara Shield pada 15 November 2026 (kode v5.4.4; kop memuat nomor versi dari
 `app/versi.py`), lewat tombol **Ekspor LAPSIT (PDF)** (`POST /api/lapsit`). Isinya tidak disunting. **Seluruh data sintetis**: nama
 layanan bertanda "(contoh)", alamat IP dari blok dokumentasi RFC 5737, dan perintah ke perangkat jaringan masih simulasi.
 Waktu di dalam PDF tertulis dalam WIB (atur dengan `NS_ZONA_WAKTU`).
