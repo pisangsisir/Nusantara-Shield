@@ -1,6 +1,6 @@
 // Skrip kecil situs: tab "Layar asli" dan video yang baru dimuat setelah tombol ditekan (halaman tidak menghubungi
-// pihak luar tanpa izin pembaca). Isi VIDEO_ID setelah video diunggah; bila kosong, bagian video disembunyikan.
-const VIDEO_ID = "";
+// pihak luar tanpa izin pembaca). VIDEO_ID = video demo di YouTube; bila dikosongkan, bagian video disembunyikan.
+const VIDEO_ID = "kndayn4vALg";
 
 const tab = [...document.querySelectorAll(".tab-layar [role=tab]")];
 const layar = [...document.querySelectorAll(".jendela .layar")];
