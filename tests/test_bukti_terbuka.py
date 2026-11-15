@@ -37,6 +37,13 @@ def test_tabel_berisi_semua_doktrin_dan_status_sah():
         assert status.startswith(STATUS), f"{no}: status tidak sah: {status}"
         if status.startswith("BERJALAN"):
             assert "tests/test_" in uji, f"{no}: baris BERJALAN tanpa bukti uji"
+    # Situs: kartu doktrin + uji pendukung = total, agar Dewan Juri tidak menemukan selisih tanpa penjelasan.
+    teks = (AKAR / "situs" / "index.html").read_text("utf-8")
+    kartu = sum(int(n) for n in re.findall(r'class="uji">(\d+) uji<', teks))
+    total = int(re.search(r"5 aturan · (\d+) uji lulus", teks).group(1))
+    m = re.search(r"Kelima kartu berjumlah (\d+) uji\. (\d+) uji lainnya .*?totalnya (\d+)\.", teks, re.S)
+    assert m, "kalimat penjelas jumlah uji hilang"
+    assert (kartu, kartu + int(m.group(2)), total) == (int(m.group(1)), int(m.group(3)), int(m.group(3)))
 
 
 def test_setiap_uji_yang_dirujuk_benar_benar_ada():
@@ -93,3 +100,4 @@ def test_peluncur_klik_ganda_memakai_perintah_resmi_readme():
     r = subprocess.run([sys.executable, str(AKAR / "tools" / "buka_peramban.py"), "http://contoh.test"],
                        capture_output=True, text=True, timeout=10)
     assert r.returncode != 0 and "lokal" in r.stderr                                  # tidak membuka alamat luar
+
