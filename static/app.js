@@ -1703,13 +1703,31 @@ async function muatAkun(diam = false) {
     + `Pendaftaran Pengamat ${j.pendaftaran.pengamat_terbuka ? "terbuka" : "ditutup"}; `
     + `Operator mandiri ${j.pendaftaran.operator_dengan_kode ? "dengan kode undangan" : "ditutup (kode undangan belum diatur)"}.`;
   $("#isi-akun").replaceChildren(...j.akun.map((a) => {
-    const [kelas, teks] = a.siaran ? ["memantau", "● Memantau"] : a.sesi ? ["login", "● Login"] : ["mati", "○ Tidak aktif"];
+    const [kelas, teks] = !a.aktif ? ["mati", "⊘ Dinonaktifkan"]
+      : a.siaran ? ["memantau", "● Memantau"] : a.sesi ? ["login", "● Login"] : ["mati", "○ Tidak aktif"];
+    const bisaDiubah = a.asal !== "bawaan" && a.nama !== S.akun;
     return el("tr", {},
       el("td", {}, el("b", { teks: a.nama }), a.nama === S.akun ? el("span", { kelas: "redup kecil", teks: " (Anda)" }) : null),
       el("td", {}, el("span", { kelas: `chip-peran ${a.peran}`, teks: namaPeran(a.peran) })),
       el("td", { teks: LABEL_ASAL[a.asal] || a.asal }),
-      el("td", {}, el("span", { kelas: `status-akun ${kelas}`, teks: teks })));
+      el("td", {}, el("span", { kelas: `status-akun ${kelas}`, teks: teks })),
+      el("td", {}, bisaDiubah ? el("button", { type: "button", kelas: "tombol kecil halus", "data-ubah": "",
+        teks: a.aktif ? "Nonaktifkan" : "Aktifkan", onclick: (e) => ubahStatusAkun(a, e.currentTarget) }) : null));
   }));
+}
+
+// v5.4.4 (audit T7): akun dinonaktifkan, bukan dihapus. Akun Operator butuh kode undangan administrator.
+async function ubahStatusAkun(a, tombol) {
+  const data = { nama: a.nama, aktif: !a.aktif };
+  if (a.peran === "operator") {
+    const kode = $("#baru-kode").value;
+    if (!kode) { toast("Isi kode undangan administrator di formulir Tambah akun untuk mengubah akun Operator.", "galat"); $("#baru-kode").focus(); return; }
+    data.kode_operator = kode;
+  }
+  const j = await coba(() => sibuk(tombol, () => api("/api/akun/status", { metode: "POST", data })));
+  if (!j) return;
+  toast(`Akun ${j.nama} ${j.aktif ? "diaktifkan kembali" : "dinonaktifkan; sesinya diputus"}.`, "sukses");
+  muatAkun();
 }
 
 async function tambahAkun(ev) {
@@ -1719,7 +1737,8 @@ async function tambahAkun(ev) {
   if (!POLA_NAMA.test(nama)) { pesan.textContent = "Nama akun 3–20 karakter: huruf kecil, angka, atau _, diawali huruf."; return; }
   if (sandi.length < MIN_SANDI) { pesan.textContent = `Kata sandi minimal ${MIN_SANDI} karakter.`; return; }
   const j = await coba(() => sibuk($("#tombol-akun-baru"), () =>
-    api("/api/akun", { metode: "POST", data: { nama, sandi, peran: $("#baru-peran").value } })));
+    api("/api/akun", { metode: "POST", data: { nama, sandi, peran: $("#baru-peran").value,
+      ...($("#baru-peran").value === "operator" ? { kode_operator: $("#baru-kode").value } : {}) } })));
   if (!j) return;
   $("#form-akun-baru").reset();
   toast(`Akun ${j.nama} (${namaPeran(j.peran)}) ditambahkan.`, "sukses");

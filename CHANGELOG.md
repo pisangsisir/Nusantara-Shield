@@ -43,12 +43,19 @@ Perbaikan hasil audit internal (tanpa celah kritis atau tinggi). Rilis v5.4.3 ti
 - `tools/verifikasi_audit.py --karantina-ekor` (juga `sudo ns-verifikasi-audit --karantina-ekor`) memindahkan HANYA baris terakhir yang terpotong ke berkas karantina, lalu mencetak SHA-256-nya dan sidik jari terakhir yang tersisa untuk berita acara. Ditolak bila kerusakan ada di tempat lain atau baris terakhir sebenarnya JSON yang sah.
 - `NS_AUDIT_KEY` minimal 32 karakter; berkas log baru dibuat dengan izin 0600.
 
+### Akun terkendali
+- **Kunci per akun**: lima sandi salah untuk satu nama dalam 15 menit mengunci nama itu 15 menit, termasuk untuk sandi yang benar (`NS_KUNCI_GAGAL`, `NS_KUNCI_MENIT`). Nama yang tidak terdaftar diperlakukan sama. Nama akun yang ada tercatat sebagai `AKUN_DIKUNCI_SEMENTARA`.
+- **Log tidak bisa dibanjiri dari luar**: `LOGIN_GAGAL` dibatasi 20 per 10 menit; jumlah yang dilewati ditulis pada catatan berikutnya.
+- **Jatah laju per akun** untuk loket yang butuh login (sebelumnya per alamat IP); LAPSIT dan Berkas Saksi kini punya jatah sendiri.
+- **Operator lahir dari administrator**: akun Operator baru dari tab **Akun** juga wajib kode undangan (`AKUN_OPERATOR_DITOLAK` bila tidak).
+- **Penonaktifan akun** (`POST /api/akun/status`, tombol di tab **Akun**): akun tidak dihapus, sesinya langsung putus, status bertahan setelah *server* menyala ulang. Akun Operator wajib kode undangan; akun sendiri dan akun bawaan tidak bisa diubah dari dasbor.
+
 ### Dokumen
-- Klaim dibetulkan: akun Operator lahir dari kode undangan atau dibuat Operator lain; brankas bukti adalah simulasi di memori; "dua kunci" berarti mesin menandai dan manusia memutus (aturan dua orang masih peta jalan); alat latihan dijelaskan terpisah dari alat Operator.
+- Klaim dibetulkan: akun Operator lahir dari kode undangan administrator; brankas bukti adalah simulasi di memori; "dua kunci" berarti mesin menandai dan manusia memutus (bukan aturan dua orang; persekongkolan diawasi lewat Saksi Berjenjang); alat latihan dijelaskan terpisah dari alat Operator.
 - Prasyarat Python dibetulkan menjadi 3.11 atau lebih baru: teruji di 3.11, 3.12, dan 3.13 dengan pustaka versi terbaru.
 
 ### Pemeriksaan
-- **10 uji baru**: `tests/test_latihan_terpisah.py` (5) dan lima di `tests/test_verifikasi_audit.py`. Total **502** (25 kelompok): Tangkal 135, Manusia 160, Bukti 37, Jejak 67, Luring 32, Pendukung 71. Lulus di Python 3.11, 3.12, dan 3.13.
+- **20 uji baru**: `tests/test_latihan_terpisah.py` (5), `tests/test_akun_terkendali.py` (10), dan lima di `tests/test_verifikasi_audit.py`. Total **512** (26 kelompok): Tangkal 135, Manusia 170, Bukti 37, Jejak 67, Luring 32, Pendukung 71. Lulus di Python 3.11, 3.12, dan 3.13.
 
 ## Dokumen — 13 November 2026 (tanpa perubahan kode; versi tetap v5.4.2)
 

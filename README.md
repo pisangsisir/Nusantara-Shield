@@ -26,7 +26,7 @@ Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bu
 ```
 app/            kode server: FastAPI, dapur situasi, rantai bukti, LAPSIT, AI lokal
 static/         dasbor (HTML, CSS, JavaScript polos; tanpa pustaka luar atau CDN)
-tests/          502 uji otomatis (pytest), dijalankan dengan ./run_tests.sh
+tests/          512 uji otomatis (pytest), dijalankan dengan ./run_tests.sh
 tools/          alat bantu: pengemasan rilis, paket pasang luring, paket Ubuntu bertanda tangan, verifikasi audit tanpa server
 installer/      pasang.sh, layanan systemd, dan pembungkus verifikasi audit untuk Ubuntu 24.04
 kunci/          kunci PUBLIK rilis (kunci privat tidak pernah ada di repo)
@@ -129,6 +129,13 @@ Hasil audit internal 15 November 2026, tanpa celah kritis atau tinggi:
   `tools/verifikasi_audit.py --karantina-ekor` (atau `sudo ns-verifikasi-audit --karantina-ekor`) memindahkan HANYA baris
   terakhir yang terpotong ke berkas karantina beserta SHA-256-nya. Kerusakan di tempat lain tetap ditolak.
 - `NS_AUDIT_KEY` minimal 32 karakter, dan berkas log baru dibuat dengan izin 0600.
+- **Akun terkendali.** Lima sandi salah untuk satu nama dalam 15 menit mengunci nama itu 15 menit, termasuk untuk sandi
+  yang benar (`NS_KUNCI_GAGAL`, `NS_KUNCI_MENIT`); nama yang tidak terdaftar diperlakukan sama. Catatan `LOGIN_GAGAL`
+  dari luar dibatasi 20 per 10 menit, dan yang dilewati dijumlahkan di catatan berikutnya. Jatah laju loket yang butuh
+  login dihitung per akun; LAPSIT dan Berkas Saksi punya jatah sendiri.
+- **Operator lahir dari administrator.** Akun Operator baru, termasuk yang dibuat dari tab **Akun**, wajib membawa kode
+  undangan. Akun bisa **dinonaktifkan** (tidak dihapus): sesinya langsung putus dan jejaknya tetap di log audit. Akun
+  Operator hanya bisa dinonaktifkan atau diaktifkan dengan kode undangan.
 
 ### Tindak lanjut yang disarankan di LAPSIT (v5.4.3)
 
@@ -243,16 +250,18 @@ sudo sh pasang.sh            # --uji: jalankan seluruh uji dulu · --kembali · 
 | Peran | Boleh | Cara mendapatkan akun |
 | --- | --- | --- |
 | **Pengamat** | Melihat seluruh dasbor | Bawaan `pengamat`, **atau daftar sendiri** lewat "Buat akun" di halaman masuk |
-| **Operator** | Melihat + memicu latihan, isolasi, pemulihan, mengelola akun | Bawaan `operator`, **atau** daftar sendiri dengan **kode undangan** (`NS_KODE_OPERATOR`), **atau** dibuatkan Operator lain dari tab **Akun** |
+| **Operator** | Melihat + memicu latihan, isolasi, pemulihan, mengelola akun | Bawaan `operator`, **atau** daftar sendiri dengan **kode undangan** (`NS_KODE_OPERATOR`), **atau** dibuatkan dari tab **Akun** dengan kode undangan yang sama |
 
 - Nama akun 3–20 karakter (huruf kecil, angka, `_`, diawali huruf); kata sandi minimal 12 karakter dan
   tidak boleh memuat nama akun. Sandi disimpan sebagai hash PBKDF2 (200.000 putaran) + garam acak.
 - Tanpa `NS_KODE_OPERATOR`, pendaftaran Operator mandiri **tertutup**: akun yang bisa memutus jaringan
   tidak boleh dicetak sendiri oleh siapa pun.
 - Pendaftaran dibatasi 5 kali per 5 menit per alamat. `NS_DAFTAR_PENGAMAT=0` menutup pendaftaran Pengamat; pemasang produksi (`pasang.sh`) menulisnya bawaan sejak v5.4.1.
-- Akun Operator lahir dari kode undangan atau dibuat Operator yang sudah ada; keduanya tercatat di log audit (`AKUN_DIBUAT`). Penonaktifan akun belum ada (peta jalan).
+- Akun Operator selalu lahir dari kode undangan administrator, baik mendaftar sendiri maupun dibuatkan dari tab **Akun**, dan tercatat di log audit (`AKUN_DIBUAT`). Operator tidak bisa melahirkan Operator lain sendirian (v5.4.4).
+- Akun terdaftar bisa dinonaktifkan dan diaktifkan kembali dari tab **Akun** (`AKUN_DINONAKTIFKAN`, `AKUN_DIAKTIFKAN`); akun Operator memerlukan kode undangan. Akun bawaan dikelola lewat berkas pengaturan *server*.
+- Lima sandi salah untuk satu nama mengunci nama itu sementara (`AKUN_DIKUNCI_SEMENTARA`).
 - `NS_LATIHAN=0` mematikan semua alat latihan (simulasi, kabar CTI sintetis, latihan deteksi dan AI, Drill, mesin waktu, **Reset demo**) untuk posko yang dipakai operasi sungguhan. Bawaan `1` (v5.4.4).
-- Pengamat boleh mencetak LAPSIT (pimpinan memang pembaca LAPSIT). Akun belum bisa dinonaktifkan dari dasbor (peta jalan).
+- Pengamat boleh mencetak LAPSIT (pimpinan memang pembaca LAPSIT).
 - **Tab Akun (khusus Operator)** menampilkan jumlah Pengamat **terdaftar**, **sedang login**, dan
   **sedang memantau** dasbor (siaran terbuka), diperbarui otomatis tiap 5 detik, plus formulir tambah akun.
 
@@ -405,7 +414,7 @@ kelompok muncul setiap kali pytest pindah bagian, dan di akhir tampil ringkasan 
 Contoh memilih sebagian: `./run_tests.sh -k akun`, `./run_tests.sh tests/test_rantai_bukti.py`,
 `./run_tests.sh --lf` (ulangi yang gagal). **Jangan memakai `-q`** — opsi itu menyembunyikan nama uji.
 
-**Total: 502 uji** dalam 25 kelompok. Di akhir `./run_tests.sh`, uji yang lulus juga diringkas **per aturan doktrin** (Tangkal lebih dulu 135 · Manusia memutuskan 160, termasuk drill kesiapan, tindak lanjut LAPSIT, dan pemisahan latihan dari operasi · Bukti dulu, baru putus 37 · Jejak tidak bisa ditulis ulang 67 · Luring dan paket tepercaya 32 · pendukung 71), karena jumlah uji sendiri bukan ukuran mutu.
+**Total: 512 uji** dalam 26 kelompok. Di akhir `./run_tests.sh`, uji yang lulus juga diringkas **per aturan doktrin** (Tangkal lebih dulu 135 · Manusia memutuskan 170, termasuk drill kesiapan, tindak lanjut LAPSIT, pemisahan latihan dari operasi, dan akun terkendali · Bukti dulu, baru putus 37 · Jejak tidak bisa ditulis ulang 67 · Luring dan paket tepercaya 32 · pendukung 71), karena jumlah uji sendiri bukan ukuran mutu.
 
 **Keamanan & akses** — `tests/test_keamanan.py` (38 uji)
 - Semua loket menolak permintaan tanpa login; token palsu & sandi salah ditolak; logout mencabut token
@@ -534,6 +543,11 @@ Contoh memilih sebagian: `./run_tests.sh -k akun`, `./run_tests.sh tests/test_ra
 - Data latihan dan Drill tetap boleh direset; `NS_LATIHAN=0` mematikan semua alat latihan tanpa mengganggu jalur operasi
 - Insiden dari log asli yang dipulihkan tidak disebut "latihan"
 
+**Akun terkendali** — `tests/test_akun_terkendali.py` (10 uji)
+- Lima sandi salah mengunci nama itu, termasuk untuk sandi yang benar; nama tak terdaftar diperlakukan sama
+- Banjir `LOGIN_GAGAL` dari luar diringkas, tidak ditulis satu per satu; jatah laju per akun; LAPSIT dan Saksi tidak berebut jatah
+- Operator baru wajib kode undangan, juga dari dasbor; akun dinonaktifkan (tidak dihapus), sesinya langsung putus, status bertahan setelah *server* menyala ulang
+
 **Tindak lanjut LAPSIT** — `tests/test_tindak_lanjut.py` (7 uji)
 - Kondisi rutin: saran cadangan berdasar umur dan status uji pulih, tanpa butir SEGERA
 - Doktrin: insiden baru → amankan bukti; bukti disegel → selesaikan pemutus; terisolasi → kontinjensi, uji pulih, serahkan bukti
@@ -572,7 +586,8 @@ dibatasi lajunya dan dicatat di log audit.
 | --- | --- | --- |
 | `POST /api/login` · `POST /api/logout` | publik · semua | Masuk (token 8 jam) / keluar |
 | `POST /api/akun/daftar` | publik | Daftar mandiri `{nama, sandi, peran, kode_operator?}` |
-| `POST /api/akun` | Operator | Operator membuat akun `{nama, sandi, peran}` |
+| `POST /api/akun` | Operator | Operator membuat akun `{nama, sandi, peran, kode_operator?}`; Operator baru wajib kode undangan |
+| `POST /api/akun/status` | Operator | Menonaktifkan atau mengaktifkan akun terdaftar `{nama, aktif, kode_operator?}`; akun Operator wajib kode undangan |
 | `GET /api/akun/ringkasan` | Operator | Jumlah & daftar akun (terdaftar / login / memantau) |
 | `GET /api/telemetri` · `GET /api/telemetri/siaran` | semua | Potret situasi · siaran langsung SSE (tambalan delta) |
 | `POST /api/simulasi` | Operator | Picu latihan `{layanan_id, skenario, gangguan_bukti?}` |
@@ -606,8 +621,8 @@ dibatasi lajunya dan dicatat di log audit.
 | --- | --- | --- |
 | Autentikasi | Token acak 8 jam; *server* hanya menyimpan hash token; sandi PBKDF2 200.000 putaran | `app/keamanan.py` |
 | Otorisasi | Peran `pengamat` (lihat) dan `operator` (lihat, ubah, kelola akun) | `app/keamanan.py` |
-| Pendaftaran aman | Operator hanya dengan kode undangan atau oleh Operator; pembatasan laju | `app/keamanan.py`, `app/main.py` |
-| Batas laju | Login 5/menit, daftar 5/5 menit, ubah 30/menit, PDF 5/menit, baca 120/menit | `app/keamanan.py` |
+| Pendaftaran aman | Operator hanya dengan kode undangan, juga bila dibuat dari dasbor; akun bisa dinonaktifkan; kunci sementara per nama setelah 5 sandi salah | `app/keamanan.py`, `app/main.py` |
+| Batas laju | Login 5/menit dan daftar 5/5 menit per alamat; setelah login dihitung per akun: ubah 30/menit, LAPSIT 5/menit, Berkas Saksi 5/menit, baca 120/menit | `app/keamanan.py` |
 | Batas ukuran | Kiriman > 16 KB ditolak di middleware ASGI sebelum router; impor log ≈2,6 MB hanya dengan token sah | `app/keamanan.py` |
 | Header keamanan | CSP ketat, nosniff, anti-iframe, no-referrer, HSTS bila HTTPS | `app/keamanan.py` |
 | Validasi input | Pydantic `extra="forbid"`, daftar nilai tetap, batas panjang | `app/main.py` |
@@ -646,7 +661,7 @@ static/peta.js        Peta Ancaman Global (Canvas)
 static/penjadwal.js   satu mesin animasi berbasis visibilitas
 static/style.css      tema gelap + aksen hijau neon
 docs/                 diagram alur (sumber Mermaid + SVG)
-tests/                502 uji otomatis (lihat bagian 6)
+tests/                512 uji otomatis (lihat bagian 6)
 tools/kemas_rilis.py  pembuat zip rilis bersih
 tools/bangun_situs.py  membangun unduhan situs (PDF dari Markdown, dek PDF/PPTX) dan menulis sidik jarinya
 situs/                situs statis (GitHub Pages): huruf disimpan sendiri, tanpa CDN

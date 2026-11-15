@@ -162,7 +162,7 @@ body { color: var(--teks); font: 10.5px/1.45 var(--huruf); -webkit-print-color-a
   <section class="angka">
     <div><i class="bulat"><svg class="ik" aria-hidden="true"><use href="#i-trending-down"/></svg></i><b>66% → 20%</b><span>skor peluang serangan genset (heuristik) setelah kabar celah Modbus, sebelum dan sesudah Perketat</span></div>
     <div><i class="bulat"><svg class="ik" aria-hidden="true"><use href="#i-timer"/></svg></i><b>≈1,2 dtk</b><span>dari keputusan Operator sampai jalur pertama terputus, bukti sudah disegel</span></div>
-    <div><i class="bulat"><svg class="ik" aria-hidden="true"><use href="#i-flask-conical"/></svg></i><b>502 uji</b><span>otomatis lulus, juga saat dipasang luring di Mac dan Ubuntu 24.04</span></div>
+    <div><i class="bulat"><svg class="ik" aria-hidden="true"><use href="#i-flask-conical"/></svg></i><b>512 uji</b><span>otomatis lulus, juga saat dipasang luring di Mac dan Ubuntu 24.04</span></div>
     <div><i class="bulat"><svg class="ik" aria-hidden="true"><use href="#i-wifi-off"/></svg></i><b>0</b><span>panggilan ke internet saat berjalan; AI dihitung di <i>server</i> satuan</span></div>
   </section>
 
@@ -190,7 +190,7 @@ body { color: var(--teks); font: 10.5px/1.45 var(--huruf); -webkit-print-color-a
       <div class="fungsi"><div class="kepala-fungsi"><i class="ikon-fungsi"><svg class="ik" aria-hidden="true"><use href="#i-scale"/></svg></i><div><h3>Govern</h3><p>siapa berwenang atas apa</p></div><span class="kode">GV</span></div><ul>
         <li><span>Peran Pengamat dan Operator; dua kunci konfirmasi</span> <span class="tanda jalan">BERJALAN</span></li>
         <li><span>Nilai Kesiapan Siber A–E untuk Dansat</span> <span class="tanda jalan">BERJALAN</span></li>
-        <li><span>Akun Operator lewat undangan atau Operator lain</span> <span class="tanda jalan">BERJALAN</span></li></ul></div>
+        <li><span>Akun Operator hanya lewat undangan administrator</span> <span class="tanda jalan">BERJALAN</span></li></ul></div>
       <div class="fungsi"><div class="kepala-fungsi"><i class="ikon-fungsi"><svg class="ik" aria-hidden="true"><use href="#i-scan-search"/></svg></i><div><h3>Identify</h3><p>tahu apa yang dijaga dan risikonya</p></div><span class="kode">ID</span></div><ul>
         <li><span>Inventaris aset IT dan zona kendali OT</span> <span class="tanda jalan">BERJALAN</span></li>
         <li><span>Peluang serangan per aset dari korelasi CTI × aset</span> <span class="tanda jalan">BERJALAN</span></li>
@@ -219,7 +219,7 @@ body { color: var(--teks); font: 10.5px/1.45 var(--huruf); -webkit-print-color-a
     <div class="kotak">
       <p class="label"><span class="kiri"><svg class="ik" aria-hidden="true"><use href="#i-lock"/></svg>Posko ini sendiri dijaga berlapis</span><span class="tanda jalan">BERJALAN</span></p>
       <ul>
-        <li>Kata sandi PBKDF2-SHA256 200.000 putaran; <i>login</i> dibatasi 5 kali per menit</li>
+        <li>Kata sandi PBKDF2-SHA256 200.000 putaran; <i>login</i> dikunci sementara setelah 5 sandi salah</li>
         <li>Token acak yang kedaluwarsa; <i>server</i> hanya menyimpan <i>hash</i>-nya</li>
         <li>Kiriman di atas 16 KB ditolak; kolom tak dikenal ditolak</li>
         <li>Kebijakan keamanan konten ketat; tanpa CDN atau skrip luar</li>
@@ -232,7 +232,7 @@ body { color: var(--teks); font: 10.5px/1.45 var(--huruf); -webkit-print-color-a
       <ul class="jujur">
         <li>Data latihan sintetis (alamat RFC 5737); pemutusan perangkat masih simulasi</li>
         <li>Belum ada verifikasi dua langkah dan uji penetrasi independen</li>
-        <li>Saat tersambung ke perangkat nyata, wajib: brankas kredensial, hak minimum per <i>playbook</i>, <i>playbook</i> bertanda tangan, persetujuan dua orang</li>
+        <li>Saat tersambung ke perangkat nyata, wajib: brankas kredensial, hak minimum per <i>playbook</i>, <i>playbook</i> bertanda tangan, pengawasan satuan atasan</li>
         <li>Asisten narasi LLM lokal masih peta jalan</li>
       </ul>
     </div>

@@ -922,10 +922,10 @@ body.edu-on .edu-sebaris { display: inline; }
 .status-akun.memantau { color: var(--kuning); }
 .status-akun.login { color: var(--biru); }
 .status-akun.mati { color: var(--teks-samar); }
-.form-akun { display: grid; grid-template-columns: 1fr 1fr 160px auto; gap: 10px; align-items: end; margin-top: 12px; }
+.form-akun { display: grid; grid-template-columns: 1fr 1fr 160px 1.3fr auto; gap: 10px; align-items: end; margin-top: 12px; }
 .form-akun h3 { grid-column: 1 / -1; margin: 0; font-size: .95rem; }
 .form-akun .bidang { margin: 0; }
-.form-akun .pesan { grid-column: 1 / -1; margin: 0; }
+.form-akun .pesan, .form-akun .catatan-akun { grid-column: 1 / -1; margin: 0; }
 @media (max-width: 720px) { .form-akun { grid-template-columns: 1fr; } }
 
 /* ---------- Fase 5 (audit #4): legenda & tooltip Radar Anomali ---------- */
