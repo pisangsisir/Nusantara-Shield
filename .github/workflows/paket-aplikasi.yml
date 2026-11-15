@@ -1,7 +1,8 @@
 # Membangun aplikasi siap-klik (Python dan semua pustaka di dalam satu berkas) di mesin Windows, macOS, dan Linux
 # sungguhan, menguji masing-masing (paket/uji_asap.py), lalu:
 #   - saat rilis diterbitkan: menempelkan berkasnya ke rilis itu, beserta SHA256SUMS-aplikasi.txt;
-#   - saat cabang paket/** didorong atau dijalankan manual: menyimpannya sebagai artefak untuk diperiksa.
+#   - saat dijalankan manual dengan tag: menempelkannya ke rilis yang sudah terbit itu;
+#   - saat cabang paket/** didorong atau dijalankan manual tanpa tag: menyimpannya sebagai artefak untuk diperiksa.
 # Berkas ini tidak ditandatangani sertifikat pengembang berbayar; paket pasang luring Ed25519 tetap jalur posko.
 name: Paket aplikasi siap-klik
 on:
@@ -10,6 +11,11 @@ on:
   push:
     branches: ["paket/**"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag rilis yang sudah terbit untuk ditempeli (mis. v5.4.4). Kosongkan untuk artefak saja."
+        required: false
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -25,11 +31,18 @@ jobs:
         include:
           - os: windows-latest
             nama: Nusantara-Shield-Windows.exe
-          - os: macos-14
+            opsional: false
+          - os: macos-latest
             nama: Nusantara-Shield-macOS-AppleSilicon.dmg
+            opsional: false
+          - os: macos-15-intel
+            nama: Nusantara-Shield-macOS-Intel.dmg
+            opsional: true          # runner Mac Intel bisa sudah tidak tersedia; kegagalannya tidak menahan rilis
           - os: ubuntu-22.04
             nama: Nusantara-Shield-Linux-x86_64.tar.gz
+            opsional: false
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.opsional }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -91,7 +104,8 @@ jobs:
           name: SHA256SUMS-aplikasi.txt
           path: keluaran/SHA256SUMS-aplikasi.txt
       - name: Tempel ke rilis
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' || inputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" keluaran/* --clobber --repo "${{ github.repository }}"
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload "$TAG" keluaran/* --clobber --repo "${{ github.repository }}"

@@ -59,7 +59,8 @@
       <p class="pengantar">Pertahanan siber untuk aset IT dan OT satuan TNI AD, dari rumah sakit Kesdam sampai genset ruang ICU. Memperingatkan sebelum serangan, memutus jalur penyerang ≈1,2 detik setelah Operator memutuskan, dan tidak pernah menghapus barang bukti.</p>
       <p class="semboyan">Mesin mempercepat. Manusia memutuskan.</p>
       <div class="aksi">
-        <a class="tombol utama" href="#periksa"><svg class="ik"><use href="#i-unduh"/></svg>Unduh dan periksa</a>
+        <a class="tombol utama" href="#coba"><svg class="ik"><use href="#i-unduh"/></svg>Coba aplikasinya</a>
+        <a class="tombol" href="#periksa"><svg class="ik"><use href="#i-dokumen"/></svg>Dokumen</a>
         <a class="tombol" href="https://github.com/pisangsisir/Nusantara-Shield"><svg class="ik"><use href="#i-server"/></svg>Kode di GitHub</a>
         <a class="tombol" href="#video" id="tombol-video" hidden><svg class="ik"><use href="#i-petir"/></svg>Tonton video</a>
       </div>
@@ -328,6 +329,24 @@
   <section class="bagian" id="periksa">
     <p class="nomor">09 · Unduh dan periksa</p>
     <h2>Jangan percaya kami.<br>Periksa sendiri.</h2>
+    <div class="coba" id="coba">
+      <p class="label-hud">Coba tanpa memasang apa pun · satu berkas, klik dua kali</p>
+      <div class="coba-pilihan">
+        <a class="tombol utama" href="https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-Windows.exe"><svg class="ik"><use href="#i-unduh"/></svg>Windows (.exe)</a>
+        <a class="tombol utama" href="https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-macOS-AppleSilicon.dmg"><svg class="ik"><use href="#i-unduh"/></svg>macOS Apple Silicon (.dmg)</a>
+        <a class="tombol utama" href="https://github.com/pisangsisir/Nusantara-Shield/releases/latest/download/Nusantara-Shield-Linux-x86_64.tar.gz"><svg class="ik"><use href="#i-unduh"/></svg>Linux x86-64 (.tar.gz)</a>
+      </div>
+      <ol class="coba-langkah">
+        <li><b>Klik dua kali</b> berkasnya. Jendela terminal terbuka sebagai tanda <i>server</i> menyala; penyalaan pertama bisa sampai satu menit.</li>
+        <li>Peramban membuka halaman <b>Masuk</b> berisi nama dan sandi Operator serta Pengamat. Klik <b>Buka dasbor</b>.</li>
+        <li>Tutup jendela terminal untuk mematikan <i>server</i>.</li>
+      </ol>
+      <p class="kecil redup">Berkas belum ditandatangani sertifikat pengembang berbayar, jadi sistem operasi memberi peringatan sekali.
+        <b>Windows:</b> "Windows protected your PC" → <b>More info</b> → <b>Run anyway</b>.
+        <b>macOS:</b> bila diblokir, buka <b>System Settings → Privacy &amp; Security</b> → <b>Open Anyway</b>.
+        Mode demo: data latihan sintetis, hanya di komputer ini (127.0.0.1), tanpa internet. Berkas dibangun GitHub Actions dari kode sumber publik dan diuji di mesin pembangunnya;
+        sidik jarinya di <a href="https://github.com/pisangsisir/Nusantara-Shield/releases/latest">halaman rilis</a>. Mac Intel: pakai <code>Jalankan-Mac-Linux.command</code> dari kode sumber (README §1).</p>
+    </div>
     <div class="kunci-rilis"><svg class="ik besar"><use href="#i-perisai"/></svg><div><span class="label-hud">Sidik jari kunci rilis Ed25519 · tidak berubah sejak v5.2.0</span><code>00a223f10fe2848df6b5a1fcd016857dd0cfdb8506d9a96efbcb9bb006e5240a</code></div></div>
     <div class="tabel-wadah">
       <table class="unduhan">
