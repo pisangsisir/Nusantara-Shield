@@ -448,6 +448,8 @@ else
 		else
 			echo "#NS_KUNCI_ATASAN=$ETC/kunci-publik-atasan.pem"
 		fi
+		echo "# Kontak pelapor di LAPSIT (Peraturan BSSN 1/2024 Pasal 15 ayat 4): nama, pangkat, satuan, telepon/surel dinas."
+		echo "#NS_KONTAK_PELAPOR=Lettu Inf Nama · Posko Siber Yon-X · 08xx"
 		echo "NS_DENGAR_ALAMAT=127.0.0.1"
 		echo "NS_DENGAR_PORT=$PORT_BAWAAN"
 	} >"$baru" || gagal 14 "env tidak bisa ditulis"

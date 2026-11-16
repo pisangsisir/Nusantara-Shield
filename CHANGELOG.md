@@ -25,8 +25,18 @@ Hasil audit internal sebagai CTO dan auditor forensik: dasbor dipangkas sampai h
 - **HTTPS:** mode produksi menolak HTTP polos dari alamat selain 127.0.0.1 (`WajibHTTPS`); akses jaringan lewat *reverse proxy* TLS.
 - **Rantai pasok CI:** setiap Action dipaku ke SHA commit; pustaka dipasang dari `persyaratan-ci.txt` (versi yang lulus pytest, SHA-256 setiap berkas, `--require-hashes`); izin bawaan hanya baca, hanya tugas penempel rilis yang menulis. `SHA256SUMS-aplikasi.txt` ditandatangani kunci rilis di komputer pembuat rilis; cara memeriksanya di `paket/BACA-SAYA.txt`.
 
+### Dasar hukum, ruang uji, dan uji pada log publik
+- **Peraturan BSSN Nomor 1 Tahun 2024** dikutip sebagai dasar doktrin: Pasal 18 ayat (6) huruf b mewajibkan bukti insiden dikumpulkan dan dipelihara. LAPSIT mendapat bagian **Pelaporan ke CSIRT** yang memeriksa isi wajib Pasal 15 ayat (4) dan menghitung tenggat 1 x 24 jam Pasal 15 ayat (5); kontak pelapor dari `NS_KONTAK_PELAPOR` (pasang.sh menulis contohnya), tidak pernah dikarang.
+- **Coba Jalan Pintas** (`app/jalan_pintas.py`, tab di Alat Operator): lima pelanggaran doktrin dijalankan di lab sekali pakai dengan kode penegak yang sama; posko dan log audit tidak berubah. **Pembagian hak akses** (`GET /api/hak-peran`) diturunkan dari rute *server*.
+- **Naskah Demo** tiga babak dengan baris *Harapan* (tab, hanya Mode Latihan).
+- **Uji pada log publik** (`tools/uji_log_publik.py`, Loghub OpenSSH 2.000 baris): 5 dari 5 alamat yang mencapai ambang ditemukan, 0 berlebih, 0 terlewat. Uji ini menemukan dua celah pengurai yang ditutup: nama pengguna berspasi (dan teks " from … port …" palsu di dalam nama) serta baris ringkasan rsyslog "message repeated N times". Hitungan "dikenali" untuk log teks kini per baris, bukan per peristiwa.
+- **Catatan jeda log** (tingkat pengembangan): jeda tak wajar di berkas yang diimpor ditandai sebagai catatan; bukan temuan dan tidak menaikkan WASPADA.
+- Peta jalan menjadi tiga tingkat: **siap sekarang (v6)**, **pilot 32 hari**, **pengembangan (v7)**. Rencana Asisten Narasi tidak lagi menyebut Llama 3: kebijakan pemakaiannya melarang penggunaan militer; diganti syarat lisensi yang mengizinkan penggunaan pertahanan (misalnya Qwen2.5-7B-Instruct, Apache 2.0).
+- Rujukan NIST SP 800-61 dirinci: Rev. 2 untuk susunan fase Drill, Rev. 3 (2025) selaras dengan pemetaan CSF 2.0.
+
 ### Uji dan alat
-- 553 uji (29 kelompok; 6 butuh *root* Linux). Baru: `tests/test_kpi_posko.py` dan `tests/test_triase.py` menggantikan uji linimasa dan nilai kesiapan; uji Brankas mode produksi, pengerasan v6, PBKDF2, dan wajib HTTPS.
+- 567 uji (32 kelompok; 6 butuh *root* Linux). Baru: `tests/test_jalan_pintas.py`, `tests/test_pelaporan_bssn.py`, `tests/test_hak_peran.py`, dan enam uji pengurai di `tests/test_impor_log.py`.
+- Sebelumnya di v6 ini: 553 uji (29 kelompok; 6 butuh *root* Linux). Baru: `tests/test_kpi_posko.py` dan `tests/test_triase.py` menggantikan uji linimasa dan nilai kesiapan; uji Brankas mode produksi, pengerasan v6, PBKDF2, dan wajib HTTPS.
 - `tools/ukur_beban.py` membagi layar ke beberapa akun Pengamat (pembatas laju per akun sejak v5.4.4 membuat pengukuran satu akun hanya menyisakan 120 dari 300 siaran).
 
 ## v5.5.0 — 16 November 2026 (cabang `final/v5.5`, belum digabung ke `master` selama penjurian)

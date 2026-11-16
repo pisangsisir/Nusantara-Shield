@@ -1259,6 +1259,10 @@ class Menara:
         naik = sorted({a for tm in baru for a in tm.aset if prediksi.get(a, {}).get("proaktif")})
         self.catat("info", f"Impor log “{nama}”: {ringkasan['dikenali']} dari {ringkasan['baris']} baris dikenali "
                            f"({ringkasan['format']}) → {len(baru)} temuan", jenis="deteksi")
+        for j in ringkasan.get("jeda", []):
+            self.catat("info", f"Catatan impor “{nama}”: log diam {j['menit']} menit ({j['dari']} → {j['sampai']}, "
+                               "waktu di log). Bisa wajar, bisa juga log dihapus (ATT&CK T1070); cocokkan dengan log "
+                               "di aset. Bukan temuan, tidak menaikkan WASPADA.", jenis="deteksi")
         self.ubah()
         return {**ringkasan, "berkas": nama,
                 "temuan": [{"id": tm.id, "aturan": tm.aturan, "nama": tm.nama, "keparahan": tm.keparahan,

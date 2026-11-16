@@ -886,3 +886,22 @@ body.edu-on .edu-sebaris { display: inline; }
 @media (max-width: 860px) {
   .drill-dua, .drill-soal-daftar { grid-template-columns: 1fr; }
 }
+
+/* ---------- v6 Coba Jalan Pintas dan Naskah Demo ---------- */
+.lencana.redup-lencana { background: transparent; color: var(--teks-redup); border: 1px solid var(--garis); }
+.jalan-daftar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+.jalan-hasil { margin-bottom: 14px; }
+.jalan-banding { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 8px 0; }
+.jalan-kolom { border: 1px solid var(--garis); border-radius: 10px; padding: 10px 12px; display: grid; gap: 4px; align-content: start; }
+.jalan-kolom p { margin: 0; }
+.jalan-kolom.tanpa { border-style: dashed; }
+.jalan-kolom.tanpa .jalan-status { color: var(--merah); }
+.jalan-kolom.dengan { border-color: var(--neon-garis); background: var(--neon-lembut); }
+.jalan-kolom.dengan .jalan-status { color: var(--neon); }
+.jalan-kolom.lolos { border-color: var(--merah); background: var(--merah-lembut); }
+.jalan-status { font: 700 1rem var(--huruf-mono); letter-spacing: .8px; }
+.naskah { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.babak { border: 1px solid var(--garis); border-radius: 10px; padding: 10px 14px; }
+.babak h3 { margin: 0 0 6px; }
+.babak ol, .babak ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: .86rem; }
+.babak.tanya { border-style: dashed; }

@@ -55,7 +55,7 @@ PITA = {"merah": (colors.HexColor("#FBE3E1"), colors.HexColor("#8E1F14")),
         "abu": (colors.HexColor("#ECEFF3"), colors.HexColor("#3E4A5B"))}
 WARNA_PITA = {"MERAH": "merah", "KRITIS": "merah", "SEGERA": "merah", "BELUM": "abu", "ANTRE": "kuning",
               "KUNING": "kuning", "TINGGI": "kuning", "HARI INI": "kuning", "SEDANG": "biru", "RUTIN": "biru",
-              "HIJAU": "hijau", "SELESAI": "hijau", "RENDAH": "abu", "INFO": "abu"}
+              "HIJAU": "hijau", "SELESAI": "hijau", "LENGKAP": "hijau", "LEWAT": "merah", "SISA": "kuning", "RENDAH": "abu", "INFO": "abu"}
 DTG_HURUF = {"WIB": "G", "WITA": "H", "WIT": "I"}     # zona waktu militer: UTC+7 Golf, +8 Hotel, +9 India
 
 
@@ -582,6 +582,90 @@ def tindak_lanjut(layanan: list[dict], rincian: dict, peringatan: list[dict], ha
     return hasil
 
 
+# --------------------------------------------------------------------------
+# Pelaporan ke CSIRT menurut Peraturan BSSN Nomor 1 Tahun 2024 tentang Pengelolaan Insiden Siber
+# --------------------------------------------------------------------------
+# Pasal 15 ayat (4): laporan paling sedikit memuat kontak pelapor, deskripsi, kronologi, dan dampak serangan.
+# Pasal 15 ayat (5): insiden pada Infrastruktur Informasi Vital (IIV) dilaporkan ke Tim Tanggap Insiden Siber (TTIS)
+# sektoral, tembusan TTIS nasional, paling lambat 1 x 24 jam setelah ditemukan.
+# Pasal 18 ayat (6) huruf b: TTIS mengumpulkan dan memelihara bukti insiden siber.
+# LAPSIT tidak mengirim apa pun; bagian ini hanya memeriksa kelengkapan isi wajib sebelum laporan diteruskan.
+BATAS_LAPOR_JAM = 24
+
+
+def butir_pelaporan_bssn(layanan: list[dict], rincian: dict, sekarang: datetime,
+                         kontak: str | None = None) -> dict:
+    """Kelengkapan isi wajib Pasal 15 ayat (4) dan tenggat Pasal 15 ayat (5) per insiden aktif. Fungsi murni supaya
+    bisa diuji tanpa membuat PDF. kontak None = dibaca dari NS_KONTAK_PELAPOR."""
+    kontak = (os.getenv("NS_KONTAK_PELAPOR", "") if kontak is None else kontak).strip()
+    insiden = []
+    for l in layanan:
+        ins = l.get("insiden")
+        if not ins:
+            continue
+        r = rincian.get("insiden", {}).get(l.get("id"), {})
+        try:
+            mulai = datetime.fromisoformat(ins["mulai"])
+            if mulai.tzinfo is None:
+                mulai = mulai.replace(tzinfo=timezone.utc)
+        except (KeyError, TypeError, ValueError):
+            mulai = None
+        batas = mulai + timedelta(hours=BATAS_LAPOR_JAM) if mulai else None
+        sisa = (batas - sekarang).total_seconds() / 3600 if batas else None
+        b = r.get("bukti")
+        insiden.append({
+            "layanan": l["nama"], "judul": ins.get("judul", ""), "mulai": ins.get("mulai"),
+            "batas": batas.isoformat() if batas else None,
+            "sisa_jam": None if sisa is None else round(sisa, 1), "lewat": sisa is not None and sisa < 0,
+            "kronologi": sum(1 for x in r.get("langkah", []) if x.get("selesai")) + len(ins.get("log_peringatan") or []),
+            "dampak": dampak_operasional(l, r),
+            "bukti": b["nomor"] if b else None,
+            "bukti_cocok": None if not b else b.get("cocok", True)})
+    return {"kontak": kontak or None, "insiden": insiden,
+            "lengkap": bool(kontak) and all(x["bukti"] and x["kronologi"] for x in insiden)}
+
+
+def _bagian_pelaporan_bssn(data: dict, gaya: dict, nomor: int) -> list:
+    sel = gaya["kecil"]
+    isi = _judul(f"{nomor}. Pelaporan ke CSIRT (Peraturan BSSN 1/2024)", gaya)
+    isi.append(Paragraph(
+        "Pasal 15 ayat (4) mewajibkan laporan memuat kontak pelapor, deskripsi, kronologi, dan dampak serangan. "
+        "Pasal 18 ayat (6) huruf b mewajibkan bukti insiden dikumpulkan dan dipelihara. Tabel ini memeriksa "
+        "kelengkapannya; LAPSIT tidak mengirim apa pun.", gaya["dasar"]))
+    kontak = data["kontak"]
+    baris = [["Isi wajib", "Di LAPSIT ini", "Status"],
+             ["Kontak pelapor", Paragraph(escape(kontak) if kontak else "Belum diisi. Pasang <font face='Courier'>"
+                                          "NS_KONTAK_PELAPOR</font> (nama, pangkat, satuan, telepon atau surel dinas).",
+                                          sel), "LENGKAP" if kontak else "BELUM"],
+             ["Deskripsi insiden", Paragraph("Bagian 3: judul insiden, aset, dan teknik ATT&amp;CK.", sel),
+              "LENGKAP" if data["insiden"] else "—"],
+             ["Kronologi", Paragraph("Bagian 3: gejala dan langkah penanganan bercap waktu dan beraktor.", sel),
+              "LENGKAP" if data["insiden"] and all(x["kronologi"] for x in data["insiden"]) else "—"],
+             ["Dampak serangan", Paragraph("Bagian 2: dampak operasional per layanan (perkiraan).", sel),
+              "LENGKAP" if data["insiden"] else "—"],
+             ["Bukti (Pasal 18)", Paragraph("Bagian 3: nomor bukti tersegel dan sidik jari SHA-256.", sel),
+              ("LENGKAP" if all(x["bukti"] for x in data["insiden"]) else "BELUM") if data["insiden"] else "—"]]
+    t = _tabel(baris, [34 * mm, 116 * mm, 24 * mm])
+    _pita(t, 2, [b[2] for b in baris[1:]])
+    isi.append(t)
+    if not data["insiden"]:
+        isi.append(Paragraph("Tidak ada insiden aktif yang perlu dilaporkan.", gaya["catatan"]))
+        return isi
+    baris = [["Insiden", "Ditemukan", "Batas lapor (1 x 24 jam)", "Bukti", "Tenggat"]]
+    for x in data["insiden"]:
+        tenggat = ("LEWAT" if x["lewat"] else f"SISA {_koma(x['sisa_jam'])} JAM") if x["sisa_jam"] is not None else "—"
+        baris.append([Paragraph(_miring(escape(f"{x['layanan']} — {x['judul']}")), sel),
+                      Paragraph(waktu_lokal(x["mulai"], tabel=True), sel), Paragraph(waktu_lokal(x["batas"], tabel=True), sel),
+                      Paragraph(escape(x["bukti"]) if x["bukti"] else "belum disegel", sel), tenggat])
+    t = _tabel(baris, [50 * mm, 33 * mm, 33 * mm, 28 * mm, 30 * mm])
+    _pita(t, 4, ["LEWAT" if "LEWAT" in b[4] else "SISA" if "SISA" in b[4] else "—" for b in baris[1:]])
+    isi += [Spacer(1, 3), t, Paragraph(
+        "Tenggat 1 x 24 jam berlaku bila sistem terdampak termasuk Infrastruktur Informasi Vital (Pasal 15 ayat 5). "
+        "Tujuan: Tim Tanggap Insiden Siber sektoral, tembusan Tim Tanggap Insiden Siber nasional. Waktu ditemukan "
+        "dihitung dari mulainya insiden di posko.", gaya["catatan"])]
+    return isi
+
+
 def _bagian_tindak_lanjut(butir: list[dict], gaya: dict, nomor: int) -> list:
     sel = gaya["kecil"]
     isi = _judul(f"{nomor}. Tindak Lanjut yang Disarankan", gaya)
@@ -779,9 +863,10 @@ def buat_pdf(layanan: list[dict], hasil_audit: dict, pembuat: str, peringatan: l
                 Paragraph("Teknik MITRE ATT&amp;CK® dipetakan oleh tim sendiri sebagai rujukan, bukan sertifikasi. "
                           "MITRE ATT&amp;CK® adalah merek dagang The MITRE Corporation.", gaya["catatan"])]
 
-    isi += _bagian_tindak_lanjut(tindak_lanjut(layanan, rincian, peringatan, hasil_audit, titik), gaya, 6)
+    isi += _bagian_pelaporan_bssn(butir_pelaporan_bssn(layanan, rincian, sekarang), gaya, 6)
+    isi += _bagian_tindak_lanjut(tindak_lanjut(layanan, rincian, peringatan, hasil_audit, titik), gaya, 7)
 
-    nomor_bagian = 7
+    nomor_bagian = 8
     if drill:
         isi += _bagian_drill(drill, gaya, nomor_bagian)
         nomor_bagian += 1

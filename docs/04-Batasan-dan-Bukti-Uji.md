@@ -25,6 +25,8 @@ Tabel ini sendiri dijaga uji: `tests/test_bukti_terbuka.py` gagal bila ada nama 
 | 1.9 | Log yang diimpor Operator disegel apa adanya; SHA-256-nya sama dengan saat impor | `app/telemetri.py`: `amankan_bukti()` | `tests/test_brankas.py::test_log_impor_disegel_apa_adanya_sebagai_bukti_asli` | BERJALAN |
 | 1.10 | Serah terima: paket hanya berisi amplop; satuan atasan memeriksa tanpa kunci, membuka dengan kunci privat, dan paket yang diubah di perjalanan ditolak | `tools/brankas.py` | `tests/test_brankas.py::test_serah_terima_zip_hanya_amplop_lalu_diperiksa_dan_dibuka_satuan_atasan`, `tests/test_brankas.py::test_alat_menolak_kunci_lain_dan_jalur_zip_aneh` | BERJALAN |
 | 1.11 | Mode produksi menolak menyegel bukti tanpa kunci publik satuan atasan, dan tidak pernah menulis kunci privat ke *server* (v6) | `app/brankas.py`: `Brankas`, `dari_lingkungan()` | `tests/test_brankas.py::test_produksi_tanpa_kunci_atasan_menolak_menyegel_dan_tidak_menulis_kunci_privat`, `tests/test_brankas.py::test_produksi_mode_memori_juga_menolak`, `tests/test_brankas.py::test_dari_lingkungan_mengikuti_ns_mode` | BERJALAN |
+| 1.12 | LAPSIT memeriksa isi wajib laporan Peraturan BSSN 1/2024 Pasal 15 ayat (4), menghitung tenggat 1 x 24 jam Pasal 15 ayat (5), dan menyatakan BELUM lengkap bila bukti belum tersegel (Pasal 18 ayat (6) huruf b) (v6) | `app/lapsit.py`: `butir_pelaporan_bssn()` | `tests/test_pelaporan_bssn.py::test_insiden_tanpa_bukti_belum_lengkap_dan_tenggat_24_jam_dihitung_dari_mulai`, `tests/test_pelaporan_bssn.py::test_bukti_tersegel_dan_kontak_terisi_membuat_isi_wajib_lengkap` | BERJALAN (pengiriman ke TTIS sektoral: lewat kanal resmi satuan) |
+| 1.13 | Coba Jalan Pintas: lima pelanggaran doktrin ditolak kode penegak asli di lab sekali pakai, tanpa mengubah keadaan posko atau log audit (v6) | `app/jalan_pintas.py`: `jalankan()` | `tests/test_jalan_pintas.py::test_semua_jalan_pintas_ditolak_kode_penegak_tanpa_menyentuh_posko`, `tests/test_jalan_pintas.py::test_lab_bukti_diubah_memakai_brankas_dan_buku_sendiri` | BERJALAN |
 
 ## 2. Manusia memutus; mesin hanya menaikkan WASPADA
 
@@ -46,6 +48,7 @@ Tabel ini sendiri dijaga uji: `tests/test_bukti_terbuka.py` gagal bila ada nama 
 | 2.14 | Satu alamat satu paket aktif; paket dan kode paketnya bertahan saat *server* dinyalakan ulang, berkas yang diubah diabaikan (v6) | `app/pengerasan.py`: `ManajerPengerasan` | `tests/test_pengerasan.py::test_satu_alamat_satu_paket_aktif`, `tests/test_pengerasan.py::test_paket_dan_kode_paket_bertahan_saat_server_mulai_ulang`, `tests/test_pengerasan.py::test_berkas_pengerasan_yang_diubah_diabaikan` | BERJALAN |
 | 2.15 | Sandi diaduk PBKDF2 600.000 putaran; hash lama tetap bisa login lalu diaduk ulang (v6) | `app/keamanan.py`: `periksa_sandi()` | `tests/test_keamanan.py::test_putaran_pbkdf2_mengikuti_anjuran_terkini`, `tests/test_keamanan.py::test_hash_lama_200rb_tetap_bisa_login_lalu_diaduk_ulang` | BERJALAN |
 | 2.16 | Mode produksi menolak HTTP polos dari alamat selain 127.0.0.1; akses jaringan lewat *reverse proxy* TLS (v6) | `app/keamanan.py`: `WajibHTTPS` | `tests/test_keamanan.py::test_wajib_https_di_produksi` | BERJALAN (*proxy* TLS dipasang satuan) |
+| 2.17 | Tabel pembagian hak akses diturunkan dari rute yang dijaga `butuh_izin()`; Pengamat ditolak 403 di server pada setiap tindakan berizin ubah (v6) | `app/main.py`: `hak_peran()` | `tests/test_hak_peran.py::test_setiap_baris_menunjuk_rute_yang_dijaga_dan_sesuai_peran_izin`, `tests/test_hak_peran.py::test_pengamat_ditolak_server_pada_setiap_baris_ubah` | BERJALAN |
 
 ## 3. Luring penuh
 
@@ -79,6 +82,9 @@ Tabel ini sendiri dijaga uji: `tests/test_bukti_terbuka.py` gagal bila ada nama 
 | 5.5 | Dasbor tidak memuat angka rekaan yang tampak terukur: peta asal serangan, radar, beban jaringan, linimasa beban, nilai huruf kesiapan sudah dibuang (v6) | `app/telemetri.py`: `potret()` | `tests/test_kpi_posko.py::test_potret_tanpa_komponen_dekoratif`, `tests/test_kpi_posko.py::test_berkas_dekoratif_sudah_tidak_disajikan`, `tests/test_triase.py::test_potret_tanpa_nilai_huruf_kesiapan` | BERJALAN |
 | 5.6 | Peringatan dini memakai tingkat heuristik (rendah sampai sangat tinggi), bukan persen yang tampak terukur (v6) | `app/telemetri.py`: `_umumkan()` | `tests/test_triase.py::test_peringatan_dini_memakai_tingkat_bukan_persen_di_log` | BERJALAN |
 | 5.7 | AI lokal masih menilai pola latihan sintetis, belum ciri dari log asli; dasbor menandainya DATA LATIHAN | `app/telemetri.py`: `_ai()` | — | SIMULASI (berlabel di dasbor) |
+| 5.8 | Kontak pelapor di LAPSIT tidak pernah dikarang: tanpa `NS_KONTAK_PELAPOR` tertulis "Belum diisi" (v6) | `app/lapsit.py`: `butir_pelaporan_bssn()` | `tests/test_pelaporan_bssn.py::test_tanpa_insiden_tidak_ada_yang_wajib_dilaporkan_dan_kontak_tidak_dikarang` | BERJALAN |
+| 5.9 | Nama pengguna dari penyerang tidak bisa memalsukan alamat sumber di auth.log; baris ringkasan rsyslog dibuka menjadi kegagalan yang sebenarnya (v6, ditemukan saat uji log publik) | `app/impor_log.py`: `baca()` | `tests/test_impor_log.py::test_nama_pengguna_penyerang_tidak_bisa_memalsukan_alamat_sumber`, `tests/test_impor_log.py::test_baris_ringkasan_rsyslog_dibuka_menjadi_n_kegagalan_dan_dihitung_satu_baris` | BERJALAN |
+| 5.10 | Jeda log tak wajar hanya CATATAN: bukan temuan, tidak menaikkan WASPADA (tingkat pengembangan, v6) | `app/impor_log.py`: `jeda_tak_wajar()` | `tests/test_impor_log.py::test_jeda_log_tak_wajar_dicatat_sebagai_catatan_bukan_temuan` | BERJALAN (purwarupa awal) |
 
 ## 6. Angka terukur: tanpa vs dengan
 
@@ -103,6 +109,26 @@ Cara membaca:
 - **Diputus otomatis selalu 0.** Mesin hanya menaikkan WASPADA; memutus tetap keputusan Operator (doktrin 2).
 - Contoh log sengaja pendek supaya mudah diperiksa, jadi perbandingan baris dan temuan di sini bukan janji untuk log satuan yang jauh lebih besar. Waktu analisis bergantung pada perangkat keras.
 - Angka di tabel ini dikunci `tests/test_bukti_terbuka.py::test_ukur_banding_terukur_ulang_dan_mesin_tidak_memutus_apa_pun`: uji gagal bila hasil ukur berubah tetapi tabel tidak diperbarui.
+
+### 6.1 Pada log publik (bukan data kita)
+
+Pengurai dan aturan *login* gagal dijalankan pada 2.000 baris auth.log asli dari Loghub (`OpenSSH_2k.log`, SHA-256 `1e4912727fa88245113d41b16a0cd25ceadba7f931e1c406542885b91254264f`). Acuannya penghitung sederhana yang ditulis terpisah dari pengurai aplikasi. Berkas tidak disimpan di repositori (memuat alamat IP pihak ketiga); unduh lalu jalankan:
+
+```bash
+curl -sSLO https://raw.githubusercontent.com/logpai/loghub/master/OpenSSH/OpenSSH_2k.log
+python3 tools/uji_log_publik.py OpenSSH_2k.log
+```
+
+| Ukuran (16 Nov 2026) | Acuan | Mesin |
+| --- | ---: | ---: |
+| Kegagalan *login* dibaca | 532 | 532 |
+| Alamat mencapai ambang 8 dalam 60 detik | 5 | 5 (semuanya cocok) |
+| Temuan berlebih · terlewat | — | 0 · 0 |
+| Waktu urai + deteksi | — | ≈12 ms |
+
+- Sebelum perbaikan v6, mesin melewatkan 1 kegagalan (nama pengguna berspasi) dan 2 baris ringkasan rsyslog. Keduanya kini dikunci uji (baris 5.9).
+- Yang diukur adalah ketepatan penerapan aturan pada format dunia nyata. Loghub tidak memberi label serangan, jadi angka ini **bukan** tingkat deteksi serangan.
+- Karena berkasnya di luar repositori, angka ini tidak dikunci uji otomatis; alatnya bisa dijalankan ulang siapa pun.
 
 ## Yang sengaja tidak dibangun
 

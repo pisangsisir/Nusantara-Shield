@@ -56,7 +56,7 @@ from .titik_periksa import TitikPeriksa
 from .versi import VERSI
 from .data_contoh import (BATAS_JAM_BACKUP, INDEKS_BERITA, LOG_PERINGATAN,
                           PLAYBOOK, SKENARIO, salin_layanan_awal)
-from .keamanan import (KONFIG, MIN_SANDI, SIARAN, Akun, BatasBody, GalatAkun, HeaderKeamanan, WajibHTTPS,
+from .keamanan import (KONFIG, PERAN_IZIN, MIN_SANDI, SIARAN, Akun, BatasBody, GalatAkun, HeaderKeamanan, WajibHTTPS,
                        akun_dari_token, batasi, buat_token, butuh_izin, cabut_token, daftarkan_akun, kode_operator_sah,
                        pendaftaran_pengamat_terbuka, periksa_sandi, pengguna_saat_ini, pengguna_sesi, ringkasan_akun)
 from .keamanan import KUNCI_LOGIN, PEREDAM_LOGIN_GAGAL, AKUN, cabut_sesi_lain, ubah_status_akun
@@ -71,6 +71,7 @@ from .ai_anomali import POLA
 from .deteksi import JENIS_LATIHAN
 from .impor_log import GalatImpor
 from .drill import DRILL, KATALOG as KATALOG_DRILL, GalatDrill, awal_cerita, log_cerita
+from . import jalan_pintas
 
 JALUR_IMPOR = "/api/deteksi/impor"
 MAKS_ISI_IMPOR = 2_000_000                # karakter isi berkas log (≈2 MB)
@@ -217,6 +218,10 @@ class SimulasiMasuk(Formulir):
     layanan_id: IdLayanan
     skenario: IdSkenario
     gangguan_bukti: bool = False   # Fase 4: latihan "agen forensik gagal" → hanya isolasi darurat yang bisa
+
+
+class JalanPintasMasuk(Formulir):
+    percobaan: Literal[tuple(jalan_pintas.PERCOBAAN)]  # type: ignore[valid-type]
 
 
 class DaruratMasuk(Formulir):
@@ -1112,6 +1117,60 @@ def serahkan_bukti(nomor: str, akun: Akun = Depends(butuh_izin("ubah"))) -> Resp
                                          "lapsit": nama_lapsit, "sha256_lapsit": hashlib.sha256(lapsit).hexdigest()})
     return Response(isi, media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="BUKTI-{nomor}.zip"'})
+
+
+@app.get("/api/jalan-pintas", dependencies=[Depends(batasi("umum"))])
+def daftar_jalan_pintas(akun: Akun = Depends(butuh_izin("lihat"))) -> list[dict]:
+    return jalan_pintas.daftar()
+
+
+@app.post("/api/jalan-pintas", dependencies=[Depends(batasi("umum"))])
+def coba_jalan_pintas(f: JalanPintasMasuk, akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
+    """v6 Coba Jalan Pintas: percobaan melanggar doktrin di lab sekali pakai (app/jalan_pintas.py). Tidak mengubah
+    keadaan posko dan tidak dicatat di log audit; boleh untuk Pengamat karena tidak ada yang dijalankan di posko."""
+    return jalan_pintas.jalankan(f.percobaan)
+
+
+# v6 Pembagian hak akses: kolom izin DITURUNKAN dari dependency butuh_izin() setiap rute, bukan ditulis tangan, jadi
+# tabel di dasbor tidak bisa berbeda dari yang ditegakkan server. tests/test_hak_peran.py gagal bila satu rute hilang.
+HAK_TINDAKAN = [
+    ("Melihat dasbor, peringatan, dan log audit", "GET", "/api/telemetri"),
+    ("Mencetak LAPSIT", "POST", "/api/lapsit"),
+    ("Coba Jalan Pintas (lab, tanpa efek samping)", "POST", "/api/jalan-pintas"),
+    ("Mengimpor log dan membuka insiden dari temuan", "POST", "/api/insiden/dari-temuan"),
+    ("Mengamankan bukti lalu memutus (Isolasi)", "POST", "/api/soar/jalankan"),
+    ("Isolasi Darurat beralasan", "POST", "/api/soar/darurat"),
+    ("Memulihkan layanan", "POST", "/api/pulihkan"),
+    ("Menerbitkan paket Perketat", "POST", "/api/soar/perketat"),
+    ("Menyerahkan bukti ke satuan atasan", "POST", "/api/bukti/{nomor}/serahkan"),
+    ("Mengekspor Berkas Saksi", "POST", "/api/saksi"),
+    ("Menutup peringatan (triase)", "POST", "/api/peringatan/tutup"),
+    ("Mengelola akun", "POST", "/api/akun"),
+]
+
+
+def _izin_rute(metode: str, jalur: str) -> str | None:
+    for r in app.routes:
+        if getattr(r, "path", None) == jalur and metode in getattr(r, "methods", set()):
+            for d in r.dependant.dependencies:
+                fungsi = d.call
+                if getattr(fungsi, "__qualname__", "") == "butuh_izin.<locals>.gerbang" and fungsi.__closure__:
+                    return fungsi.__closure__[0].cell_contents
+    return None
+
+
+def hak_peran() -> list[dict]:
+    hasil = []
+    for tindakan, metode, jalur in HAK_TINDAKAN:
+        izin = _izin_rute(metode, jalur)
+        hasil.append({"tindakan": tindakan, "rute": f"{metode} {jalur}", "izin": izin,
+                      **{peran: izin in daftar for peran, daftar in PERAN_IZIN.items()}})
+    return hasil
+
+
+@app.get("/api/hak-peran", dependencies=[Depends(batasi("umum"))])
+def daftar_hak_peran(akun: Akun = Depends(butuh_izin("lihat"))) -> list[dict]:
+    return hak_peran()
 
 
 @app.get("/api/audit/verifikasi", dependencies=[Depends(batasi("umum"))])

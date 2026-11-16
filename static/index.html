@@ -254,6 +254,8 @@
           <button role="tab" class="tab" id="tab-drill" aria-controls="panel-drill" aria-selected="true" data-istilah="drill"></button>
           <button role="tab" class="tab" id="tab-backup" aria-controls="panel-backup" aria-selected="false" tabindex="-1" data-istilah="kepatuhan_pencadangan"></button>
           <button role="tab" class="tab" id="tab-audit" aria-controls="panel-audit" aria-selected="false" tabindex="-1">Audit &amp; LAPSIT</button>
+          <button role="tab" class="tab" id="tab-jalan" aria-controls="panel-jalan" aria-selected="false" tabindex="-1">Coba Jalan Pintas</button>
+          <button role="tab" class="tab" id="tab-naskah" aria-controls="panel-naskah" aria-selected="false" tabindex="-1" data-latihan>Naskah Demo</button>
           <button role="tab" class="tab" id="tab-akun" aria-controls="panel-akun" aria-selected="false" tabindex="-1" hidden>Akun</button>
         </nav>
 
@@ -328,6 +330,47 @@
               <p class="redup kecil">Mengembalikan semua layanan & jaringan ke kondisi awal. Log audit sengaja <b>tidak</b> ikut terhapus.</p>
             </div>
             <button id="tombol-reset" class="tombol halus" type="button" data-ubah>Reset demo…</button>
+          </div>
+        </div>
+
+        <!-- v6 Coba Jalan Pintas (app/jalan_pintas.py): lab sekali pakai, posko tidak berubah -->
+        <div role="tabpanel" id="panel-jalan" aria-labelledby="tab-jalan" hidden>
+          <p class="redup">Seperti simulator penerbangan: coba langgar doktrin, lalu lihat siapa yang menolak. Setiap percobaan berjalan di <b>lab sekali pakai</b> dengan kode penegak yang sama dengan posko. Keadaan posko dan log audit tidak berubah, jadi Pengamat pun boleh mencoba.</p>
+          <div class="jalan-daftar" id="jalan-daftar" role="group" aria-label="Pilih jalan pintas"></div>
+          <div id="jalan-hasil" class="jalan-hasil" aria-live="polite" hidden></div>
+          <div class="kartu tanpa-isi">
+            <div class="saring"><h3>Pembagian hak akses</h3><span class="redup kecil">diturunkan dari rute <i>server</i>, bukan ditulis tangan</span></div>
+            <div class="gulir">
+              <table class="tabel">
+                <thead><tr><th scope="col">Tindakan</th><th scope="col">Pengamat</th><th scope="col">Operator</th><th scope="col">Rute</th></tr></thead>
+                <tbody id="isi-hak-peran"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- v6 Naskah demo tiga babak (hanya saat NS_LATIHAN=1) -->
+        <div role="tabpanel" id="panel-naskah" aria-labelledby="tab-naskah" hidden>
+          <p class="redup">Urutan demo lima menit. Setiap langkah menyebut <b>Harapan</b> lebih dulu, supaya penonton bisa menilai apakah sistem menepatinya.</p>
+          <div class="naskah">
+            <section class="babak"><h3>Babak 1 · Ancaman</h3><ol>
+              <li><b>Impor log asli</b> <span class="redup">(docs/contoh-log/auth.log)</span>. <i>Harapan:</i> daftar pendek temuan beralasan dengan kode ATT&amp;CK; mesin hanya menaikkan <b>WASPADA</b>, tidak memutus apa pun.</li>
+              <li><b>Siarkan kabar Modbus</b> (latihan OT). <i>Harapan:</i> pengendali genset naik ke tingkat tinggi; <b>Perketat</b> menerbitkan paket, tingkat turun hanya setelah laporan aset <b>TERLAPOR</b>.</li>
+            </ol></section>
+            <section class="babak"><h3>Babak 2 · Keputusan</h3><ol>
+              <li><b>Buka Insiden</b> dari temuan, lalu tahan <b>Isolasi</b> 0,6 detik. <i>Harapan:</i> bukti tersegel dan terenkripsi lebih dulu, baru jalur terputus; laporan terbit otomatis.</li>
+              <li><b>Coba Jalan Pintas</b> · "Pengamat mencoba memutus". <i>Harapan:</i> <b>DITOLAK</b> oleh <i>server</i> (403), bukan sekadar tombol tersembunyi.</li>
+            </ol></section>
+            <section class="babak"><h3>Babak 3 · Bukti</h3><ol>
+              <li><b>Coba Jalan Pintas</b> · "Mengubah satu bita bukti". <i>Harapan:</i> pemulihan <b>DITOLAK</b> karena sidik jari tidak cocok.</li>
+              <li><b>Serahkan</b> bukti, lalu di laptop satuan atasan: <code>python3 tools/brankas.py periksa BUKTI-….zip</code>. <i>Harapan:</i> sidik jari cocok; hanya kunci satuan atasan yang bisa membuka.</li>
+              <li><b>Ekspor LAPSIT</b>. <i>Harapan:</i> bagian <b>Pelaporan ke CSIRT</b> memeriksa isi wajib Peraturan BSSN 1/2024 dan tenggat 1 x 24 jam.</li>
+            </ol></section>
+            <section class="babak tanya"><h3>Bila ditanya</h3><ul>
+              <li>Genset tetap menyala: jalur OT diputus di gerbang, pengendalinya tidak dimatikan.</li>
+              <li>AI lokal masih menilai data latihan; perintah ke perangkat jaringan masih simulasi (berlabel).</li>
+              <li>Status <b>TERLAPOR</b> adalah laporan aset sendiri, bukan bukti kriptografis.</li>
+            </ul></section>
           </div>
         </div>
 

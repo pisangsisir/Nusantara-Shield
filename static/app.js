@@ -1044,7 +1044,8 @@ async function imporLog(berkas) {
   const j = await coba(() => sibuk(tombol, () => api("/api/deteksi/impor", { metode: "POST", data: { nama: berkas.name, isi } })));
   if (!j) return;
   const naik = j.waspada.length ? ` ${j.waspada.join(", ")} naik ke WASPADA.` : "";
-  toast(`Impor “${j.berkas}” (${j.format}): ${j.dikenali} dari ${j.baris} baris dikenali → ${j.temuan.length} temuan.${naik}`,
+  const jeda = (j.jeda || []).length ? ` Catatan: log diam ${j.jeda[0].menit} menit di dalam berkas (bisa wajar, bisa log dihapus; lihat log).` : "";
+  toast(`Impor “${j.berkas}” (${j.format}): ${j.dikenali} dari ${j.baris} baris dikenali → ${j.temuan.length} temuan.${naik}${jeda}`,
     j.temuan.length ? "peringatan" : "info");
   setelahAksi();
 }
@@ -1472,8 +1473,49 @@ async function selesaiDrill(a, tombol) {
   setelahAksi();
 }
 
+// ---------------------------------------------------------------- v6 Coba Jalan Pintas
+// Lab sekali pakai di server (app/jalan_pintas.py): alasan penolakan adalah teks asli kode penegak. Kolom kiri
+// adalah gambaran alat tanpa kunci urutan, dan diberi label demikian.
+async function muatJalanPintas() {
+  const daftar = $("#jalan-daftar");
+  if (!daftar.childElementCount) {
+    const p = await coba(() => api("/api/jalan-pintas"));
+    for (const x of p || []) {
+      daftar.append(el("button", { type: "button", kelas: "tombol halus jalan-pilih", title: x.penyusup,
+        onclick: (e) => cobaJalanPintas(x.id, e.currentTarget) }, x.judul));
+    }
+  }
+  const hak = await coba(() => api("/api/hak-peran"));
+  if (!hak) return;
+  const tanda = (b) => el("span", { kelas: b ? "lencana hijau" : "lencana redup-lencana", teks: b ? "boleh" : "tidak" });
+  $("#isi-hak-peran").replaceChildren(...hak.map((b) => el("tr", {},
+    el("td", { teks: b.tindakan }), el("td", {}, tanda(b.pengamat)), el("td", {}, tanda(b.operator)),
+    el("td", {}, el("code", { kelas: "kecil", teks: b.rute })))));
+}
+async function cobaJalanPintas(id, tombol) {
+  tombol.disabled = true;
+  const d = await coba(() => api("/api/jalan-pintas", { metode: "POST", data: { percobaan: id } }));
+  tombol.disabled = false;
+  if (!d) return;
+  const tolak = d.dengan.hasil === "DITOLAK";
+  const kolom = (kelas, judul, status, ...isi) => el("div", { kelas: `jalan-kolom ${kelas}` },
+    el("p", { kelas: "label-kecil", teks: judul }), el("p", { kelas: "jalan-status", teks: status }), ...isi);
+  const hasil = $("#jalan-hasil");
+  hasil.replaceChildren(
+    el("p", {}, el("b", { teks: d.judul }), " · ", el("span", { kelas: "redup", teks: d.penyusup })),
+    el("div", { kelas: "jalan-banding" },
+      kolom("tanpa", "Tanpa Nusantara Shield", "BERHASIL", el("p", { teks: d.tanpa.akibat }),
+        el("p", { kelas: "redup kecil", teks: `(${d.tanpa.sifat})` })),
+      kolom(tolak ? "dengan" : "lolos", "Dengan Nusantara Shield", d.dengan.hasil,
+        el("p", { teks: d.dengan.alasan }), el("p", { kelas: "redup kecil", teks: d.dengan.keadaan_akhir }),
+        el("p", { kelas: "kecil" }, "Ditegakkan di ", el("code", { teks: d.dengan.ditegakkan_di })),
+        el("p", { kelas: "kecil" }, "Dikunci uji ", el("code", { teks: d.dengan.uji })))),
+    el("p", { kelas: "redup kecil", teks: d.catatan }));
+  hasil.hidden = false;
+}
+
 // ---------------------------------------------------------------- tab alat operator
-const TAB = ["drill", "backup", "audit", "akun"];
+const TAB = ["drill", "backup", "audit", "jalan", "naskah", "akun"];
 const tabTersedia = () => TAB.filter((t) => !$(`#tab-${t}`).hidden);   // tab Akun tersembunyi untuk pengamat
 function pilihTab(nama, fokus = false) {
   if ($(`#tab-${nama}`).hidden) nama = "drill";
@@ -1486,6 +1528,7 @@ function pilihTab(nama, fokus = false) {
   }
   if (nama === "audit") muatAudit();
   if (nama === "drill") muatDrill();
+  if (nama === "jalan") muatJalanPintas();
   aturPemantauAkun(nama === "akun");
 }
 function navigasiTab(ev) {
