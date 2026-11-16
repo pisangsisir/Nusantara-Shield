@@ -34,6 +34,9 @@ Hasil audit internal sebagai CTO dan auditor forensik: dasbor dipangkas sampai h
 - Peta jalan menjadi tiga tingkat: **siap sekarang (v6)**, **pilot 32 hari**, **pengembangan (v7)**. Rencana Asisten Narasi tidak lagi menyebut Llama 3: kebijakan pemakaiannya melarang penggunaan militer; diganti syarat lisensi yang mengizinkan penggunaan pertahanan (misalnya Qwen2.5-7B-Instruct, Apache 2.0).
 - Rujukan NIST SP 800-61 dirinci: Rev. 2 untuk susunan fase Drill, Rev. 3 (2025) selaras dengan pemetaan CSF 2.0.
 
+### Panduan Belajar
+- Naskah Panduan Belajar diperbarui langsung ke v6 (78 halaman), menggantikan dua halaman pembaruan di depan PDF sebelumnya: fitur yang dibuang dihapus, tingkat risiko menggantikan persen, bab baru tentang dasar hukum Peraturan BSSN 1/2024, Brankas Bukti, paket Perketat yang dilaporkan dari aset, uji pada log publik, Coba Jalan Pintas, Naskah Demo, dan peta jalan tiga tingkat. Semua tangkapan layar diambil ulang dari v6.
+
 ### Uji dan alat
 - 567 uji (32 kelompok; 6 butuh *root* Linux). Baru: `tests/test_jalan_pintas.py`, `tests/test_pelaporan_bssn.py`, `tests/test_hak_peran.py`, dan enam uji pengurai di `tests/test_impor_log.py`.
 - Sebelumnya di v6 ini: 553 uji (29 kelompok; 6 butuh *root* Linux). Baru: `tests/test_kpi_posko.py` dan `tests/test_triase.py` menggantikan uji linimasa dan nilai kesiapan; uji Brankas mode produksi, pengerasan v6, PBKDF2, dan wajib HTTPS.
