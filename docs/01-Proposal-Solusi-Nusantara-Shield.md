@@ -1,4 +1,4 @@
-# Proposal Solusi — Nusantara Shield v5.4.4
+# Proposal Solusi — Nusantara Shield v5.5.0
 
 **Posko Pertahanan Siber Luring: Peringatan Dini, Isolasi Cepat, dan Rantai Bukti Forensik**
 
@@ -7,7 +7,7 @@
 | **Kompetisi** | Kartika Cyber Hackathon 2026 · Pusat Siber Angkatan Darat (Pussiberad) × CODEPOLITAN |
 | **Kategori** | 02 · **Penangkalan (_Defensive Shield_)** — *Threat Intelligence Platform* dan *Automated Incident Response* |
 | **Tim** | Muhammad Isa Ananta · Hasan Basri · Melia Fajar Hasanah |
-| **Status purwarupa** | **Berfungsi penuh** · 517 uji otomatis lulus · AI deteksi anomali dan aturan deteksi berjalan lokal · luring tanpa internet |
+| **Status purwarupa** | **Berfungsi penuh** · 549 uji otomatis lulus · AI deteksi anomali dan aturan deteksi berjalan lokal · luring tanpa internet |
 | **Tanggal** | 27 Oktober 2026 |
 
 ---
@@ -22,7 +22,7 @@
 
 Nusantara Shield bekerja dalam **dua lapis**:
 
-1. **Lapis pertama: deteksi dan tangkal lebih dulu.** Kabar ancaman (CTI), AI lokal, dan aturan deteksi (_login_ gagal berulang, pemindaian _port_) menaikkan aset IT maupun OT yang berisiko ke **WASPADA** sebelum diserang. Satu klik **Perketat** menurunkan paparannya. Contoh terukur: kabar celah Modbus menaikkan pengendali genset ke peluang ≈66%, dan Perketat menurunkannya ke ≈20%.
+1. **Lapis pertama: deteksi dan tangkal lebih dulu.** Kabar ancaman (CTI), AI lokal, dan aturan deteksi (_login_ gagal berulang, pemindaian _port_) menaikkan aset IT maupun OT yang berisiko ke **WASPADA** sebelum diserang. **Perketat** menerbitkan paket pengerasan nyata untuk aset itu; paparannya turun setelah laporan periksa dari aset itu **TERVERIFIKASI**. Contoh terukur: kabar celah Modbus menaikkan pengendali genset ke peluang ≈66%, dan setelah jalurnya terverifikasi tertutup peluang turun ke ≈20%.
 2. **Lapis kedua: bila ancaman tetap tembus, bukti dulu, baru putus.** Begitu Operator memutuskan, _server_ menjalankan alur baku di bawah dalam urutan yang tidak bisa dilompati.
 
 > **Dua kunci konfirmasi sebelum jaringan diputus.** Kunci pertama dipegang mesin: kabar ancaman (CTI) dicocokkan dengan aset satuan, AI lokal menilai lalu lintasnya, dan aturan deteksi menghitung peristiwa _login_ serta koneksi masuk, tetapi hasilnya hanya menaikkan status ke WASPADA. Kunci kedua dipegang manusia: hanya akun Operator yang dapat memerintahkan isolasi, dengan menahan tombol 0,6 detik; permintaan dari akun Pengamat ditolak _server_. **Tidak ada satu sinyal pun yang memutus jaringan vital secara otomatis penuh (_autonomous_) tanpa keputusan akhir manusia.**
@@ -48,7 +48,7 @@ Setiap langkah tercatat permanen dalam buku berantai Hash-based Message Authenti
 | Beban Central Processing Unit (CPU) _server_ untuk **300 layar** pemantau serentak, versi akhir | **≈1,5%** siaga · **≈1,7%** saat serangan |
 | Lalu lintas jaringan ke 300 layar saat serangan intensif, berkat siaran ralat (uji beban 17 Okt 2026) | **−80%** (8,4 → 1,7 MB/s) |
 | Waktu AI lokal menilai lalu lintas 9 aset (_Isolation Forest_, tanpa internet) | **≈10 milidetik** |
-| Perilaku sistem yang dikunci uji otomatis | **517 uji** |
+| Perilaku sistem yang dikunci uji otomatis | **549 uji** |
 
 <p class="sumber-kecil">Angka CPU diukur ulang 26 Okt 2026 dengan tools/ukur_beban.py (Linux 2 inti, 300 siaran SSE sungguhan). Angka 2,8% pada versi dokumen sebelumnya diukur dengan alat dan mesin lain, sehingga tidak dibandingkan langsung. Asal setiap angka dan pemetaan ke lima kriteria penilaian ada di §7.</p>
 
@@ -155,7 +155,7 @@ Rumah sakit adalah arena tempat konvergensi Information Technology (IT) dan OT p
 ### 2.3 Jawaban Nusantara Shield
 
 - **Deteksi dari peristiwa mentah.** Aturan deteksi di _server_ menghitung peristiwa _login_ dan koneksi masuk: **8 _login_ gagal dari satu alamat dalam 60 detik**, _login_ berhasil sesudah rentetan itu, atau **15 kombinasi aset:_port_ berbeda dalam 10 detik** (pemindaian _port_). Ambangnya tertulis terbuka di kode dan dikunci uji. Hasilnya hanya menaikkan aset ke WASPADA.
-- **Amati lebih awal, IT maupun OT.** Kabar ancaman dikorelasikan dengan inventaris aset. Kabar celah protokol industri Modbus langsung menaikkan **pengendali genset** ke WASPADA (≈66%) sebelum ada serangan, dan satu klik **Perketat** menurunkannya. **AI lokal** (_Isolation Forest_) juga menilai lalu lintas tiap aset; lalu lintas Modbus tak wajar menaikkan genset ke WASPADA **tanpa menunggu kabar ancaman**, lengkap dengan alasannya.
+- **Amati lebih awal, IT maupun OT.** Kabar ancaman dikorelasikan dengan inventaris aset. Kabar celah protokol industri Modbus langsung menaikkan **pengendali genset** ke WASPADA (≈66%) sebelum ada serangan, dan **Perketat** menerbitkan paket penutupan jalurnya di gerbang (pengendali tidak pernah diubah); peluang turun setelah jalur terbukti tertutup. **AI lokal** (_Isolation Forest_) juga menilai lalu lintas tiap aset; lalu lintas Modbus tak wajar menaikkan genset ke WASPADA **tanpa menunggu kabar ancaman**, lengkap dengan alasannya.
 - **Bukti dulu, baru putus: IT dan OT.** Bukti disegel dengan sidik jari Secure Hash Algorithm 256-bit (SHA-256), lalu **≈1,2 detik** kemudian aset IT diisolasi. Untuk OT, perintah ke sakelar terkelola memutus **jalur kantor → zona kendali**, sehingga peretasan tidak menjalar ke infrastruktur fisik. Genset **tidak dimatikan**, tetapi beralih ke kendali lokal (NIST SP 800-82). Pemutusan tanpa bukti ditolak _server_.
 - **Pemulihan tidak menghapus jejak.** Tombol Pulihkan terkunci sampai sidik jari SHA-256 bukti **dicocokkan ulang**.
 - **Tidak menggantungkan pertahanan pada pusat data di luar kendali satuan.** Saat PDNS lumpuh, layanan banyak instansi yang dititipkan di sana ikut berhenti, dan hanya sekitar 2% data yang punya cadangan. Pelajarannya: inti pertahanan satuan (deteksi, keputusan isolasi, bukti, dan laporan) harus tetap berjalan di _server_ posko sendiri, tanpa awan dan tanpa internet (lihat 5.1).
@@ -253,7 +253,7 @@ Dalam bahasa _incident response_ militer, tahap Bertindak setara dengan siklus *
     - Kabar ancaman dikorelasikan dengan _port_ dan sektor aset milik satuan, **termasuk aset OT**: kabar celah protokol industri Modbus langsung menaikkan pengendali genset ke WASPADA.
     - **AI lokal — Mesin Deteksi Anomali (_anomaly detection engine_):** model _Isolation Forest_ (scikit-learn) dilatih di _server_ satuan dari profil lalu lintas normal, lalu menilai enam ciri lalu lintas tiap aset dalam milidetik. Lalu lintas tidak wajar menambah peluang serangan dan disertai alasan yang bisa dibaca, misalnya "perintah tulis Modbus 10× normal" (_explainability_).
     - **Mesin Deteksi Aturan (_rule-based detection engine_):** menghitung peristiwa mentah (_login_ dan koneksi masuk) dengan ambang terbuka: _login_ gagal berulang (8 dalam 60 detik), _login_ tembus sesudah rentetan gagal (≤ 120 detik), dan pemindaian _port_ (15 kombinasi aset:_port_ dalam 10 detik). Peringatannya ikut aturan yang sama dengan CTI dan AI: hanya menaikkan WASPADA, dapat diperketat, dan dapat ditutup lewat triase.
-    - Satu klik **Perketat** menurunkan peluang serangan sebelum ancaman tiba.
+    - **Perketat** menerbitkan paket pengerasan per aset; peluang serangan turun setelah pengerasan terbukti terpasang (TERVERIFIKASI), sebelum ancaman tiba.
 2. **Respons berdoktrin (lapis kedua, bila ancaman tetap tembus)**
     - **Isolasi standar:** bukti diamankan lebih dulu, lalu ≈1,2 detik kemudian jaringan diputus.
     - **Isolasi Darurat (*Emergency Override*):** bila alat forensik gagal, Operator tetap bisa memutus jaringan, tetapi **wajib menulis alasan** (minimal 15 karakter) dan menahan tombol **1,5 detik**.
@@ -307,7 +307,7 @@ Seluruh keunggulan berikut **sudah berjalan** di purwarupa dan dapat didemonstra
 | --- | --- | --- |
 | **_Govern_** (tata kelola) | Dua peran dan dua kunci konfirmasi; Nilai Kesiapan Siber A–E untuk Dansat | — |
 | **_Identify_** (kenali) | Inventaris aset IT dan OT; korelasi kabar ancaman × aset; peluang serangan per aset | Inventaris dari sistem satuan yang sebenarnya |
-| **_Protect_** (lindungi) | Perketat (simulasi pengerasan); kepatuhan pencadangan < 24 jam dan uji pulih; akses posko berlapis | Pengerasan langsung di perangkat nyata |
+| **_Protect_** (lindungi) | Perketat: paket pengerasan nyata (nftables, SSH; diverifikasi laporan periksa); Brankas Bukti terenkripsi; kepatuhan pencadangan < 24 jam dan uji pulih; akses posko berlapis | Penerapan lewat API gerbang/_firewall_; skrip Windows diuji di Windows sungguhan |
 | **_Detect_** (deteksi) | AI lokal (_Isolation Forest_); aturan deteksi _login_ gagal berulang dan pemindaian _port_, dan aturan OT (atas peristiwa sintetis maupun **log asli yang diimpor Operator**); radar anomali; triase peringatan | Sensor nyata; peristiwa identitas dari Active Directory (perubahan hak akses, akun baru) |
 | **_Respond_** (tanggapi) | Bukti dulu → isolasi ≈1,2 detik → LAPSIT; isolasi darurat beralasan; MTTC tercatat | Pengiriman LAPSIT berjenjang otomatis ke Sansidam dan Kartika CSIRT; respons bertingkat menurut kritikalitas aset |
 | **_Recover_** (pulihkan) | Pemulihan terkunci sampai sidik jari bukti cocok ulang | — |
@@ -391,13 +391,13 @@ Seluruh keunggulan berikut **sudah berjalan** di purwarupa dan dapat didemonstra
 
 ### 5.1 Kedaulatan Sistem dan Mode Hybrid/Luring
 
-> **"Berjalan luring penuh" merujuk pada Aplikasi Inti (Nusantara Shield Core v5.4.4)**, yaitu purwarupa yang diserahkan dan didemonstrasikan dalam lomba ini.
+> **"Berjalan luring penuh" merujuk pada Aplikasi Inti (Nusantara Shield Core v5.5.0)**, yaitu purwarupa yang diserahkan dan didemonstrasikan dalam lomba ini.
 
 - **Tidak membutuhkan awan atau _server_ luar untuk beroperasi.** Seluruh pemrosesan berjalan di _server_ atau laptop milik satuan (*on-premise*): layanan web, penyimpanan akun dan data (berkas lokal), sidik jari SHA-256 barang bukti, log audit HMAC, tombol isolasi, LAPSIT, dan AI deteksi anomali. Kode _server_ tidak memuat satu pun pemanggilan ke alamat luar.
 - **Tanpa ketergantungan eksternal di layar.** Antarmuka tidak memanggil skrip CDN, Google Fonts, atau sumber daring apa pun. Bila internet diputus, dasbor dan _playbook_ respons insiden tetap berjalan penuh. Bahkan bila kabel LAN dicabut, _server_ dan dasbor di laptop yang sama tetap bekerja.
 - **Pemasangan tanpa internet sama sekali.** Paket pasang luring berisi kode dan seluruh pustaka, dilengkapi daftar sidik jari SHA-256. Di posko, sidik jari dicocokkan dengan berita acara serah terima paket; satu berkas saja berbeda, pemasangan dihentikan. Paket dibawa lewat media yang sudah diperiksa, sehingga siap untuk jaringan *air-gapped*.
 - **Mode Hybrid (rancangan lanjutan, belum ada di purwarupa).** Satu-satunya data yang direncanakan melintasi batas jaringan adalah **umpan indikator ancaman resmi** (BSSN/MISP). Umpan masuk satu arah lewat gerbang yang dikendalikan satuan, atau diimpor sebagai berkas lewat media yang diperiksa. Aplikasi inti tetap luring. Pada purwarupa, umpan CTI memakai data latihan sintetis.
-- **Batas purwarupa.** Pengambilan bukti dan pemutusan jaringan **disimulasikan** atas aset latihan. Yang berjalan nyata: penguncian urutan di _server_, perhitungan sidik jari SHA-256, buku berantai HMAC, LAPSIT, korelasi CTI, dan penilaian AI lokal (atas ciri lalu lintas sintetis).
+- **Batas purwarupa.** Isi bukti templat dan pemutusan jaringan **disimulasikan** atas aset latihan. Yang berjalan nyata: penguncian urutan di _server_, Brankas Bukti terenkripsi ke kunci satuan atasan, penyegelan log impor sebagai bukti asli, paket pengerasan Linux yang diuji sungguhan, sidik jari SHA-256, buku berantai HMAC, LAPSIT, korelasi CTI, dan penilaian AI lokal (atas ciri lalu lintas sintetis).
 - **Dua jenis AI, dengan status yang berbeda:**
     - **(a) Mesin Deteksi Anomali — sudah beroperasi penuh di purwarupa.** Model _machine learning_ ringan (_Isolation Forest_, scikit-learn) dilatih dan dijalankan 100% luring di _backend_, lalu memberi skor anomali lalu lintas IT dan OT setiap detik. Ini **_local inference_**: tidak ada unduhan model, tidak ada pemanggilan Application Programming Interface (API) luar, dan setelah pemasangan tidak butuh internet sama sekali. Karena itu ia siap untuk **penerapan _air-gapped_**: paket pustakanya cukup dibawa lewat media yang diperiksa. Ciri lalu lintasnya di purwarupa masih sintetis.
     - **(b) Mesin Asisten Narasi — peta jalan, belum ada di purwarupa.** Model bahasa lokal (_Local LLM_) **Llama 3 8B lewat Ollama** untuk menyusun draf LAPSIT. Rencananya juga _local inference_: model dihitung di _server_ satuan, dan untuk satuan _air-gapped_ berkas modelnya diunduh sekali lalu dibawa lewat media yang diperiksa. Model berat ini sengaja **tidak** dimasukkan ke _server_ inti agar beban CPU tetap hemat.
@@ -438,7 +438,7 @@ Nusantara Shield dirancang dipasang **di posko siber atau _Security Operations C
 
 Pembedaan ini sengaja dibuat tegas agar juri dapat menilai apa yang benar-benar didemonstrasikan.
 
-| Sudah berjalan di purwarupa v5.4.4 | Belum dibangun (peta jalan: Mode Hybrid dan eskalasi) |
+| Sudah berjalan di purwarupa v5.5.0 | Belum dibangun (peta jalan: Mode Hybrid dan eskalasi) |
 | --- | --- |
 | Operasi luring penuh di satu satuan/rumah sakit (*on-premise*) | **(1) Pengiriman LAPSIT otomatis berjenjang** ke Sandi dan Siber Kodam (Sansidam) dan Kartika CSIRT (Pussiberad) |
 | Dua peran: Pengamat dan Operator | **(2) Akses dan tampilan lintas satuan** untuk pemantauan serentak di Mabes |
@@ -455,6 +455,8 @@ Pembedaan ini sengaja dibuat tegas agar juri dapat menilai apa yang benar-benar 
 | **Buka Insiden dari temuan log asli**: aset, kronologi, label ATT&CK, dan SHA-256 berkas diambil dari temuan; doktrin bukti → putus sama (v5.4.2) | |
 | **Tahan tombol dijaga _server_**: token sekali pakai, semua jalur pemutus ditolak tanpa tahan 0,6 / 1,5 detik (v5.4.2) | |
 | **Latihan terpisah dari operasi**: Reset demo dan mesin waktu ditolak selama insiden atau temuan log asli belum ditangani; `NS_LATIHAN=0` mematikan alat latihan (v5.4.4) | |
+| **Brankas Bukti terenkripsi** ke kunci publik satuan atasan, tulis-sekali, dan log impor disegel sebagai bukti asli (v5.5.0) | |
+| **Pengerasan nyata per aset**: paket nftables/SSH dengan batal otomatis; paparan turun hanya setelah laporan periksa TERVERIFIKASI; pengendali OT tidak pernah diubah (v5.5.0) | Skrip Windows diuji di Windows sungguhan; penerapan lewat API gerbang |
 | **Tindak lanjut yang disarankan di LAPSIT**: SEGERA, HARI INI, RUTIN, masing-masing dengan dasar datanya; aturan tetap, bukan AI; saran, bukan perintah (v5.4.3) | |
 | Linimasa 60 menit (data latihan), pita anomali AI per aset, KPI Waktu respons (MTTC) dan Insiden sejak posko aktif | |
 | Nilai Kesiapan Siber A–E (dua sub-skor: Kerawanan dan Insiden) dan triase peringatan: Selesai ditangani atau Positif Palsu (_False Positive_), beralasan dan tercatat di Buku Rantai Bukti | |
@@ -549,7 +551,7 @@ Bagian ini memudahkan Dewan Juri memeriksa klaim kami sendiri: setiap kriteria R
 
 | Angka | Artinya | Sumber | Catatan |
 | --- | --- | --- | --- |
-| **≈66% → ≈20%** | Peluang serangan pengendali genset setelah kabar celah Modbus, sebelum dan sesudah Perketat | Rumus korelasi di `app/telemetri.py` (0,80 × 0,75 × 1,1 ≈ 66%); dikunci `test_ot` (60–70%, lalu di bawah 30%) | Kabar ancaman dan bobotnya data latihan sintetis |
+| **≈66% → ≈20%** | Peluang serangan pengendali genset setelah kabar celah Modbus, sebelum dan sesudah Perketat TERVERIFIKASI | Rumus korelasi di `app/telemetri.py` (0,80 × 0,75 × 1,1 ≈ 66%); dikunci `test_ot` (60–70%, lalu di bawah 30%) | Kabar ancaman dan bobotnya data latihan sintetis |
 | **≈1,2 detik** | **Satu definisi untuk semua dokumen:** dari Operator selesai menahan tombol sampai jalur pertama diputus. Bukti diamankan di awal jeda itu | Konstanta `JEDA_RUNBOOK = 1.2` di `app/telemetri.py`; urutannya dikunci `test_ot` dan `test_rantai_bukti` | Waktu alur di purwarupa. Pengambilan bukti tersimulasi (seketika) dan pemutusan ke sakelar masih simulasi. Di produksi, total waktu = lama pengambilan bukti + 1,2 detik (Dokumentasi Teknis §3.2) |
 | **0,6 detik** | Lama tombol isolasi harus ditahan Operator | `static/app.js` (tahan 600 ms) | Mencegah klik tak sengaja |
 | **8 kali / 60 detik**, **≤120 detik**, **15 kombinasi / 10 detik** | Ambang _login_ gagal berulang, _login_ tembus, dan pemindaian _port_ | `app/deteksi.py`; dikunci `test_deteksi::test_ambang_terbuka_sesuai_dokumentasi` | Dihitung atas peristiwa sintetis |
@@ -557,7 +559,7 @@ Bagian ini memudahkan Dewan Juri memeriksa klaim kami sendiri: setiap kriteria R
 | **≈1,5% siaga · ≈1,7% serangan**, **≈207 MB**, **0,28–0,40 MB/s** | CPU, memori, dan lalu lintas _server_ untuk 300 layar | `tools/ukur_beban.py`, 26 Okt 2026, Linux 2 inti, 300 siaran SSE sungguhan; Dokumentasi Teknis §2.3 | Bisa diulang siapa pun dengan alat yang sama |
 | **−80% (8,4 → 1,7 MB/s)** | Efek optimasi siaran ralat | Uji beban 15–17 Okt 2026; Dokumentasi Teknis §2.3 | Riwayat optimasi dengan mesin dan alat ukur awal yang tidak disertakan di repositori; tidak dibandingkan langsung dengan angka versi akhir |
 | **≈10 milidetik** | Waktu AI menilai 9 aset | `skor_ms` di `app/ai_anomali.py`; dikunci `test_ai` (di bawah 100 ms) | Ukuran di mesin pengembang; uji sengaja memberi batas longgar |
-| **517 uji** | Perilaku yang dikunci uji otomatis | `./run_tests.sh`; 517 lulus pada 15 Nov 2026 (Linux ≈60 detik) | Rilis v5.2.0 (334 uji saat itu) juga lulus semua setelah paket Ubuntu 24.04 bertanda tangan dipasang sebagai root dengan jaringan diputus |
+| **549 uji** | Perilaku yang dikunci uji otomatis | `./run_tests.sh`; 549 lulus pada 16 Nov 2026 (Linux sebagai root ≈57 detik; 6 uji pengerasan nyata dilewati bila bukan root) | Rilis v5.2.0 (334 uji saat itu) juga lulus semua setelah paket Ubuntu 24.04 bertanda tangan dipasang sebagai root dengan jaringan diputus |
 | **200.000 putaran**, **5 percobaan/menit**, **16 KB** | PBKDF2-SHA256 untuk kata sandi, batas _login_, batas kiriman | `app/keamanan.py`; dikunci `test_keamanan` (`test_tebak_sandi_dibatasi`, uji batas kiriman) | — |
 
 ## Lampiran: Kamus Istilah
@@ -634,7 +636,7 @@ Kamus ini untuk pembaca yang tidak berlatar militer atau teknis. Istilah diurutk
 | **PBKDF2** | _Password-Based Key Derivation Function 2_ | Cara menyimpan kata sandi dengan hitungan berulang, sehingga sulit ditebak bila berkasnya bocor. |
 | **PDNS** | Pusat Data Nasional Sementara | Pusat data pemerintah yang lumpuh diserang _ransomware_ pada Juni 2024. |
 | **Pemindaian _port_** | _Port scan_ | Satu alamat mencoba banyak "pintu" perangkat dalam waktu singkat untuk mencari layanan yang terbuka; sering menjadi tanda awal serangan. |
-| **Perketat** | Pengerasan (_hardening_) | Tombol untuk mengurangi celah sebuah aset sebelum diserang. |
+| **Perketat** | Pengerasan (_hardening_) | Tombol yang menerbitkan paket pengerasan untuk sebuah aset sebelum diserang; paparan turun setelah paket itu terbukti terpasang (TERVERIFIKASI). |
 | **Perpres** | Peraturan Presiden | Perpres 82/2022 mewajibkan simulasi tanggap insiden siber bagi Penyelenggara IIV (Pasal 15). |
 | **Purwarupa** | _Prototype_ | Versi percobaan untuk membuktikan gagasan, belum dipakai di lapangan. |
 | **Pussiberad** | Pusat Siber Angkatan Darat | Satuan pusat TNI AD yang menangani pertahanan siber; penyelenggara lomba. |

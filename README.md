@@ -1,15 +1,15 @@
-# Nusantara Shield v5.4.4
+# Nusantara Shield v5.5.0
 
 <p align="center"><img src="docs/logo/banner.png" width="100%" alt="Nusantara Shield: perisai berisi Merah Putih, radar dua cincin, peta Nusantara, dan titik ancaman yang terkunci di cincin luar. Mendeteksi, mencegah, membantu merespons. Kartika Cyber Hackathon 2026, Kategori 02 Penangkalan."></p>
 
 > **Perisai pertahanan (_Defensive Shield_) luring yang mendeteksi, mencegah, dan membantu merespons serangan siber: memperingatkan lebih dulu, memutus dalam 1,2 detik, dan tidak pernah menghapus barang bukti.**
 
 Dasbor pusat operasi keamanan siber (SOC) **defensif** untuk Kartika Cyber Hackathon 2026, kategori 02 Penangkalan (*Defensive Shield*).
-**Mendeteksi** (aturan deteksi, AI lokal, kabar ancaman) · **mencegah** (WASPADA dan Perketat) · **membantu merespons**
+**Mendeteksi** (aturan deteksi, AI lokal, kabar ancaman) · **mencegah** (WASPADA dan paket pengerasan **Perketat** yang diverifikasi) · **membantu merespons**
 (bukti → isolasi → LAPSIT, otomatis setelah satu keputusan Operator; perintah ke perangkat masih simulasi).
 *Server* FastAPI + browser Vanilla JS/Canvas, siaran langsung (SSE), dan jejak audit berantai HMAC.
 
-Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bukti tersegel, jalur terputus, dan LAPSIT terbit, dan otaknya (aturan deteksi, AI lokal, korelasi kabar ancaman) berjalan di *server* satuan sendiri, sehingga tidak ikut lumpuh saat koneksi internasional terganggu. Setiap klaim dikunci **517 uji** yang bisa dijalankan ulang siapa pun; angka di dasbor bukan animasi, dan asal setiap angka serta peta lima kriteria penilaian ada di [Proposal §7](docs/01-Proposal-Solusi-Nusantara-Shield.md#7-peta-kriteria-penilaian-dan-asal-angka).
+Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bukti tersegel, jalur terputus, dan LAPSIT terbit, dan otaknya (aturan deteksi, AI lokal, korelasi kabar ancaman) berjalan di *server* satuan sendiri, sehingga tidak ikut lumpuh saat koneksi internasional terganggu. Setiap klaim dikunci **549 uji** yang bisa dijalankan ulang siapa pun; angka di dasbor bukan animasi, dan asal setiap angka serta peta lima kriteria penilaian ada di [Proposal §7](docs/01-Proposal-Solusi-Nusantara-Shield.md#7-peta-kriteria-penilaian-dan-asal-angka).
 
 - **Isolasi tidak pernah otomatis.** Isolasi otomatis terdengar cepat, sampai ia memutus segmen OT karena alarm keliru. Di sini isolasi selalu didahului bukti tersegel dan keputusan Operator; yang diputus jalurnya, genset tetap menyala.
 - **"Tanpa awan" berlaku sampai ke demonya.** Aplikasi dipasang dari paket bersidik jari tanpa internet, lalu seluruh uji dijalankan di mesin itu juga.
@@ -43,7 +43,7 @@ Jendela terminal terbuka sebagai tanda *server* menyala, lalu peramban membuka h
 ```
 app/            kode server: FastAPI, dapur situasi, rantai bukti, LAPSIT, AI lokal
 static/         dasbor (HTML, CSS, JavaScript polos; tanpa pustaka luar atau CDN)
-tests/          517 uji otomatis (pytest), dijalankan dengan ./run_tests.sh
+tests/          549 uji otomatis (pytest), dijalankan dengan ./run_tests.sh
 paket/          aplikasi siap-klik (pintu masuk, resep PyInstaller, uji asap); dibangun .github/workflows/paket-aplikasi.yml
 tools/          alat bantu: pengemasan rilis, paket pasang luring, paket Ubuntu bertanda tangan, verifikasi audit tanpa server
 installer/      pasang.sh, layanan systemd, dan pembungkus verifikasi audit untuk Ubuntu 24.04
@@ -51,7 +51,7 @@ kunci/          kunci PUBLIK rilis (kunci privat tidak pernah ada di repo)
 docs/           Proposal, Dokumentasi Teknis, Panduan Belajar (PDF), Batasan dan Bukti Uji, contoh LAPSIT dan log, diagram alur, logo
 presentation/   dek presentasi: index.html (satu berkas mandiri, bisa dibuka luring)
 LICENSE         GNU GPL v3.0 (GPL-3.0-only)
-CHANGELOG.md    riwayat versi v1.0 (15 Okt 2026) sampai v5.4.4 (15 Nov 2026)
+CHANGELOG.md    riwayat versi v1.0 (15 Okt 2026) sampai v5.5.0 (16 Nov 2026)
 ```
 
 > **Folder proyek dipindah lalu muncul `cannot execute: No such file or directory` atau `No module named 'numpy'`?**
@@ -97,7 +97,7 @@ Peluncur membuat `.venv`, memasang perlengkapan bila belum ada (sekali, butuh in
 
 ```bash
 # 1. Masuk ke folder proyek
-cd nusantara-shield-v5.4.4
+cd nusantara-shield-v5.5.0
 
 # 2. Buat ruang kerja Python milik Anda sendiri (sekali saja)
 python3 -m venv .venv
@@ -113,7 +113,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log --no
 ### Windows (PowerShell)
 
 ```powershell
-cd nusantara-shield-v5.4.4
+cd nusantara-shield-v5.5.0
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # CMD: .venv\Scripts\activate.bat
 pip install -r requirements.txt
@@ -147,6 +147,31 @@ Setiap entri dihitung ulang: nomor urut, mata rantai (`hash_sebelumnya`), dan HM
 disebut letaknya (misalnya "Sidik jari entri #2 tidak cocok"). `--cocokkan` memastikan sidik jari yang tercetak
 di LAPSIT ada di rantai, sehingga log yang dipotong di ujungnya juga ketahuan. Kode keluar: 0 utuh, 1 rusak
 atau tidak cocok, 2 tidak bisa memeriksa. Kunci tidak diterima sebagai argumen dan tidak pernah dicetak.
+
+### Brankas Bukti dan pengerasan nyata (v5.5.0)
+
+**Brankas Bukti.** Setiap barang bukti disegel dalam amplop X25519 + AES-256-GCM untuk **kunci publik satuan
+atasan**. *Server* posko bisa menyimpan dan menyerahkan bukti, tetapi tidak bisa membukanya; isi asli tidak pernah
+ditulis ke disk. Pemulihan menghitung ulang sidik jari setiap amplop dari disk, jadi satu bita berubah, amplop ditukar,
+atau berkas hilang langsung mengunci pemulihan. Berkas log yang diimpor Operator ikut disegel apa adanya sebagai
+**bukti asli**.
+
+```bash
+# Di satuan atasan (sekali saja): kunci privat terenkripsi kata sandi tetap di sana
+python3 tools/brankas.py buat-kunci                 # → kunci-publik-atasan.pem + sidik jari untuk berita acara
+# Di posko: NS_KUNCI_ATASAN=/etc/nusantara-shield/kunci-publik-atasan.pem
+# Tombol Serahkan di dasbor → BUKTI-BB-2026-001.zip; di satuan atasan:
+python3 tools/brankas.py periksa BUKTI-BB-2026-001.zip          # tanpa kunci: amplop utuh?
+python3 tools/brankas.py buka BUKTI-BB-2026-001.zip --keluar hasil/
+```
+
+**Perketat = paket pengerasan nyata.** Tombol **Perketat** menerbitkan paket untuk aset itu. Admin aset menjalankan
+`sudo bash terapkan.sh` (nftables di tabel `inet nusantara_shield`; untuk SSH juga `PermitRootLogin no` dan
+`MaxAuthTries 3`, diuji `sshd -t`), memastikan layanan normal, lalu `sudo bash konfirmasi.sh`. Tanpa konfirmasi,
+semua perubahan **batal otomatis dalam 5 menit**. `sudo bash periksa.sh > laporan.json` diunggah di dasbor; paparan
+aset baru turun 70% setelah laporan itu **TERVERIFIKASI**. Pengendali OT tidak pernah diubah: paketnya hanya berisi
+usulan aturan gerbang dan pemeriksa jalur. Skrip Windows (SMB, RDP) ditandai belum diuji di Windows sungguhan.
+Sumber yang diizinkan diatur dengan `NS_PERKETAT_SUMBER` (bawaan jaringan privat RFC 1918).
 
 ### Latihan terpisah dari operasi, dan log yang tahan listrik padam (v5.4.4)
 
@@ -214,7 +239,7 @@ menerima rekap juga menangkap bila jenjang bawah menulis ulang Buku Saksinya sen
 ### Mengemas zip untuk juri / repositori
 
 ```bash
-python tools/kemas_rilis.py            # → dist/nusantara-shield-v5.4.4.zip (versi dari app/versi.py)
+python tools/kemas_rilis.py            # → dist/nusantara-shield-v5.5.0.zip (versi dari app/versi.py)
 python tools/kemas_rilis.py --periksa  # hanya menampilkan daftar berkas
 ```
 
@@ -230,7 +255,7 @@ Untuk posko yang sama sekali tidak tersambung internet, kode dan seluruh pustaka
 python tools/kemas_luring.py --platform win_amd64 --python 3.12           # posko Windows 64-bit
 python tools/kemas_luring.py --platform macosx_14_0_arm64 --python 3.12   # posko Mac Apple Silicon
 python tools/kemas_luring.py                                              # posko sama dengan komputer ini
-#    → dist/nusantara-shield-v5.4.4-luring-<platform>.zip + dua sidik jari untuk berita acara
+#    → dist/nusantara-shield-v5.5.0-luring-<platform>.zip + dua sidik jari untuk berita acara
 
 # 2) Di posko tanpa internet: ekstrak zip, masuk ke foldernya, lalu
 python pasang_luring.py --periksa-saja    # cocokkan sidik jari SHA256SUMS dengan berita acara
@@ -255,13 +280,13 @@ sidik jari kunci (berita acara) → SHA256SUMS.sig (Ed25519) → SHA256SUMS → 
 python3 tools/kunci_rilis.py buat
 # Setiap rilis (pohon kerja git harus bersih):
 python3 tools/kemas_installer.py susun                         # payload + manifest + SHA256SUMS
-python3 tools/kunci_rilis.py tandatangani dist/nusantara-shield-5.4.4-ubuntu24.04-amd64/SHA256SUMS
-python3 tools/kemas_installer.py bungkus dist/nusantara-shield-5.4.4-ubuntu24.04-amd64
-#   → dist/nusantara-shield-5.4.4-ubuntu24.04-amd64.tar + SIDIK-JARI-PAKET-<tanggal>-v5.4.4.txt
+python3 tools/kunci_rilis.py tandatangani dist/nusantara-shield-5.5.0-ubuntu24.04-amd64/SHA256SUMS
+python3 tools/kemas_installer.py bungkus dist/nusantara-shield-5.5.0-ubuntu24.04-amd64
+#   → dist/nusantara-shield-5.5.0-ubuntu24.04-amd64.tar + SIDIK-JARI-PAKET-<tanggal>-v5.5.0.txt
 
 # Di Ubuntu 24.04 tanpa internet (langkah lengkap ada di BACA-SAYA.txt dalam paket):
-sha256sum nusantara-shield-5.4.4-ubuntu24.04-amd64.tar      # cocokkan dengan berita acara
-tar -xf nusantara-shield-5.4.4-ubuntu24.04-amd64.tar && cd nusantara-shield-5.4.4-ubuntu24.04-amd64
+sha256sum nusantara-shield-5.5.0-ubuntu24.04-amd64.tar      # cocokkan dengan berita acara
+tar -xf nusantara-shield-5.5.0-ubuntu24.04-amd64.tar && cd nusantara-shield-5.5.0-ubuntu24.04-amd64
 openssl pkeyutl -verify -pubin -inkey kunci-publik-rilis.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig
 sudo sh pasang.sh            # --uji: jalankan seluruh uji dulu · --kembali · --hapus · --bantuan
 ```
@@ -450,7 +475,7 @@ kelompok muncul setiap kali pytest pindah bagian, dan di akhir tampil ringkasan 
 Contoh memilih sebagian: `./run_tests.sh -k akun`, `./run_tests.sh tests/test_rantai_bukti.py`,
 `./run_tests.sh --lf` (ulangi yang gagal). **Jangan memakai `-q`** — opsi itu menyembunyikan nama uji.
 
-**Total: 517 uji** dalam 27 kelompok. Di akhir `./run_tests.sh`, uji yang lulus juga diringkas **per aturan doktrin** (Tangkal lebih dulu 135 · Manusia memutuskan 170, termasuk drill kesiapan, tindak lanjut LAPSIT, pemisahan latihan dari operasi, dan akun terkendali · Bukti dulu, baru putus 37 · Jejak tidak bisa ditulis ulang 67 · Luring dan paket tepercaya 32 · pendukung 76), karena jumlah uji sendiri bukan ukuran mutu.
+**Total: 549 uji** dalam 29 kelompok. Di akhir `./run_tests.sh`, uji yang lulus juga diringkas **per aturan doktrin** (Tangkal lebih dulu 154, termasuk pengerasan nyata · Manusia memutuskan 170, termasuk drill kesiapan, tindak lanjut LAPSIT, pemisahan latihan dari operasi, dan akun terkendali · Bukti dulu, baru putus 50, termasuk Brankas Bukti · Jejak tidak bisa ditulis ulang 67 · Luring dan paket tepercaya 32 · pendukung 76), karena jumlah uji sendiri bukan ukuran mutu.
 
 **Keamanan & akses** — `tests/test_keamanan.py` (38 uji)
 - Semua loket menolak permintaan tanpa login; token palsu & sandi salah ditolak; logout mencabut token
@@ -500,6 +525,18 @@ Contoh memilih sebagian: `./run_tests.sh -k akun`, `./run_tests.sh tests/test_ra
 - Laporan hanya terbit setelah SEMUA pemutus selesai, tepat satu kali (juga bila manual)
 - Pemulihan terkunci sampai terisolasi & playbook dicentang; Quick Call ke admin cabang
 - Nomor laporan tidak berulang setelah reset maupun restart
+
+**Brankas Bukti** — `tests/test_brankas.py` (13 uji)
+- Amplop hanya dibuka kunci satuan atasan; terikat ke nomor dan nama; satu bita berubah ditolak
+- Disk: isi asli tidak pernah tertulis, izin 0700/0500/0400, tidak pernah menimpa, tautan simbolik ditolak
+- Amplop dirusak, ditukar, atau hilang → ketahuan tanpa dibuka, pemulihan dan serah terima ditolak
+- Log impor disegel apa adanya; paket serah terima diperiksa dan dibuka `tools/brankas.py`; paket yang diubah ditolak
+
+**Pengerasan nyata** — `tests/test_pengerasan.py` (19 uji, 6 di antaranya menjalankan skrip sungguhan bila root + `nft`)
+- Perketat menerbitkan paket tanpa menurunkan angka; angka turun hanya setelah laporan TERVERIFIKASI
+- Laporan palsu, tidak lengkap, atau untuk paket lain ditolak; laporan gagal tidak menurunkan angka
+- Skrip Linux dijalankan di *namespace* jaringan terpisah: terapkan → konfirmasi → periksa → batalkan, SSH diuji `sshd -t`,
+  tanpa konfirmasi batal otomatis, paket yang diubah ditolak; jalur OT diperiksa tanpa mengirim perintah Modbus
 
 **Rantai bukti forensik** — `tests/test_rantai_bukti.py` (37 uji, termasuk skenario Sabotase OT)
 - Setiap playbook diawali *Amankan bukti*; isolasi standar mengamankan bukti sebelum memutus
@@ -634,7 +671,10 @@ dibatasi lajunya dan dicatat di log audit.
 | `POST /api/simulasi` | Operator | Picu latihan `{layanan_id, skenario, gangguan_bukti?}` |
 | `POST /api/soar/jalankan` | Operator | `aksi` = `isolasi` · `pulihkan` · `amankan_bukti` · id tindakan |
 | `POST /api/soar/darurat` | Operator | Isolasi darurat `{layanan_id, alasan}` |
-| `POST /api/soar/perketat` | Operator | Pengerasan proaktif aset `{aset_id}` |
+| `POST /api/soar/perketat` | Operator | Terbitkan paket pengerasan untuk aset `{aset_id}`; paparan belum turun (v5.5) |
+| `GET /api/pengerasan/{nomor}/unduh` | Operator | Paket pengerasan (zip): terapkan, konfirmasi, periksa, batalkan, SHA256SUMS |
+| `POST /api/pengerasan/{nomor}/laporan` | Operator | Laporan periksa dari aset `{laporan}`; semua cek lulus → TERVERIFIKASI → paparan turun 70% |
+| `POST /api/pengerasan/{nomor}/simulasi` · `/batal` | Operator | Alat latihan: TERVERIFIKASI (SIMULASI) · catat bahwa admin menjalankan batalkan |
 | `POST /api/peringatan/tutup` | Operator | Triase: tutup peringatan WASPADA `{aset_id, status: selesai \| false_positive, alasan}`; dicatat di Buku Rantai Bukti |
 | `POST /api/ai/latihan` | Operator | Latihan AI lokal: suntik pola lalu lintas tak wajar `{aset_id, pola?}` (data sintetis) |
 | `POST /api/deteksi/latihan` | Operator | Latihan deteksi: putar peristiwa mentah sintetis `{jenis: login_gagal \| login_tembus \| pindai_port \| akses_ot, aset_id?}` |
@@ -645,6 +685,8 @@ dibatasi lajunya dan dicatat di log audit.
 | `POST /api/cti/siarkan` | Operator | Siarkan berita CTI sekarang (`NS_CTI_JEDA`, bawaan 30 dtk) |
 | `POST /api/komando/panggil` | Operator | Quick Call ke PIC cabang (simulasi) |
 | `GET /api/bukti` | semua | Buku Rantai Bukti + verifikasi rantai |
+| `GET /api/brankas` | semua | Status Brankas Bukti: mode, sidik jari kunci satuan atasan, algoritme (tanpa isi bukti) |
+| `POST /api/bukti/{nomor}/serahkan` | Operator | Paket serah terima bukti: amplop terenkripsi + MANIFEST + berita acara, tanpa isi asli (v5.5) |
 | `GET /api/audit` · `GET /api/audit/verifikasi` | semua | Log audit + verifikasi rantai |
 | `POST /api/lapsit` | semua | Ekspor LAPSIT PDF |
 | `POST /api/saksi` | Operator | Berkas Saksi (rantai titik periksa) untuk satuan atasan; 409 di mode demo |
@@ -685,7 +727,9 @@ Model ancaman terhadap posko itu sendiri beserta batasnya ada di Dokumentasi Tek
 app/main.py           loket-loket API
 app/keamanan.py       akun, pendaftaran, token, peran, batas laju, middleware
 app/audit.py          buku berantai HMAC (dipakai log audit & Buku Rantai Bukti)
-app/bukti.py          brankas bukti (simulasi di memori), SHA-256, berita acara
+app/bukti.py          rantai bukti: SHA-256 isi dan amplop, berita acara, kunci pemulihan
+app/brankas.py        Brankas Bukti: amplop X25519 + AES-256-GCM ke kunci satuan atasan, disk tulis-sekali
+app/pengerasan.py     paket pengerasan per aset (nftables, SSH, Windows, gerbang OT) dan validasi laporan periksa
 app/telemetri.py      "dapur": topologi, dampak skenario, SOAR, radar, CTI, kunci urutan
 app/ai_anomali.py     AI lokal: Isolation Forest (scikit-learn), dilatih & dijalankan di server ini
 app/siaran.py         Hub siaran tunggal
@@ -702,13 +746,14 @@ static/peta.js        Peta Ancaman Global (Canvas)
 static/penjadwal.js   satu mesin animasi berbasis visibilitas
 static/style.css      tema gelap + aksen hijau neon
 docs/                 diagram alur (sumber Mermaid + SVG)
-tests/                517 uji otomatis (lihat bagian 6)
+tests/                549 uji otomatis (lihat bagian 6)
 tools/kemas_rilis.py  pembuat zip rilis bersih
 tools/bangun_situs.py  membangun unduhan situs (PDF dari Markdown, dek PDF/PPTX) dan menulis sidik jarinya
 situs/                situs statis (GitHub Pages): huruf disimpan sendiri, tanpa CDN
 tools/verifikasi_audit.py  verifikasi rantai HMAC log audit & Buku Rantai Bukti tanpa server
 tools/verifikasi_titik_periksa.py  verifikasi titik periksa Ed25519 dengan sidik jari akar saja (--saksi: dengan saksi atasan)
 tools/saksi.py        Saksi Berjenjang Luring untuk satuan atasan: terima, Buku Saksi, Tanda Terima, rekap
+tools/brankas.py      Brankas Bukti sisi satuan atasan: buat-kunci, periksa (tanpa kunci), buka (dengan kunci privat)
 tools/kunci_rilis.py  kunci rilis Ed25519 (dibuat dan dipakai di komputer pembuat rilis)
 tools/kemas_installer.py  pembuat paket pasang Ubuntu 24.04 bertanda tangan
 installer/pasang.sh   pemasang luring Ubuntu 24.04 (verifikasi sebelum ekstraksi)
@@ -724,17 +769,19 @@ pytest.ini            pengaturan tampilan pytest
 - IP memakai blok dokumentasi RFC 5737, domain `.example`/`.test` (RFC 2606); hash contoh = berkas uji **EICAR**.
 - Titik daratan peta dibuat SEKALI oleh `tools/buat_peta.mjs` dari Natural Earth (domain publik). Wilayah asal
   serangan di peta **fiktif**, bukan atribusi pelaku sungguhan.
-- Pengambilan bukti forensik adalah **simulasi**: isi "berkas" dibangkitkan acak agar sidik jarinya unik dan
-  bisa diverifikasi; tidak ada memori atau log sungguhan yang disalin.
+- Isi barang bukti templat (memori, rekaman lalu lintas) masih **simulasi** dan berlabel SIMULASI. Yang sungguhan:
+  enkripsi Brankas Bukti, penyimpanan tulis-sekali, sidik jari, penguncian pemulihan, dan **berkas log yang diimpor
+  Operator**, yang disegel apa adanya sebagai bukti asli (v5.5).
 
 **Status fitur — jujur dan tegas.**
 
-| Sudah berjalan (purwarupa v5.4.4) | Belum dibangun (peta jalan: Mode Hybrid dan eskalasi) |
+| Sudah berjalan (purwarupa v5.5.0) | Belum dibangun (peta jalan: Mode Hybrid dan eskalasi) |
 | --- | --- |
 | Operasi luring penuh di 1 satuan/RS (*on-premise*) | Pengiriman LAPSIT otomatis berjenjang ke Sansidam (Kodam) dan Kartika CSIRT (Pussiberad) |
 | Peran Pengamat dan Operator | Akses dan tampilan lintas satuan untuk pemantauan serentak di Mabes |
 | Isolasi dengan tombol ditahan 0,6 detik, dijaga *server* | Mesin Asisten Narasi: LLM lokal (Llama 3 8B lewat Ollama) untuk draf LAPSIT |
-| Rantai bukti HMAC-SHA256 | |
+| Rantai bukti HMAC-SHA256 dan **Brankas Bukti terenkripsi ke kunci satuan atasan** (v5.5) | |
+| **Pengerasan nyata per aset** (nftables, SSH; paparan turun hanya setelah TERVERIFIKASI; v5.5) | Skrip pengerasan Windows diuji di Windows sungguhan; penerapan lewat API gerbang/*firewall* |
 | Korelasi CTI dan Mesin Deteksi Anomali (_anomaly detection engine_; Isolation Forest, luring) | **Respons bertingkat menurut kritikalitas aset:** aset vital tetap dua kunci; endpoint kantor berisiko rendah diisolasi otomatis dengan praotorisasi |
 | Mesin Deteksi Aturan: login gagal berulang, login tembus, pemindaian port, aturan OT (atas peristiwa sintetis), dan **impor log asli** (auth.log, firewall, CSV, keluaran Wazuh dan Suricata) | Aliran langsung dari sensor (Wazuh, Suricata, Zeek) dan peristiwa identitas dari Active Directory |
 | **Titik periksa Ed25519 dengan kunci berevolusi** (*forward security*; v5.3.0) | **Penguatan hasil studi banding** (Proposal §5.5): batas waktu *fail-safe* dan aturan dua orang, garis dasar Modbus, paket intelijen bertanda tangan; evolusi kunci HMAC |

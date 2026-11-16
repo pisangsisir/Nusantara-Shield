@@ -2,6 +2,34 @@
 
 Seluruh kode dikembangkan sejak **15 Oktober 2026**, setelah publikasi program Kartika Cyber Hackathon 2026 (12 Oktober 2026), sesuai Deklarasi di Proposal §6.1 (Rulebook bagian G). Repositori Git ini dimulai pada **20 Oktober 2026**; riwayat sebelumnya disusun dari folder versi dan folder cadangan per fase yang tersimpan di laptop pengembang (beserta catatan `BACA-SAYA.txt`), bukan dari commit.
 
+## v5.5.0 — 16 November 2026 (cabang `final/v5.5`, belum digabung ke `master` selama penjurian)
+
+Dua hal yang sebelumnya tampak berjalan tetapi masih simulasi kini sungguhan: Brankas Bukti dan tombol **Perketat**.
+
+### Brankas Bukti terenkripsi ke kunci satuan atasan (`app/brankas.py`)
+- Setiap barang bukti disegel dalam amplop **X25519 + HKDF-SHA256 + AES-256-GCM** untuk kunci publik satuan atasan (`NS_KUNCI_ATASAN`). Server posko, dan penyerang yang membobolnya, tidak bisa membukanya. Isi asli tidak pernah ditulis ke disk.
+- Amplop terikat ke nomor bukti dan nama berkasnya (AAD): amplop yang ditukar atau dipindah ke bukti lain ditolak.
+- Penyimpanan disk dikeraskan: folder 0700, folder bukti dikunci 0500 setelah disegel, berkas 0400; ditulis lewat `O_EXCL|O_NOFOLLOW` dan `dir_fd`, `fsync`, *rename* atomik; tidak pernah menimpa; tautan simbolik ditolak.
+- Buku rantai bukti mencatat SHA-256 isi **dan** amplop. Pemulihan menghitung ulang setiap amplop dari disk (tanpa membukanya); satu bita berubah, amplop ditukar, atau berkas hilang → pemulihan dikunci.
+- **Bukti asli:** berkas log yang diimpor Operator kini ikut disegel apa adanya; SHA-256-nya sama dengan saat impor. Barang bukti templat diberi label SIMULASI dan ukurannya ditulis sebagai perkiraan di lapangan.
+- Tombol **Serahkan** (`POST /api/bukti/{nomor}/serahkan`): paket serah terima berisi amplop, MANIFEST, dan berita acara, tanpa isi asli; ditolak bila bukti tidak utuh; tercatat di log audit.
+- `tools/brankas.py` untuk satuan atasan: `buat-kunci` (kunci privat terenkripsi kata sandi), `periksa` (tanpa kunci), `buka` (dengan kunci; SHA-256 isi asli dicocokkan).
+- LAPSIT menyebut sidik jari kunci penerima dan jumlah berkas asli/simulasi. Tanpa `NS_KUNCI_ATASAN`, mode disk memakai kunci SEMENTARA yang ditandai jelas.
+
+### Perketat menjadi pengerasan nyata (`app/pengerasan.py`)
+- Tombol **Perketat** kini menerbitkan **paket pengerasan** per aset; paparan tidak lagi turun begitu diklik, tetapi setelah laporan periksa dari aset itu **TERVERIFIKASI**.
+- Linux: aturan nftables di tabel milik sendiri (`inet nusantara_shield`), plus konfigurasi SSH (`PermitRootLogin no`, `MaxAuthTries 3`) yang diuji `sshd -t`. Jaring pengaman: SHA256SUMS dan `nft -c` sebelum apa pun berubah, semua-atau-tidak, **batal otomatis 5 menit** tanpa `konfirmasi.sh`, dan `batalkan.sh` kapan saja.
+- Windows (SMB, RDP): skrip PowerShell dengan pola yang sama, **ditandai belum diuji di Windows sungguhan**.
+- OT (pengendali genset): **tidak ada skrip untuk pengendali**. Paket berisi usulan aturan gerbang dan `periksa-jalur.sh` yang hanya mencoba membuka sambungan TCP dari jaringan kantor.
+- Laporan periksa wajib memuat kode paket, daftar cek lengkap, dan semua lulus; laporan palsu ditolak, laporan yang gagal tidak menurunkan angka.
+- Mode latihan boleh menandai paket **TERVERIFIKASI (SIMULASI)** untuk aset contoh; label tidak pernah hilang, dan paket simulasi dibuang saat reset (yang terverifikasi nyata tetap).
+- Setiap rencana, unduhan, laporan, simulasi, dan pembatalan tercatat di log audit.
+
+### Pemeriksaan
+- **32 uji baru**: `tests/test_brankas.py` (13) dan `tests/test_pengerasan.py` (19). Uji pengerasan **menjalankan skrip sungguhan** (nftables di *namespace* jaringan terpisah, `sshd -t`/`sshd -T`) dan menemukan dua cacat yang sudah ditutup: perubahan SSH yang gagal sempat meninggalkan aturan nftables tanpa batal otomatis, dan `grep -q` dengan `pipefail` membuat pemeriksaan tabel gagal acak (SIGPIPE). Uji nyata dilewati bila tidak berjalan sebagai root dengan `nft` dan `unshare`.
+- Enam uji lama disesuaikan dengan alur baru Perketat (paket → TERVERIFIKASI).
+- Total **549** (29 kelompok): Tangkal 154, Manusia 170, Bukti 50, Jejak 67, Luring 32, Pendukung 76.
+
 ## v5.4.3 — 13 November 2026
 
 LAPSIT kini ditutup dengan rekomendasi, seperti laporan situasi militer. Rilis v5.4.2 tidak diubah.

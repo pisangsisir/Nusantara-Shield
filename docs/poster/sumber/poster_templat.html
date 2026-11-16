@@ -131,7 +131,7 @@ body { color: var(--teks); font: 10.5px/1.45 var(--huruf); -webkit-print-color-a
   <header class="kepala">
     <div class="merek">
       {{logo}}
-      <div><b>NUSANTARA SHIELD</b><span>v5.4.4 · posko pertahanan siber luring</span></div>
+      <div><b>NUSANTARA SHIELD</b><span>v5.5.0 · posko pertahanan siber luring</span></div>
     </div>
     <div class="kanan">
       <div class="lomba"><span class="bangsa">Karya anak bangsa</span><br>Kartika Cyber Hackathon 2026<br><b>Kategori 02 · Penangkalan</b></div>
@@ -160,9 +160,9 @@ body { color: var(--teks); font: 10.5px/1.45 var(--huruf); -webkit-print-color-a
   </div>
 
   <section class="angka">
-    <div><i class="bulat">{{i:trending-down}}</i><b>66% → 20%</b><span>skor peluang serangan genset (heuristik) setelah kabar celah Modbus, sebelum dan sesudah Perketat</span></div>
+    <div><i class="bulat">{{i:trending-down}}</i><b>66% → 20%</b><span>skor peluang serangan genset (heuristik) setelah kabar celah Modbus, sebelum dan sesudah Perketat terverifikasi</span></div>
     <div><i class="bulat">{{i:timer}}</i><b>≈1,2 dtk</b><span>dari keputusan Operator sampai jalur pertama terputus, bukti sudah disegel</span></div>
-    <div><i class="bulat">{{i:flask-conical}}</i><b>517 uji</b><span>otomatis lulus, juga saat dipasang luring di Mac dan Ubuntu 24.04</span></div>
+    <div><i class="bulat">{{i:flask-conical}}</i><b>549 uji</b><span>otomatis lulus, juga saat dipasang luring di Mac dan Ubuntu 24.04</span></div>
     <div><i class="bulat">{{i:wifi-off}}</i><b>0</b><span>panggilan ke internet saat berjalan; AI dihitung di <i>server</i> satuan</span></div>
   </section>
 
@@ -171,8 +171,8 @@ body { color: var(--teks); font: 10.5px/1.45 var(--huruf); -webkit-print-color-a
     <div class="alur">
       <div class="langkah" style="--warna: var(--biru)"><i class="ikon-langkah">{{i:radar}}</i><b>Deteksi</b><span>CTI + AI lokal + aturan <i>login</i> gagal dan pindai <i>port</i></span><em class="panah">›</em></div>
       <div class="langkah" style="--warna: var(--kuning)"><i class="ikon-langkah">{{i:triangle-alert}}</i><b>WASPADA</b><span>aset berisiko naik status sebelum diserang</span><em class="panah">›</em></div>
-      <div class="langkah" style="--warna: var(--kuning)"><i class="ikon-langkah">{{i:lock-keyhole}}</i><b>Perketat</b><span>paparan dipotong 70% <span class="tanda simulasi">SIMULASI</span></span><em class="panah">›</em></div>
-      <div class="langkah" style="--warna: var(--biru)"><i class="ikon-langkah">{{i:fingerprint}}</i><b>Segel bukti</b><span>SHA-256 + berita acara bernomor</span><em class="panah">›</em></div>
+      <div class="langkah" style="--warna: var(--kuning)"><i class="ikon-langkah">{{i:lock-keyhole}}</i><b>Perketat</b><span>paket pengerasan; −70% setelah terverifikasi <span class="tanda jalan">BERJALAN</span></span><em class="panah">›</em></div>
+      <div class="langkah" style="--warna: var(--biru)"><i class="ikon-langkah">{{i:fingerprint}}</i><b>Segel bukti</b><span>terenkripsi ke satuan atasan + SHA-256</span><em class="panah">›</em></div>
       <div class="langkah" style="--warna: var(--merah)"><i class="ikon-langkah">{{i:unplug}}</i><b>Isolasi</b><span>IT dan jalur OT ≈1,2 dtk; genset tetap menyala</span><em class="panah">›</em></div>
       <div class="langkah" style="--warna: var(--kuning)"><i class="ikon-langkah">{{i:file-text}}</i><b>LAPSIT</b><span>laporan situasi terbit otomatis (PDF)</span><em class="panah">›</em></div>
       <div class="langkah" style="--warna: var(--neon)"><i class="ikon-langkah">{{i:rotate-ccw}}</i><b>Pulihkan</b><span>terkunci sampai sidik jari bukti cocok ulang</span></div>
@@ -198,7 +198,7 @@ body { color: var(--teks); font: 10.5px/1.45 var(--huruf); -webkit-print-color-a
       <div class="fungsi"><div class="kepala-fungsi"><i class="ikon-fungsi">{{i:shield-check}}</i><div><h3>Protect</h3><p>memperkecil celah</p></div><span class="kode">PR</span></div><ul>
         <li><span>Akses posko berlapis (PBKDF2, token kedaluwarsa, CSP)</span> <span class="tanda jalan">BERJALAN</span></li>
         <li><span>Kepatuhan Pencadangan &lt; 24 jam dan uji pulih</span> <span class="tanda jalan">BERJALAN</span></li>
-        <li><span>Perketat aset yang diprediksi diserang</span> <span class="tanda simulasi">SIMULASI</span></li>
+        <li><span>Paket pengerasan terverifikasi (nftables, SSH)</span> <span class="tanda jalan">BERJALAN</span></li>
         <li><span>Drill Kesiapan berskor</span> <span class="tanda jalan">BERJALAN</span></li></ul></div>
       <div class="fungsi"><div class="kepala-fungsi"><i class="ikon-fungsi">{{i:eye}}</i><div><h3>Detect</h3><p>melihat ancaman lebih awal</p></div><span class="kode">DE</span></div><ul>
         <li><span>AI lokal (≈10 ms) + aturan <i>login</i> gagal dan pindai <i>port</i></span> <span class="tanda jalan">BERJALAN</span></li>
@@ -232,7 +232,7 @@ body { color: var(--teks); font: 10.5px/1.45 var(--huruf); -webkit-print-color-a
       <ul class="jujur">
         <li>Data latihan sintetis (alamat RFC 5737); pemutusan perangkat masih simulasi</li>
         <li>Belum ada verifikasi dua langkah dan uji penetrasi independen</li>
-        <li>Saat tersambung ke perangkat nyata, wajib: brankas kredensial, hak minimum per <i>playbook</i>, <i>playbook</i> bertanda tangan, pengawasan satuan atasan</li>
+        <li>Skrip pengerasan Windows belum diuji di Windows. Saat tersambung ke perangkat nyata, wajib: brankas kredensial, hak minimum per <i>playbook</i>, <i>playbook</i> bertanda tangan, pengawasan satuan atasan</li>
         <li>Asisten narasi LLM lokal masih peta jalan</li>
       </ul>
     </div>
