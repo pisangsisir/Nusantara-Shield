@@ -40,7 +40,12 @@ from datetime import datetime, timedelta, timezone
 from .deteksi import ATURAN
 from .istilah import ISTILAH
 from .lapsit import zona
-from .telemetri import huruf_nilai
+
+BATAS_HURUF = ((90, "A"), (75, "B"), (60, "C"), (40, "D"), (0, "E"))   # huruf nilai drill (latihan)
+
+
+def huruf_nilai(nilai: float) -> str:
+    return next(h for batas, h in BATAS_HURUF if nilai >= batas)
 
 PENYERANG = "203.0.113.45"     # sama dengan IOC-001 di data contoh (RFC 5737)
 HOST = "simrs-adm"

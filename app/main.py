@@ -30,7 +30,6 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import hashlib
-import ipaddress
 import json
 import logging
 import os
@@ -55,10 +54,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from .audit import LOG
 from .titik_periksa import TitikPeriksa
 from .versi import VERSI
-from .data_contoh import (BATAS_JAM_BACKUP, INDEKS_BERITA, INDEKS_INDIKATOR, LOG_PERINGATAN,
+from .data_contoh import (BATAS_JAM_BACKUP, INDEKS_BERITA, LOG_PERINGATAN,
                           PLAYBOOK, SKENARIO, salin_layanan_awal)
-from .keamanan import (KONFIG, MIN_SANDI, SIARAN, Akun, BatasBody, GalatAkun, HeaderKeamanan, akun_dari_token,
-                       batasi, buat_token, butuh_izin, cabut_token, daftarkan_akun, kode_operator_sah,
+from .keamanan import (KONFIG, MIN_SANDI, SIARAN, Akun, BatasBody, GalatAkun, HeaderKeamanan, WajibHTTPS,
+                       akun_dari_token, batasi, buat_token, butuh_izin, cabut_token, daftarkan_akun, kode_operator_sah,
                        pendaftaran_pengamat_terbuka, periksa_sandi, pengguna_saat_ini, pengguna_sesi, ringkasan_akun)
 from .keamanan import KUNCI_LOGIN, PEREDAM_LOGIN_GAGAL, AKUN, cabut_sesi_lain, ubah_status_akun
 from .keamanan import ganti_sandi as _ganti_sandi
@@ -97,6 +96,9 @@ async def umur_aplikasi(_app: FastAPI):
             pass
 
     MENARA.saat_ubah = bangunkan
+    galat_brankas = MENARA.rantai.brankas.galat
+    if galat_brankas:                    # v6: posko harus tahu SEBELUM insiden pertama, bukan saat tombol ditahan
+        log.warning("Brankas Bukti: %s", galat_brankas)
     tugas = asyncio.create_task(dapur(), name="dapur")
     try:
         yield
@@ -113,7 +115,7 @@ app = FastAPI(title="Nusantara Shield", docs_url=None, redoc_url=None, openapi_u
               lifespan=umur_aplikasi)
 
 # Urutan middleware: yang ditambahkan TERAKHIR dijalankan PERTAMA (paling luar).
-# Jalur masuk: HeaderKeamanan → TrustedHost → BatasBody → CORS → router.
+# Jalur masuk: HeaderKeamanan → WajibHTTPS → TrustedHost → BatasBody → CORS → router.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=KONFIG.origin_diizinkan,   # hanya alamat yang terdaftar, BUKAN "*"
@@ -124,6 +126,7 @@ app.add_middleware(
 app.add_middleware(BatasBody, batas=KONFIG.batas_body_byte,    # F-08: sebelum router
                    khusus={JALUR_IMPOR: BATAS_BODY_IMPOR})    # Fase 3: hanya impor log boleh ≈2 MB
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=KONFIG.host_diizinkan)
+app.add_middleware(WajibHTTPS)                                # v6: produksi menolak HTTP polos dari jaringan
 app.add_middleware(HeaderKeamanan)                            # F-15: paling luar, ASGI murni
 app.mount("/static", StaticFiles(directory=FOLDER_STATIS), name="static")
 
@@ -210,10 +213,6 @@ class StatusAkunMasuk(Formulir):
     kode_operator: str | None = Field(default=None, max_length=128)
 
 
-class CariMasuk(Formulir):
-    nilai: str = Field(min_length=3, max_length=253)
-
-
 class SimulasiMasuk(Formulir):
     layanan_id: IdLayanan
     skenario: IdSkenario
@@ -249,28 +248,6 @@ async def _tolak_input(_: Request, err: RequestValidationError) -> JSONResponse:
 async def _galat_umum(_: Request, __: Exception) -> JSONResponse:
     # Jangan pernah tampilkan detail galat internal ke pengguna.
     return JSONResponse({"detail": "Terjadi kesalahan internal"}, status_code=500)
-
-
-# --------------------------------------------------------------------------
-# PENGENAL JENIS INDIKATOR
-# --------------------------------------------------------------------------
-POLA_HASH = re.compile(r"^(?:[0-9a-f]{32}|[0-9a-f]{40}|[0-9a-f]{64})$")
-POLA_DOMAIN = re.compile(r"^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
-
-
-def kenali_jenis(nilai: str) -> str | None:
-    """Menebak apakah input berupa IP, hash berkas, atau nama domain."""
-    v = nilai.lower()
-    try:
-        ipaddress.ip_address(v)
-        return "ip"
-    except ValueError:
-        pass
-    if POLA_HASH.match(v):
-        return "hash"
-    if POLA_DOMAIN.match(v):
-        return "domain"
-    return None
 
 
 # --------------------------------------------------------------------------
@@ -410,18 +387,6 @@ def daftar_layanan(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
                 "batas_jam_backup": BATAS_JAM_BACKUP, "peran": akun.peran}
 
 
-@app.post("/api/indikator/cari", dependencies=[Depends(batasi("umum"))])
-def cari_indikator(f: CariMasuk, akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
-    jenis = kenali_jenis(f.nilai)
-    if jenis is None:
-        raise HTTPException(422, "Format tidak dikenali. Masukkan IP, domain, atau hash (MD5/SHA-1/SHA-256).")
-    temuan = INDEKS_INDIKATOR.get((jenis, f.nilai.lower()))
-    # Minimisasi data: nilai mentah yang dicari TIDAK dicatat, hanya jenis & hasil.
-    LOG.catat(akun.nama, "CARI_INDIKATOR",
-              {"jenis": jenis, "cocok": bool(temuan), "id": temuan["id"] if temuan else None})
-    return {"jenis": jenis, "cocok": bool(temuan), "indikator": temuan}
-
-
 def _mulai_insiden(layanan_id: str, skenario: str, gangguan_bukti: bool, temuan=None,
                    aset: list[str] | None = None) -> dict:
     """Memulai insiden di satu layanan. Pemanggil WAJIB memegang _kunci_state.
@@ -455,7 +420,7 @@ def _mulai_insiden(layanan_id: str, skenario: str, gangguan_bukti: bool, temuan=
                 "sha256_berkas": getattr(temuan, "sha256_berkas", None), "baris": getattr(temuan, "baris_berkas", None)}
         l["insiden"]["temuan"] = info
         l["insiden"]["dampak"] = dampak_dari_temuan(skenario, info["aset"], f"{temuan.nama}: {temuan.alasan()}")
-    # Beri tahu dapur: peta, radar, gauge, dan log semua browser ikut berubah.
+    # Beri tahu dapur: topologi dan log semua browser ikut berubah.
     MENARA.insiden_dimulai(LAYANAN, layanan_id, skenario, judul, kronologi, temuan=info)
     return _tampilan(l)
 
@@ -572,7 +537,7 @@ def simulasi_insiden(f: SimulasiMasuk, akun: Akun = Depends(butuh_izin("ubah")))
 def tandai_langkah(f: LangkahMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     with _kunci_state:
         # F-04 + Fase 4: centang manual tunduk pada kunci urutan yang SAMA dengan tombol SOAR:
-        # bukti → pemutusan → (cocokkan hash) → pemulihan. Efek di peta, beban, dan MTTC ikut dihitung.
+        # bukti → pemutusan → (cocokkan hash) → pemulihan. Efek di topologi dan MTTC ikut dihitung.
         # v5.4.2: mencentang langkah PEMUTUS = memutus jaringan, jadi wajib membawa token tahan seperti tombol isolasi.
         ins = LAYANAN[f.layanan_id]["insiden"]
         tahan_ms = None
@@ -683,7 +648,7 @@ def reset_demo(akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
 
 
 # --------------------------------------------------------------------------
-# TELEMETRI: hidangan untuk dasbor (Executive Overview, radar, gauge, log)
+# TELEMETRI: hidangan untuk dasbor (ringkasan posko, topologi, log)
 # --------------------------------------------------------------------------
 @app.get("/api/telemetri", dependencies=[Depends(batasi("umum"))])
 def telemetri(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
@@ -718,7 +683,7 @@ async def dapur() -> None:
 
     def masak(dasar: dict | None, nomor_baru: int, seq_lalu: int):
         with _kunci_state:                                     # kunci dipegang di THREAD PEKERJA
-            data = MENARA.potret(LAYANAN, _tampilan)
+            data = {**MENARA.potret(LAYANAN, _tampilan), "latihan": latihan_aktif()}   # v6: mode latihan/operasi
         # salinan dalam lewat JSON: potret berbagi objek dengan state hidup, jadi tidak boleh disimpan langsung
         teks = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
         struktur = json.loads(teks)
@@ -903,7 +868,7 @@ def lihat_buku_bukti(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
 @app.post("/api/soar/perketat", dependencies=[Depends(batasi("ubah"))])
 def perketat_aset(f: PerketatMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     """SOAR proaktif: terbitkan PAKET pengerasan nyata untuk aset yang diprediksi akan diserang (app/pengerasan.py).
-    Paparan belum turun di sini; baru turun saat laporan periksa dari aset itu TERVERIFIKASI."""
+    Paparan belum turun di sini; baru turun saat laporan periksa dari aset itu TERLAPOR."""
     with _kunci_state:
         try:
             p = MENARA.perketat(LAYANAN, f.aset_id, akun.nama)
@@ -937,10 +902,10 @@ def unduh_pengerasan(nomor: str = PathParam(pattern=_NOMOR_PAKET), akun: Akun = 
 @app.post("/api/pengerasan/{nomor}/laporan", dependencies=[Depends(batasi("ubah"))])
 def laporan_pengerasan(f: LaporanPengerasanMasuk, nomor: str = PathParam(pattern=_NOMOR_PAKET),
                        akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
-    """Laporan periksa.sh/periksa.ps1/periksa-jalur.sh dari aset. Semua cek lulus → TERVERIFIKASI → paparan turun."""
+    """Laporan periksa.sh/periksa.ps1/periksa-jalur.sh dari aset. Semua cek lulus → TERLAPOR → paparan turun."""
     with _kunci_state:
         try:
-            p = MENARA.laporan_pengerasan(LAYANAN, nomor, f.laporan)
+            p = MENARA.laporan_pengerasan(LAYANAN, nomor, f.laporan, akun.nama)
         except KeyError:
             raise HTTPException(404, f"Paket {nomor} tidak ditemukan") from None
         except ValueError as e:
@@ -954,7 +919,7 @@ def laporan_pengerasan(f: LaporanPengerasanMasuk, nomor: str = PathParam(pattern
 
 @app.post("/api/pengerasan/{nomor}/simulasi", dependencies=[Depends(batasi("ubah"))])
 def simulasi_pengerasan(nomor: str = PathParam(pattern=_NOMOR_PAKET), akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
-    """Alat LATIHAN: aset contoh tidak ada di dunia nyata, jadi paket ditandai TERVERIFIKASI (SIMULASI)."""
+    """Alat LATIHAN: aset contoh tidak ada di dunia nyata, jadi paket ditandai TERLAPOR (SIMULASI)."""
     _wajib_latihan()
     with _kunci_state:
         try:
@@ -1110,19 +1075,6 @@ def selesai_drill(akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
                                            "benar": hasil["benar"], "mttc_detik": hasil["mttc_detik"],
                                            "darurat": hasil["darurat"], "deteksi_lengkap": hasil["deteksi_lengkap"]})
     return {"hasil": hasil}
-
-
-# --------------------------------------------------------------------------
-# v5.1: QUICK CALL (PIC teknis cabang)
-# --------------------------------------------------------------------------
-@app.post("/api/komando/panggil", dependencies=[Depends(batasi("ubah"))])
-def quick_call(f: LayananMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
-    """QUICK CALL (simulasi) ke PIC teknis cabang: memberi tahu bahwa sistemnya sedang
-    diisolasi agar tidak di-restart. Tidak menghubungi siapa pun; hanya dicatat."""
-    with _kunci_state:
-        hasil = MENARA.panggil(LAYANAN, f.layanan_id, akun.nama)
-    LOG.catat(akun.nama, "QUICK_CALL", {"layanan": f.layanan_id, "pic": hasil["jabatan"]})
-    return hasil
 
 
 @app.get("/api/audit", dependencies=[Depends(batasi("umum"))])

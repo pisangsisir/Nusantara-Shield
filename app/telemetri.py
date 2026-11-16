@@ -5,8 +5,8 @@
 telemetri.py — "Dapur" pemantauan jaringan sintetis (v4: + CTI, SOAR, Rantai Komando).
 
 Analogi restoran (v2):
-- Dapur (modul ini) memasak SEMUA angka: status perangkat, beban lalu lintas,
-  titik radar, catatan kejadian. Browser hanya menyajikan.
+- Dapur (modul ini) memasak SEMUA keadaan: status perangkat, insiden, catatan kejadian.
+  Browser hanya menyajikan. v6: tidak ada lagi angka beban, radar, atau peta dunia rekaan.
 - "versi" = nomor pesanan. Naik setiap kali resep berubah; pelayan siaran
   mengantar hidangan lengkap begitu nomornya berubah.
 
@@ -18,13 +18,12 @@ Tambahan v3, analogi "alarm rumah & radio satpam":
   rumah kita PUNYA pintu samping. Bila cocok, lampu teras dinyalakan kuning
   (status "waspada") SEBELUM maling benar-benar datang.
 - SOAR = TOMBOL PANIK PINTAR. Satu tekan, beberapa pintu terkunci otomatis
-  (kabel diputus, IP diblokir), dan beban jaringan langsung turun.
+  (kabel diputus, IP diblokir) — dalam purwarupa ini perintahnya masih simulasi.
 
 Doktrin v5.1, analogi "sprinkler & panggilan otomatis ke pemadam":
 - PRE-AUTHORIZED CONTAINMENT: operator tim insiden boleh langsung mengisolasi aset yang
   terkonfirmasi diserang; izinnya sudah disetujui manajemen di playbook jauh hari.
 - AUTOMATED IR BLAST: laporan otomatis ke manajemen. Manajemen DIBERI TAHU, tidak dimintai izin.
-- QUICK CALL: telepon hanya ke PIC teknis cabang agar server yang diisolasi tidak di-restart.
 
 Fase 1 (perbaikan pasca-audit):
 - F-04  ISOLASI dan PEMULIHAN dipisah. Tombol isolasi hanya menjalankan tindakan bertanda
@@ -57,7 +56,6 @@ from __future__ import annotations
 
 import copy
 import hashlib
-import math
 import os
 import random
 import time
@@ -67,7 +65,7 @@ from typing import Callable
 
 from .data_contoh import (BATAS_JAM_BACKUP, BERITA_ANCAMAN, INDEKS_BERITA, INDIKATOR_CONTOH, KEBIJAKAN, KEPARAHAN_IR,
                           LANGKAH_IR, MANAJEMEN, PLAYBOOK, PLAYBOOK_RINGKAS, PROFIL_LAYANAN, SKENARIO)
-from .istilah import ISTILAH, nama_manajemen, pesan_jangan_restart
+from .istilah import ISTILAH, nama_manajemen
 from .pengerasan import ManajerPengerasan
 from .bukti import (BUKTI_DIAMANKAN, BUKTI_DIVERIFIKASI, BUKTI_GAGAL, ISOLASI_DARURAT, PERINGATAN_DITUTUP, RANTAI,
                     VERIFIKASI_GAGAL, RantaiBukti)
@@ -89,26 +87,25 @@ SUMBER_DATA = {
 # --------------------------------------------------------------------------
 # 1. TOPOLOGI JARINGAN CONTOH (data, bukan tata letak)
 # --------------------------------------------------------------------------
-# r       = jarak di radar (0 = pusat, 1 = tepi): < .5 internal, .5–.75 DMZ, > .75 luar gerbang.
 # paparan = seberapa mudah aset dijangkau penyerang (0..1). Aset DMZ yang menghadap
 #           internet paling terpapar; aset di dalam jaringan lebih terlindung.
 SIMPUL: list[dict] = [
     {"id": "internet", "nama": "Internet",         "ip": "—",          "port": None, "zona": "luar"},
     {"id": "fw",       "nama": "Gerbang/firewall", "ip": "192.0.2.1",  "port": None, "zona": "batas"},
     {"id": "core",     "nama": "Sakelar inti",     "ip": "192.0.2.2",  "port": None, "zona": "internal"},
-    {"id": "portal",   "nama": "Portal web",       "ip": "192.0.2.10", "port": 443,  "zona": "dmz", "r": .60, "paparan": 1.0},
-    {"id": "api",      "nama": "API layanan",      "ip": "192.0.2.48", "port": 8080, "zona": "dmz", "r": .68, "paparan": 0.9},
-    {"id": "dns",      "nama": "DNS internal",     "ip": "192.0.2.60", "port": 53,   "zona": "internal", "r": .20, "paparan": 0.5},
-    {"id": "db",       "nama": "Basis data",       "ip": "192.0.2.35", "port": 5432, "zona": "internal", "r": .28, "paparan": 0.45},
-    {"id": "smb",      "nama": "Berbagi berkas",   "ip": "192.0.2.77", "port": 445,  "zona": "internal", "r": .36, "paparan": 0.7},
-    {"id": "ssh",      "nama": "Akses admin SSH",  "ip": "192.0.2.21", "port": 22,   "zona": "internal", "r": .42, "paparan": 0.6},
-    {"id": "rdp",      "nama": "Remote desktop",   "ip": "192.0.2.90", "port": 3389, "zona": "internal", "r": .46, "paparan": 0.95,
+    {"id": "portal",   "nama": "Portal web",       "ip": "192.0.2.10", "port": 443,  "zona": "dmz", "paparan": 1.0},
+    {"id": "api",      "nama": "API layanan",      "ip": "192.0.2.48", "port": 8080, "zona": "dmz", "paparan": 0.9},
+    {"id": "dns",      "nama": "DNS internal",     "ip": "192.0.2.60", "port": 53,   "zona": "internal", "paparan": 0.5},
+    {"id": "db",       "nama": "Basis data",       "ip": "192.0.2.35", "port": 5432, "zona": "internal", "paparan": 0.45},
+    {"id": "smb",      "nama": "Berbagi berkas",   "ip": "192.0.2.77", "port": 445,  "zona": "internal", "paparan": 0.7},
+    {"id": "ssh",      "nama": "Akses admin SSH",  "ip": "192.0.2.21", "port": 22,   "zona": "internal", "paparan": 0.6},
+    {"id": "rdp",      "nama": "Remote desktop",   "ip": "192.0.2.90", "port": 3389, "zona": "internal", "paparan": 0.95,
      "status": "waspada", "catatan": "Port RDP terbuka ke jaringan — sebaiknya ditutup"},
-    {"id": "backup",   "nama": "Server cadangan",    "ip": "192.0.2.99", "port": 873,  "zona": "internal", "r": .13, "paparan": 0.6},
+    {"id": "backup",   "nama": "Server cadangan",    "ip": "192.0.2.99", "port": 873,  "zona": "internal", "paparan": 0.6},
     # Fase 6 (IT/OT): aset teknologi operasional. Pengendali genset catu daya markas berbicara
     # protokol kendali industri Modbus/TCP (port 502). Kabar ancaman Modbus di Radio CTI kini
     # dikorelasikan ke aset ini (0,80 × 0,75 × 1,1 ≈ 66% → WASPADA), sama seperti aset IT.
-    {"id": "genset",   "nama": "Pengendali genset", "ip": "192.0.2.120", "port": 502, "zona": "internal", "r": .40, "paparan": 0.75},
+    {"id": "genset",   "nama": "Pengendali genset", "ip": "192.0.2.120", "port": 502, "zona": "internal", "paparan": 0.75},
 ]
 INDEKS_SIMPUL = {s["id"]: s for s in SIMPUL}
 # v5: titik topologi → layanan pemilik (agar klik pada peta topologi membuka Secure Command Drawer).
@@ -132,12 +129,6 @@ KABEL: list[tuple[str, str, str]] = [  # (dari, ke, jenis)
 # "isolasi" = sengaja diputus petugas: lebih baik dari waspada, lebih buruk dari normal.
 PERINGKAT = {"normal": 0, "isolasi": 1, "waspada": 2, "kritis": 3}
 
-BEBAN_DASAR = {"target": 34.0, "goyang": 5.0, "lonjakan": 0.0}
-AMBANG = {"waspada": 60, "kritis": 85}
-PUTARAN_MS = {"aman": 4000, "waspada": 3200, "kritis": 2200}
-PANJANG_RIWAYAT = 48
-MENIT_LINIMASA = 60          # linimasa beban: 60 keranjang × 1 menit
-BENIH_LINIMASA = 5100        # benih tetap: 60 menit data latihan sebelum posko dibuka, sama di setiap layar
 JEDA_INFO_RUTIN = 12
 
 # -- parameter Threat Intelligence ---------------------------------------------
@@ -152,22 +143,6 @@ SUMBER_AI = "AI-ANOMALI"   # penanda sumber peluang dari mesin deteksi anomali l
 DURASI_LATIHAN_AI = 300    # detik: lamanya pola lalu lintas latihan disuntikkan ke satu aset
 MAKS_PERINGATAN = 6        # daftar peringatan terbaru di dasbor
 
-# -- Peta Ancaman Global (makro) ---------------------------------------------
-# Titik koordinat KASAR per wilayah (lintang, bujur). Asal serangan di demo ini FIKTIF:
-# dipakai untuk menggambar arah datangnya ancaman, bukan untuk menuduh pihak mana pun.
-WILAYAH: dict[str, dict] = {
-    "eropa_timur":     {"nama": "Eropa Timur",     "lat": 50.0,  "lon": 30.0},
-    "eropa_barat":     {"nama": "Eropa Barat",     "lat": 48.0,  "lon": 5.0},
-    "asia_timur":      {"nama": "Asia Timur",      "lat": 35.0,  "lon": 115.0},
-    "asia_selatan":    {"nama": "Asia Selatan",    "lat": 22.0,  "lon": 78.0},
-    "asia_tenggara":   {"nama": "Asia Tenggara",   "lat": 15.0,  "lon": 101.0},
-    "timur_tengah":    {"nama": "Timur Tengah",    "lat": 28.0,  "lon": 47.0},
-    "amerika_utara":   {"nama": "Amerika Utara",   "lat": 40.0,  "lon": -98.0},
-    "amerika_selatan": {"nama": "Amerika Selatan", "lat": -15.0, "lon": -55.0},
-    "afrika_barat":    {"nama": "Afrika Barat",    "lat": 9.0,   "lon": 3.0},
-}
-MARKAS = {"nama": "Markas latihan (sintetis) · Nusantara", "lat": -6.2, "lon": 106.8}
-
 # --------------------------------------------------------------------------
 # 2. DAMPAK SKENARIO KE JARINGAN + EFEK TIAP LANGKAH PLAYBOOK
 # --------------------------------------------------------------------------
@@ -178,14 +153,12 @@ DAMPAK: dict[str, dict] = {
                       "ssh": ("waspada", "Login admin dari 203.0.113.45"),
                       "smb": ("kritis", "Enkripsi massal berkas"),
                       "backup": ("kritis", "Direktori cadangan dinonaktifkan")},
-        "ancaman": [{"ip": "203.0.113.45", "port": 443, "nama": "Server kendali (C2)", "ioc": "IOC-001",
-                     "asal": "eropa_timur"}],
-        "kerumunan": 0, "target": 60.0, "goyang": 7.0, "lonjakan": 0.2,
+        "ancaman": [{"ip": "203.0.113.45", "port": 443, "nama": "Server kendali (C2)", "ioc": "IOC-001"}],
         "langkah": {
             1: {"ket": "Berbagi berkas & alamat penyerang diputus dari jaringan",
                 "perangkat": {"smb": ("isolasi", "Diisolasi dari jaringan"),
                               "fw": ("waspada", "Koneksi ke server kendali diblokir")},
-                "ancaman": "isolasi", "target": 38.0, "lonjakan": 0.0},
+                "ancaman": "isolasi"},
             2: {"ket": "Server cadangan dilepas (luring) agar tidak ikut terenkripsi",
                 "perangkat": {"backup": ("isolasi", "Dilindungi: disimpan luring")}},
             5: {"ket": "Layanan dihidupkan dari cadangan teruji",
@@ -197,25 +170,18 @@ DAMPAK: dict[str, dict] = {
                       "fw": ("kritis", "Antrean koneksi penuh"),
                       "portal": ("kritis", "Kelebihan beban"),
                       "api": ("waspada", "Respons melambat")},
-        "ancaman": [{"ip": "198.51.100.23", "port": 80, "nama": "Sumber trafik dominan", "ioc": "IOC-002",
-                     "asal": "amerika_utara"}],
-        # botnet tersebar: sumber banjir datang dari banyak wilayah sekaligus
-        "asal_kerumunan": ["eropa_timur", "asia_timur", "amerika_selatan", "afrika_barat",
-                           "asia_selatan", "eropa_barat"],
-        "kerumunan": 16, "target": 94.0, "goyang": 4.0, "lonjakan": 0.0,
+        "ancaman": [{"ip": "198.51.100.23", "port": 80, "nama": "Sumber trafik dominan", "ioc": "IOC-002"}],
         "langkah": {
-            1: {"ket": "Sumber banjir diblokir & trafik disaring: beban turun drastis",
+            1: {"ket": "Sumber banjir diblokir & trafik disaring",
                 "perangkat": {"internet": ("waspada", "Trafik disaring penyedia"),
                               "fw": ("waspada", "Penyaringan aktif")},
-                "ancaman": "isolasi", "kerumunan": 4, "target": 50.0},
+                "ancaman": "isolasi"},
             2: {"ket": "Fitur non-inti ditunda: portal kembali bernapas",
                 "perangkat": {"portal": ("waspada", "Mode hemat: fitur inti saja"),
-                              "api": ("normal", "Normal")},
-                "target": 42.0},
+                              "api": ("normal", "Normal")}},
             5: {"ket": "Kapasitas normal dipulihkan",
                 "perangkat": {"internet": ("normal", "Normal"), "fw": ("normal", "Normal"),
-                              "portal": ("normal", "Normal")},
-                "kerumunan": 0, "target": 36.0},
+                              "portal": ("normal", "Normal")}},
         },
     },
     # Fase 6 (IT/OT): pemutusan OT mengikuti NIST SP 800-82 — yang diputus JALUR kantor → zona kendali,
@@ -224,15 +190,13 @@ DAMPAK: dict[str, dict] = {
         "perangkat": {"rdp": ("waspada", "Login jarak jauh dari 203.0.113.45 ke workstation teknisi"),
                       "core": ("waspada", "Lalu lintas Modbus tidak biasa dari jaringan kantor"),
                       "genset": ("kritis", "Perintah tulis Modbus asing")},
-        "ancaman": [{"ip": "203.0.113.45", "port": 502, "nama": "Pengirim perintah Modbus", "ioc": "IOC-001",
-                     "asal": "timur_tengah"}],
-        "kerumunan": 0, "target": 46.0, "goyang": 5.0, "lonjakan": 0.0,
+        "ancaman": [{"ip": "203.0.113.45", "port": 502, "nama": "Pengirim perintah Modbus", "ioc": "IOC-001"}],
         "langkah": {
             1: {"ket": "Webhook (simulasi) ke sakelar terkelola zona kendali: uplink kantor diputus; "
                        "genset tetap menyala dengan kendali lokal",
                 "perangkat": {"genset": ("isolasi", "Terputus dari jaringan kantor · kendali lokal"),
                               "core": ("normal", "Normal")},
-                "ancaman": "isolasi", "target": 38.0},
+                "ancaman": "isolasi"},
             2: {"ket": "Akses jarak jauh workstation teknisi dicabut; alamat penyerang diblokir",
                 "perangkat": {"rdp": ("isolasi", "Akses jarak jauh dicabut")}},
             5: {"ket": "Jalur kendali disambung kembali setelah konfigurasi pengendali dicocokkan",
@@ -242,17 +206,15 @@ DAMPAK: dict[str, dict] = {
     # v5.4.2: templat KOSONG. Perangkat terdampak dan efek langkahnya diisi per insiden dari aset temuan log asli
     # (dampak_dari_temuan); tidak ada perangkat, alamat, atau kronologi rekaan.
     "intrusi_log": {
-        "perangkat": {}, "ancaman": [], "kerumunan": 0, "target": 44.0, "goyang": 5.0, "lonjakan": 0.0,
+        "perangkat": {}, "ancaman": [],
         "langkah": {1: {"ket": "Aset yang terdeteksi diputus dari jaringan; alamat sumber diblokir di gerbang (simulasi)",
-                        "perangkat": {}, "ancaman": "isolasi", "target": 36.0},
+                        "perangkat": {}, "ancaman": "isolasi"},
                     4: {"ket": "Aset disambung kembali setelah akses dicabut", "perangkat": {}}},
     },
     "backup_dimatikan": {
         "perangkat": {"ssh": ("waspada", "Login admin dari 203.0.113.45"),
                       "backup": ("kritis", "Direktori cadangan dilepas")},
-        "ancaman": [{"ip": "203.0.113.45", "port": 22, "nama": "Alamat login mencurigakan", "ioc": "IOC-001",
-                     "asal": "timur_tengah"}],
-        "kerumunan": 0, "target": 40.0, "goyang": 5.0, "lonjakan": 0.0,
+        "ancaman": [{"ip": "203.0.113.45", "port": 22, "nama": "Alamat login mencurigakan", "ioc": "IOC-001"}],
         "langkah": {
             2: {"ket": "Pencadangan menyala lagi dan salinan darurat dibuat",
                 "perangkat": {"backup": ("normal", "Pencadangan berjalan kembali")}},
@@ -366,7 +328,7 @@ def dampak_insiden(ins: dict) -> dict:
 
 def dampak_dari_temuan(skenario: str, aset: list[str], alasan: str) -> dict:
     """Peta dampak insiden dari temuan: HANYA aset yang tercatat di temuan menjadi kritis. Templat skenario
-    dipakai untuk parameter beban dan langkah; perangkat dan ancaman rekaan dari templat dibuang."""
+    dipakai untuk langkah; perangkat dan ancaman rekaan dari templat dibuang."""
     d = copy.deepcopy(DAMPAK[skenario])
     d["perangkat"] = {a: ("kritis", alasan[:120]) for a in aset}
     d["ancaman"] = []
@@ -391,23 +353,6 @@ MIN_ALASAN_DARURAT = 15   # karakter; alasan isolasi darurat tidak boleh asal "o
 # Setiap penutupan menjadi halaman baru di buku rantai bukti (HMAC berantai) + log audit.
 MIN_ALASAN_TUTUP = 15
 STATUS_TUTUP = {"selesai": "tutup_selesai", "false_positive": "tutup_fp"}   # status → kunci label di ISTILAH
-# Nilai kesiapan siber per layanan (kelompok aset), 0–100, makin tinggi makin siap. Rumus sengaja sederhana
-# dan terbuka agar bisa diperiksa juri (lihat Dokumentasi Teknis §2.5):
-#   Kerawanan = 100 − 50 × rata-rata peluang serangan aset − 30 × porsi aset bertemuan konfigurasi
-#               − 20 × (backup terlambat atau belum diuji)
-#   Insiden   = 100 − 70 (insiden belum ditahan) atau − 40 (sudah ditahan, belum pulih)
-#               − 15 per peringatan WASPADA terbuka (maks. 30)
-#   Nilai     = yang LEBIH RENDAH dari keduanya (rantai sekuat mata rantai terlemah).
-# Nilai posko = rata-rata tertimbang jumlah aset; selama ada insiden belum ditahan, paling tinggi D.
-BOBOT_KERAWANAN = {"peluang": 50, "temuan": 30, "backup": 20}
-POTONG_INSIDEN = {"aktif": 70, "ditahan": 40, "peringatan": 15, "maks_peringatan": 30}
-BATAS_HURUF = ((90, "A"), (75, "B"), (60, "C"), (40, "D"), (0, "E"))
-PLAFON_INSIDEN_AKTIF = 59   # nilai posko tertinggi selama ada insiden yang belum ditahan (= D)
-
-
-def huruf_nilai(nilai: float) -> str:
-    return next(h for batas, h in BATAS_HURUF if nilai >= batas)
-
 INFO_RUTIN = [
     "Pemindaian rutin selesai: tidak ada port baru yang terbuka",
     "Sinkronisasi waktu server berhasil",
@@ -419,12 +364,6 @@ INFO_RUTIN = [
 
 def _iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
-
-
-def sudut_dari(teks: str) -> float:
-    """Sudut radar yang stabil dari alamat IP (hash → 0..2π)."""
-    h = int.from_bytes(hashlib.sha256(teks.encode()).digest()[:4], "big")
-    return round((h % 3600) / 3600 * 2 * math.pi, 4)
 
 
 def efek_langkah() -> dict[str, list[str | None]]:
@@ -505,19 +444,12 @@ class Menara:
         self.osint = GeneratorOSINT(lambda: self._jam(), self._acak)
         self.deteksi = MesinDeteksi()                        # mesin deteksi aturan (app/deteksi.py)
         self._log_impor: dict[str, tuple[str, bytes]] = {}   # v5.5: SHA-256 → (nama, isi persis); TIDAK ikut reset()
-        self.pengerasan = ManajerPengerasan()                # v5.5: paket nyata; yang TERVERIFIKASI tidak ikut reset()
+        self.pengerasan = ManajerPengerasan.dari_lingkungan()   # v6: paket disimpan ke disk; TERLAPOR tidak ikut reset()
         self.reset()
 
     # -- siklus hidup -------------------------------------------------------
     def reset(self) -> None:
         self.versi += 1
-        self.beban = BEBAN_DASAR["target"]
-        self.riwayat: deque[float] = deque(maxlen=PANJANG_RIWAYAT)
-        self._detak_terakhir = self._jam()
-        self._linimasa: deque[dict] = deque(self._benih_linimasa(), maxlen=MENIT_LINIMASA)
-        self._ember: list[float] = []                  # linimasa: beban tiap detik pada menit berjalan
-        self._ember_insiden = False
-        self._ember_ai: dict[str, str] = {}             # linimasa: aset yang dinilai AI tidak wajar pada menit berjalan
         self._posko_sejak = _iso()                      # KPI: posko aktif sejak (reset terakhir)
         self._jumlah_insiden = 0                        # KPI: insiden sejak posko aktif
         self._temuan_dibuka: set[str] = set()           # v5.4.2: satu temuan log asli = paling banyak satu insiden
@@ -527,12 +459,11 @@ class Menara:
         self._info_berikut = self._jam() + JEDA_INFO_RUTIN
         self.osint.reset()
         self.pengerasan.buang_simulasi()
-        self._diperketat: set[str] = {a for a in ASET_BERPORT if self.pengerasan.terverifikasi(a)}
+        self._diperketat: set[str] = {a for a in ASET_BERPORT if self.pengerasan.berlaku(a)}
         self._antre_soar: list[tuple[float, str, str]] = []   # (waktu, layanan_id, aksi_id)
         self._mulai_insiden: dict[str, float] = {}
         self._mttc: dict[str, dict] = {}
         self._tanda_cti: tuple = ()
-        self._panggilan: dict[str, list[dict]] = {}   # v4: riwayat panggilan darurat per lembaga
         self._ir: list[dict] = []                     # laporan terkirim (terbaru di akhir)
         self._ir_insiden: dict[str, dict] = {}        # laporan per insiden aktif
         self._jejak: dict[str, dict[int, dict]] = {}  # F-02: bukti tiap langkah {indeks: {metode, label, detik, waktu, oleh}}
@@ -658,8 +589,6 @@ class Menara:
             del self._injeksi_ai[aid]
         hasil = self._ai(layanan)
         tanda = frozenset(a for a, h in hasil.items() if h.anomali)
-        for aid in tanda:
-            self._ember_ai.setdefault(aid, hasil[aid].alasan)
         if tanda == self._tanda_ai:
             return
         for aid in sorted(tanda - self._tanda_ai):
@@ -725,7 +654,8 @@ class Menara:
         for aid in ASET_BERPORT:
             w = self._bobot(INDEKS_SIMPUL[aid], berita, sektor_kita)
             if w > 0:
-                hasil.append({"id": aid, "nama": INDEKS_SIMPUL[aid]["nama"], "persen": round(w * 100)})
+                hasil.append({"id": aid, "nama": INDEKS_SIMPUL[aid]["nama"], "persen": round(w * 100),
+                              "tingkat": label_peluang(w)})
         return hasil
 
     def _umumkan(self, berita: dict, layanan: dict) -> None:
@@ -741,7 +671,7 @@ class Menara:
                 tanda = "→ dinaikkan ke WASPADA" if k["persen"] >= AMBANG_PROAKTIF * 100 else "→ dipantau"
                 self.catat("sedang" if k["persen"] >= AMBANG_PROAKTIF * 100 else "info",
                            f"Korelasi {berita['id']}: cocok dengan {s['nama']} {s['ip']}:{s['port']} "
-                           f"— peluang serangan {k['persen']}% {tanda}", jenis="cti")
+                           f"— tingkat risiko {k['tingkat']} (heuristik) {tanda}", jenis="cti")
         else:
             port = ", ".join(str(p) for p in berita["port"])
             self.catat("info", f"Korelasi {berita['id']}: tidak ada aset dengan port {port} di inventaris "
@@ -799,25 +729,9 @@ class Menara:
                 umur_cti += [mulai - tm.mulai for tm in self.deteksi.temuan if tm.id in pr["sumber"]]
                 umur = min(umur_cti, default=0)
                 self.catat("info", f"Peringatan dini terbukti: {', '.join(pr['sumber'])} memprediksi risiko "
-                                   f"{pr['nama']} ({pr['persen']}%) {round(umur)} detik sebelum serangan",
+                                   f"{pr['nama']} (tingkat {pr['tingkat']}) {round(umur)} detik sebelum serangan",
                            layanan=layanan_id, jenis="cti")
         self.ubah()
-
-    def _parameter(self, layanan: dict) -> dict:
-        hasil = dict(BEBAN_DASAR)
-        for l in layanan.values():
-            ins = l["insiden"]
-            if not ins:
-                continue
-            d = dampak_insiden(ins)
-            p = {"target": d["target"], "goyang": d["goyang"], "lonjakan": d["lonjakan"]}
-            for i, beres in enumerate(ins["langkah_selesai"]):
-                if beres:
-                    efek = d["langkah"].get(i, {})
-                    p.update({k: efek[k] for k in ("target", "lonjakan") if k in efek})
-            if p["target"] > hasil["target"]:
-                hasil = p
-        return hasil
 
     def catat_langkah(self, layanan: dict, layanan_id: str, indeks: int, selesai: bool,
                       metode: str = "manual", label: str | None = None, oleh: str | None = None) -> None:
@@ -843,11 +757,6 @@ class Menara:
                        f"Langkah {indeks + 1} playbook {l['nama']} {'selesai' if selesai else 'dibatalkan'}: {judul}",
                        layanan=layanan_id)
         if selesai:
-            # Efek langsung terasa: beban tidak menunggu "turun pelan", tetapi dipotong seketika
-            p = self._parameter(layanan)
-            if self.beban > p["target"] + 3:
-                self.beban = p["target"] + self._acak.uniform(0, 3)
-                self.riwayat.append(round(self.beban, 1))
             # Metrik waktu penahanan (Mean Time To Contain)
             if indeks == TAHAP_PENAHANAN[ins["skenario"]] and layanan_id not in self._mttc \
                     and layanan_id in self._mulai_insiden:
@@ -1012,24 +921,6 @@ class Menara:
         if self.saat_ir:
             self.saat_ir(ir)
         return ir
-
-    def panggil(self, layanan: dict, layanan_id: str, oleh: str) -> dict:
-        """QUICK CALL ke PIC teknis cabang — KOORDINASI, bukan meminta izin.
-        Tujuannya agar admin cabang tidak panik mengira server mati lalu me-restart-nya.
-        Tidak ada panggilan sungguhan: hanya dicatat (siapa, kapan) agar bisa diaudit."""
-        pic = PROFIL_LAYANAN[layanan_id]["pic"]
-        ins = layanan[layanan_id]["insiden"]
-        pesan = (pesan_jangan_restart() if layanan_id in self._ir_insiden
-                 else "insiden aktif, siaga isolasi" if ins else "koordinasi rutin")
-        entri = {"nama": pic["nama"], "jabatan": pic["jabatan"], "cabang": pic["cabang"], "kanal": pic["kanal"],
-                 "pesan": pesan, "waktu": _iso(), "oleh": oleh}
-        riwayat = self._panggilan.setdefault(layanan_id, [])
-        riwayat.append(entri)
-        del riwayat[:-10]
-        self.catat("info", f"{ISTILAH['quick_call']} → {pic['jabatan']} {pic['cabang']} ({pic['nama']}): {pesan} — simulasi",
-                   layanan=layanan_id, jenis="komando")
-        self.ubah()
-        return entri
 
     # ======================================================================
     # Fase 4: RANTAI BUKTI FORENSIK & ISOLASI DARURAT
@@ -1251,8 +1142,7 @@ class Menara:
 
     def _komando(self, layanan: dict) -> dict:
         return {lid: {"pic": PROFIL_LAYANAN[lid]["pic"],
-                      "ir": self._ir_insiden.get(lid) if l["insiden"] else None,
-                      "panggilan": self._panggilan.get(lid, [])[-3:][::-1]}
+                      "ir": self._ir_insiden.get(lid) if l["insiden"] else None}
                 for lid, l in layanan.items()}
 
     def perketat(self, layanan: dict, aset_id: str, oleh: str = "sistem") -> dict:
@@ -1265,24 +1155,24 @@ class Menara:
         ioc = [i["nilai"] for i in INDIKATOR_CONTOH if i["jenis"] == "ip"]
         p = self.pengerasan.buat(nomor, s, oleh, ioc)
         self.catat("info", f"SOAR ▶ Paket pengerasan {nomor} untuk {s['nama']} {s['ip']}:{s['port']} DIRENCANAKAN "
-                           f"({p['platform']}): paparan belum turun sampai laporan periksa TERVERIFIKASI", jenis="soar")
+                           f"({p['platform']}): paparan belum turun sampai laporan periksa TERLAPOR", jenis="soar")
         self.ubah()
         return p
 
     def _terapkan_pengerasan(self, layanan: dict, p: dict, label: str) -> None:
         s = INDEKS_SIMPUL[p["aset"]]
-        sebelum = self._prediksi(layanan).get(p["aset"], {}).get("persen")
+        sebelum = self._prediksi(layanan).get(p["aset"], {}).get("tingkat")
         self._diperketat.add(p["aset"])
-        sesudah = self._prediksi(layanan).get(p["aset"], {}).get("persen")
-        rinci = f" — peluang serangan {sebelum}% → {sesudah}%" if sebelum is not None else ""
+        sesudah = self._prediksi(layanan).get(p["aset"], {}).get("tingkat")
+        rinci = f" — tingkat risiko {sebelum} → {sesudah or 'tidak ada'}" if sebelum is not None else ""
         self.catat("info", f"SOAR ▶ Pengerasan {s['nama']} {s['ip']}:{s['port']} {label} ({p['nomor']}): "
-                           f"paparan turun {round((1 - FAKTOR_PERKETAT) * 100)}%{rinci}", jenis="soar")
+                           f"bobot paparan dikurangi (heuristik){rinci}", jenis="soar")
 
-    def laporan_pengerasan(self, layanan: dict, nomor: str, teks: str) -> dict:
-        """Laporan periksa dari aset. TERVERIFIKASI → paparan turun; GAGAL → tetap, dengan daftar cek yang gagal."""
-        p = self.pengerasan.terima_laporan(nomor, teks)
-        if p["status"] == "TERVERIFIKASI":
-            self._terapkan_pengerasan(layanan, p, "TERVERIFIKASI")
+    def laporan_pengerasan(self, layanan: dict, nomor: str, teks: str, oleh: str = "") -> dict:
+        """Laporan periksa dari aset. TERLAPOR → paparan turun; GAGAL → tetap, dengan daftar cek yang gagal."""
+        p = self.pengerasan.terima_laporan(nomor, teks, oleh)
+        if p["status"] == "TERLAPOR":
+            self._terapkan_pengerasan(layanan, p, "TERLAPOR")
         else:
             gagal = ", ".join(c["ket"] for c in p["cek"] if c["lulus"] is False)
             self.catat("peringatan", f"✖ Laporan periksa {nomor} ({INDEKS_SIMPUL[p['aset']]['nama']}): belum lengkap — "
@@ -1291,9 +1181,9 @@ class Menara:
         return p
 
     def simulasi_pengerasan(self, layanan: dict, nomor: str) -> dict:
-        """Mode latihan: aset contoh tidak ada di dunia nyata, jadi paket boleh ditandai TERVERIFIKASI (SIMULASI)."""
+        """Mode latihan: aset contoh tidak ada di dunia nyata, jadi paket boleh ditandai TERLAPOR (SIMULASI)."""
         p = self.pengerasan.simulasikan(nomor)
-        self._terapkan_pengerasan(layanan, p, "TERVERIFIKASI (SIMULASI)")
+        self._terapkan_pengerasan(layanan, p, "TERLAPOR (SIMULASI)")
         self.ubah()
         return p
 
@@ -1626,7 +1516,7 @@ class Menara:
                    "hash_buku": e["hash"]}
         self._riwayat_tutup.appendleft(catatan)
         self.catat("info", f"Triase ▶ peringatan WASPADA {s['nama']} {s['ip']}:{s['port']} ditutup sebagai {label} "
-                           f"oleh {oleh} (peluang {pr['persen']}%, sumber {', '.join(pr['sumber'])}). Alasan: {alasan}. "
+                           f"oleh {oleh} (tingkat {pr['tingkat']}, sumber {', '.join(pr['sumber'])}). Alasan: {alasan}. "
                            f"Tercatat di {ISTILAH['buku_bukti']}; bukti baru akan membuka peringatan lagi.", jenis="bukti")
         self.ubah()
         return catatan
@@ -1644,58 +1534,15 @@ class Menara:
             if not t["berita"] and t["ai_sejak"] is None and not t["deteksi"]:
                 del self._ditutup[aid]
 
-    def _kesiapan(self, layanan: dict, prediksi: dict) -> dict:
-        """Nilai kesiapan siber: dua sub-skor (Kerawanan, Insiden) per layanan, lalu nilai posko."""
-        per, total_k, total_i, total_n, belum_ditahan = [], 0.0, 0.0, 0, False
-        for lid, l in layanan.items():
-            aset = [a for a, pemilik in PEMILIK_SIMPUL.items() if pemilik == lid]
-            n = len(aset) or 1
-            rata = sum(prediksi.get(a, {}).get("prob", 0.0) for a in aset) / n
-            temuan = sum(1 for a in aset if INDEKS_SIMPUL[a].get("status") == "waspada" and a not in self._diperketat)
-            backup = l["jam_sejak_backup"] > BATAS_JAM_BACKUP or not l["backup_teruji"]
-            k = 100 - BOBOT_KERAWANAN["peluang"] * rata - BOBOT_KERAWANAN["temuan"] * temuan / n \
-                - BOBOT_KERAWANAN["backup"] * backup
-            potong, ins = 0, l["insiden"]
-            if ins:
-                ditahan = ins["langkah_selesai"][TAHAP_PENAHANAN[ins["skenario"]]]
-                potong += POTONG_INSIDEN["ditahan" if ditahan else "aktif"]
-                belum_ditahan |= not ditahan
-            terbuka = sum(1 for a in aset if prediksi.get(a, {}).get("proaktif"))
-            potong += min(POTONG_INSIDEN["maks_peringatan"], POTONG_INSIDEN["peringatan"] * terbuka)
-            i = 100 - potong
-            nilai = min(k, i)
-            per.append({"id": lid, "singkat": l.get("singkat", l["nama"]), "aset": len(aset),
-                        "kerawanan": round(k), "insiden": round(i), "nilai": round(nilai), "huruf": huruf_nilai(nilai),
-                        "rincian": {"peluang_rata": round(rata * 100), "temuan": temuan, "backup_bermasalah": backup,
-                                    "peringatan_terbuka": terbuka, "insiden": bool(ins)}})
-            total_k += k * len(aset); total_i += i * len(aset); total_n += len(aset)
-        k_pos, i_pos = total_k / total_n, total_i / total_n
-        nilai = min(k_pos, i_pos)
-        batas = None
-        if belum_ditahan and nilai > PLAFON_INSIDEN_AKTIF:
-            nilai, batas = PLAFON_INSIDEN_AKTIF, "Ada insiden yang belum ditahan: nilai posko paling tinggi D"
-        return {"nilai": round(nilai), "huruf": huruf_nilai(nilai), "kerawanan": round(k_pos), "insiden": round(i_pos),
-                "batas": batas, "per_layanan": per,
-                "triase": {"jumlah": dict(self._hitung_tutup), "riwayat": list(self._riwayat_tutup),
-                           "min_alasan": MIN_ALASAN_TUTUP}}
+    def _triase(self) -> dict:
+        """Triase peringatan: berapa yang ditutup Operator (selesai / positif palsu) dan alasannya."""
+        return {"jumlah": dict(self._hitung_tutup), "riwayat": list(self._riwayat_tutup), "min_alasan": MIN_ALASAN_TUTUP}
 
     # ======================================================================
     # MESIN WAKTU
     # ======================================================================
     def maju(self, layanan: dict) -> None:
         sekarang = self._jam()
-        n = int(sekarang - self._detak_terakhir)
-        if n > 0:
-            self._detak_terakhir += n
-            p = self._parameter(layanan)
-            ada_insiden = any(l["insiden"] for l in layanan.values())
-            for _ in range(min(n, PANJANG_RIWAYAT)):
-                v = self.beban + (p["target"] - self.beban) * 0.3 + self._acak.uniform(-1, 1) * p["goyang"]
-                if p["lonjakan"] and self._acak.random() < p["lonjakan"]:
-                    v += 14
-                self.beban = max(2.0, min(100.0, v))
-                self.riwayat.append(round(self.beban, 1))
-                self._tampung(round(self.beban, 1), ada_insiden)
         siap = [e for t, e in self._antre if t <= sekarang]
         self._antre = [(t, e) for t, e in self._antre if t > sekarang]
         for e in siap:
@@ -1712,6 +1559,13 @@ class Menara:
         if baru or habis:
             self.ubah()
         self._rapikan_tutup()                         # triase: buang penutupan yang sudah tidak berlaku
+        habis = {a for a in self._diperketat if not self.pengerasan.berlaku(a)}
+        if habis:                                     # v6: laporan pengerasan kedaluwarsa → bobot paparan kembali
+            self._diperketat -= habis
+            for a in sorted(habis):
+                self.catat("sedang", f"SOAR ▶ Laporan pengerasan {INDEKS_SIMPUL[a]['nama']} KEDALUWARSA: bobot paparan "
+                                     "kembali; jalankan periksa ulang di aset lalu unggah laporannya", jenis="soar")
+            self.ubah()
         # Bila daftar aset "waspada proaktif" berubah (berita memudar), minta gambar ulang peta
         tanda = tuple(sorted(k for k, v in self._prediksi(layanan).items() if v["proaktif"]))
         if tanda != self._tanda_cti:
@@ -1725,25 +1579,23 @@ class Menara:
     # ======================================================================
     # MENURUNKAN STATUS
     # ======================================================================
-    def _turunkan(self, layanan: dict, prediksi: dict) -> tuple[dict, list[dict], int, list[str]]:
+    def _turunkan(self, layanan: dict, prediksi: dict) -> tuple[dict, list[dict]]:
         status = {s["id"]: (s.get("status", "normal"), s.get("catatan", "Normal")) for s in SIMPUL}
         self._sebab = {}                              # v5: simpul → layanan yang insidennya memengaruhi
         ancaman: dict[str, dict] = {}
-        kerumunan, asal_kerumunan = 0, []
         for lid, l in layanan.items():
             ins = l["insiden"]
             if not ins:
                 continue
             d = dampak_insiden(ins)
             peta = dict(d["perangkat"])
-            status_ancaman, jml_kerumunan = "kritis", d["kerumunan"]
+            status_ancaman = "kritis"
             for i, beres in enumerate(ins["langkah_selesai"]):
                 if not beres:
                     continue
                 efek = d["langkah"].get(i, {})
                 peta.update(efek.get("perangkat", {}))
                 status_ancaman = efek.get("ancaman", status_ancaman)
-                jml_kerumunan = efek.get("kerumunan", jml_kerumunan)
             for pid, (st, cat) in peta.items():
                 if PERINGKAT[st] > PERINGKAT[status[pid][0]]:
                     status[pid] = (st, f"{cat} · {l['nama']}")
@@ -1752,96 +1604,41 @@ class Menara:
                 lama = ancaman.get(a["ip"])
                 if not lama or PERINGKAT[status_ancaman] > PERINGKAT[lama["status"]]:
                     ancaman[a["ip"]] = {**a, "status": status_ancaman, "layanan": lid}
-            if jml_kerumunan > kerumunan:
-                kerumunan, asal_kerumunan = jml_kerumunan, d.get("asal_kerumunan", [])
         # KORELASI PROAKTIF: aset yang masih normal, tetapi diprediksi akan diserang → waspada
         for aid, pr in prediksi.items():
             if pr["proaktif"] and status[aid][0] == "normal":
                 status[aid] = ("waspada", f"Waspada proaktif ({', '.join(pr['sumber'])}): "
-                                          f"peluang serangan {pr['persen']}%")
-        return status, list(ancaman.values()), kerumunan, asal_kerumunan
+                                          f"tingkat risiko {pr['tingkat']}")
+        return status, list(ancaman.values())
 
     # ======================================================================
     # HIDANGAN UNTUK BROWSER
     # ======================================================================
-    def _benih_linimasa(self) -> list[dict]:
-        """60 menit DATA LATIHAN sebelum posko dibuka: beban dasar + goyang acak berbenih tetap.
-        Sengaja tanpa insiden dan tanpa anomali AI: pita hanya lahir dari kejadian di sesi ini."""
-        acak, akhir, v = random.Random(BENIH_LINIMASA), datetime.now(timezone.utc), BEBAN_DASAR["target"]
-        hasil = []
-        for i in range(MENIT_LINIMASA, 0, -1):
-            v = max(5.0, min(55.0, v + (BEBAN_DASAR["target"] - v) * 0.3 + acak.uniform(-1, 1) * BEBAN_DASAR["goyang"]))
-            hasil.append({"akhir": (akhir - timedelta(minutes=i - 1)).isoformat(timespec="seconds"),
-                          "rata": round(v, 1), "puncak": round(min(100.0, v + acak.uniform(2, 8)), 1),
-                          "asal": "latihan", "insiden": False, "ai": {}})
-        return hasil
-
-    def _tampung(self, v: float, ada_insiden: bool) -> None:
-        """Satu detik beban masuk keranjang menit berjalan; 60 detik menjadi satu titik linimasa."""
-        self._ember.append(v)
-        self._ember_insiden |= ada_insiden
-        if len(self._ember) < 60:
-            return
-        self._linimasa.append({"akhir": _iso(), "rata": round(sum(self._ember) / len(self._ember), 1),
-                               "puncak": max(self._ember), "asal": "posko",
-                               "insiden": self._ember_insiden, "ai": dict(self._ember_ai)})
-        self._ember, self._ember_insiden = [], False
-        self._ember_ai = {a: r for a, r in self._ember_ai.items() if a in self._tanda_ai}   # yang masih berlangsung
-
-    def _linimasa_tampil(self) -> dict:
-        """Linimasa 60 menit + pita anomali AI per aset. Isinya berubah sekali per menit atau saat penilaian AI
-        berubah, sehingga siaran ralat hanya mengirimnya bila memang ada yang baru."""
-        menit = list(self._linimasa)
-        slot = [m["ai"] for m in menit] + [self._ember_ai]       # indeks terakhir = menit berjalan
-        pita, buka = [], {}
-        for i, ai in enumerate(slot + [{}]):
-            for aid in [a for a in buka if a not in ai]:
-                i0 = buka.pop(aid)
-                pita.append({"aset": aid, "nama": INDEKS_SIMPUL[aid]["nama"], "alasan": slot[i - 1][aid],
-                             "dari": i0, "sampai": i - 1,
-                             "berlangsung": i - 1 == len(slot) - 1 and aid in self._tanda_ai})
-            for aid in ai:
-                buka.setdefault(aid, i)
-        return {"menit": menit, "pita": sorted(pita, key=lambda x: (x["dari"], x["aset"])),
-                "ambang": AMBANG, "posko_sejak": self._posko_sejak}
-
-    def _lalu_lintas(self) -> dict:
-        v = self.beban
-        zona = "kritis" if v >= AMBANG["kritis"] else "waspada" if v >= AMBANG["waspada"] else "aman"
-        riwayat = list(self.riwayat)
-        return {"beban": round(v, 1), "zona": zona, "mbps": round(v * 10),
-                "pps": round(v * 812), "puncak": round(max(riwayat or [v])),
-                "riwayat": riwayat, "ambang": AMBANG,
-                "berjalan": {"rata": round(sum(self._ember) / len(self._ember), 1) if self._ember else round(v, 1),
-                             "detik": len(self._ember)}}
-
-    def _postur(self, tampil, status, ancaman, lalu_lintas, prediksi) -> tuple[dict, dict]:
+    def _postur(self, tampil, status, ancaman, prediksi) -> tuple[dict, dict]:
         warna = [l["status"] for l in tampil]
         sehat = warna.count("hijau")
         patuh = sum(1 for l in tampil if l["jam_sejak_backup"] <= BATAS_JAM_BACKUP and l["backup_teruji"])
         anomali = sum(1 for s in SIMPUL if s.get("port") and status[s["id"]][0] in ("waspada", "kritis"))
         anomali += sum(1 for a in ancaman if a["status"] == "kritis")
         insiden = [l for l in tampil if l["insiden"]]
-        if "merah" in warna or lalu_lintas["zona"] == "kritis":
+        if "merah" in warna:
             tingkat = "kritis"
-        elif "kuning" in warna or lalu_lintas["zona"] == "waspada" or anomali:
+        elif "kuning" in warna or anomali:
             tingkat = "waspada"
         else:
             tingkat = "aman"
         # v5.1: ringkasan singkat — fragmen, bukan paragraf
         if insiden:
-            ringkas = f"{len(insiden)} insiden · {', '.join(l.get('singkat', l['nama']) for l in insiden)} · " \
-                      f"beban {lalu_lintas['beban']:.0f}%"
+            ringkas = f"{len(insiden)} insiden · {', '.join(l.get('singkat', l['nama']) for l in insiden)}"
         else:
-            ringkas = f"Siaga · {anomali} catatan · beban {lalu_lintas['beban']:.0f}%"
+            ringkas = f"Siaga · {anomali} catatan"
         puncak = max(prediksi.values(), key=lambda x: x["prob"], default=None)
-        if puncak:
-            ringkas += f" · {'AI' if puncak['sumber'] == [SUMBER_AI] else 'CTI'} {puncak['nama']} {puncak['persen']}%"
+        if puncak and puncak["proaktif"]:
+            ringkas += f" · {puncak['nama']} WASPADA ({'AI, data latihan' if puncak['sumber'] == [SUMBER_AI] else 'CTI'})"
         kpi = {"layanan_sehat": sehat, "layanan_total": len(warna),
                "host_terpantau": len(ASET_BERPORT), "anomali": anomali,
                "backup_patuh": patuh, "insiden_aktif": len(insiden),
                "cti_aktif": len(self.osint.aktif),
-               "risiko_tertinggi": puncak["persen"] if puncak else 0,
                "insiden_sejak": self._jumlah_insiden, "posko_sejak": self._posko_sejak,
                "mttc_rata": round(sum(self._mttc_semua) / len(self._mttc_semua)) if self._mttc_semua else None,
                "mttc_n": len(self._mttc_semua)}
@@ -1872,59 +1669,25 @@ class Menara:
         return {"katalog": SOAR, "antre": antre, "mttc": self._mttc, "penahanan": TAHAP_PENAHANAN,
                 "syarat_pulih": syarat}
 
-    def _peta(self, status: dict, ancaman: list[dict], kerumunan: int, asal_kerumunan: list[str]) -> dict:
-        """Pandangan MAKRO: dari mana ancaman datang dan seberapa keras ia menghantam markas.
-        Dibangun dari data yang SAMA dengan topologi (status, ancaman, berita CTI), sehingga
-        peta global dan denah internal mustahil saling bertentangan."""
-        def wilayah(kode: str) -> dict:
-            return {"id": kode, **WILAYAH[kode]}
-
-        serangan = []
-        for a in ancaman:                                   # insiden aktif: ancaman nyata (simulasi)
-            serangan.append({"id": f"ins-{a['ip']}", "jenis": "insiden", "asal": wilayah(a["asal"]),
-                             "status": "diblokir" if a["status"] == "isolasi" else "kritis",
-                             "label": f"{a['nama']} {a['ip']} ({a['ioc']})", "intensitas": 3})
-        if kerumunan:                                       # botnet: makin banyak sumber, makin banyak garis
-            jumlah = min(len(asal_kerumunan), max(1, round(kerumunan / 3)))
-            for kode in asal_kerumunan[:jumlah]:
-                serangan.append({"id": f"bot-{kode}", "jenis": "insiden", "asal": wilayah(kode),
-                                 "status": "kritis" if kerumunan >= 10 else "waspada",
-                                 "label": f"Sumber banjir trafik · {WILAYAH[kode]['nama']}", "intensitas": 2})
-        for b in self.osint.aktif:                          # intelijen: peringatan dini, belum serangan
-            kuat = any(k["persen"] >= AMBANG_PROAKTIF * 100 for k in b.get("korelasi", []))
-            serangan.append({"id": f"cti-{b['id']}", "jenis": "cti", "asal": wilayah(b["asal"]),
-                             "status": "waspada" if kuat else ("pantau" if b.get("korelasi") else "abaikan"),
-                             "label": f"{b['id']} · {b['judul'].removeprefix('Simulasi: ')}", "intensitas": 1})
-
-        dampak = sorted(({"id": s["id"], "nama": s["nama"], "status": status[s["id"]][0],
-                          "catatan": status[s["id"]][1]}
-                         for s in SIMPUL if status[s["id"]][0] in ("kritis", "waspada", "isolasi")),
-                        key=lambda d: -PERINGKAT[d["status"]])
-        markas = max((d["status"] for d in dampak), key=PERINGKAT.get, default="normal")
-        return {"markas": {**MARKAS, "status": markas, "gerbang": status["fw"][0]},
-                "serangan": serangan, "dampak": dampak}
-
     def _baru_sejak(self, seq: int) -> list[dict]:
         return [e for e in self._peristiwa if e["seq"] > seq]
 
     def detak(self, layanan: dict, tampilan: Callable[[dict], dict], sejak: int) -> dict:
         self.maju(layanan)
         prediksi = self._prediksi(layanan)
-        status, ancaman, _, _ = self._turunkan(layanan, prediksi)
+        status, ancaman = self._turunkan(layanan, prediksi)
         tampil = [tampilan(l) for l in layanan.values()]
-        lalu_lintas = self._lalu_lintas()
-        postur, kpi = self._postur(tampil, status, ancaman, lalu_lintas, prediksi)
+        postur, kpi = self._postur(tampil, status, ancaman, prediksi)
         return {"versi": self.versi, "waktu": _iso(), "postur": postur, "kpi": kpi,
-                "lalu_lintas": lalu_lintas, "cti": self._cti(prediksi, lengkap=False),
+                "cti": self._cti(prediksi, lengkap=False),
                 "peristiwa": self._baru_sejak(sejak), "seq_terakhir": self._seq}
 
     def potret(self, layanan: dict, tampilan: Callable[[dict], dict]) -> dict:
         self.maju(layanan)
         prediksi = self._prediksi(layanan)
-        status, ancaman, kerumunan, asal_kerumunan = self._turunkan(layanan, prediksi)
+        status, ancaman = self._turunkan(layanan, prediksi)
         tampil = [tampilan(l) for l in layanan.values()]
-        lalu_lintas = self._lalu_lintas()
-        postur, kpi = self._postur(tampil, status, ancaman, lalu_lintas, prediksi)
+        postur, kpi = self._postur(tampil, status, ancaman, prediksi)
         prob = {k: v["persen"] for k, v in prediksi.items()}
 
         simpul = [{"id": s["id"], "nama": s["nama"], "ip": s["ip"], "port": s["port"], "zona": s["zona"],
@@ -1949,30 +1712,13 @@ class Menara:
                 keadaan = max((st[a], st[b]), key=PERINGKAT.get)
             kabel.append({"dari": a, "ke": b, "jenis": jenis, "status": keadaan})
 
-        # Fase 5 (audit #4): jarak dari pusat = ZONA jaringan; sudut = penanda tetap alamat IP (bukan geografi)
-        titik = [{"ip": s["ip"], "port": s["port"], "nama": s["nama"], "r": s["r"], "sudut": sudut_dari(s["ip"]),
-                  "zona": s["zona"], "status": status[s["id"]][0], "catatan": status[s["id"]][1],
-                  "prob": prob.get(s["id"])}
-                 for s in SIMPUL if "r" in s]
-        titik += [{"ip": a["ip"], "port": a["port"], "nama": a["nama"], "r": .88, "sudut": sudut_dari(a["ip"]),
-                   "zona": "luar", "status": a["status"], "catatan": f"Cocok {a['ioc']}", "prob": None} for a in ancaman]
-        for i in range(kerumunan):
-            ip = f"198.51.100.{120 + i * 7}"
-            titik.append({"ip": ip, "port": 443, "nama": "Sumber trafik banjir", "r": round(.78 + (i % 5) * .04, 2),
-                          "sudut": sudut_dari(ip), "zona": "luar", "status": "waspada", "catatan": "Bagian dari banjir permintaan",
-                          "prob": None})
-
         return {
             "versi": self.versi, "waktu": _iso(), "postur": postur, "kpi": kpi,
             "topologi": {"simpul": simpul, "kabel": kabel},
-            "radar": {"putaran_ms": PUTARAN_MS[postur["tingkat"]], "titik": titik},
-            "lalu_lintas": lalu_lintas,
             "cti": self._cti(prediksi, lengkap=True), "soar": self._soar(layanan), "forensik": self._forensik(layanan),
-            "kesiapan": self._kesiapan(layanan, prediksi),
+            "triase": self._triase(),
             "deteksi": self._deteksi_tampil(prediksi),
             "peringatan": self._peringatan(layanan, prediksi),
-            "linimasa": self._linimasa_tampil(),
-            "peta": self._peta(status, ancaman, kerumunan, asal_kerumunan),
             "komando": self._komando(layanan), "manajemen": MANAJEMEN, "kebijakan": KEBIJAKAN,
             "ir": self._ir[::-1], "playbook_ringkas": PLAYBOOK_RINGKAS,
             "layanan": tampil, "batas_jam_backup": BATAS_JAM_BACKUP, "efek_langkah": self._efek,

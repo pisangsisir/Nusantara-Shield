@@ -22,7 +22,7 @@ from app.keamanan import PEMBATAS
 
 
 def _perketat(k, h, aset):
-    """v5.5: Perketat menerbitkan paket; aset contoh ditandai TERVERIFIKASI (SIMULASI) lewat alat latihan."""
+    """v5.5: Perketat menerbitkan paket; aset contoh ditandai TERLAPOR (SIMULASI) lewat alat latihan."""
     r = k.post("/api/soar/perketat", headers=h, json={"aset_id": aset})
     if r.status_code == 200:
         assert k.post(f"/api/pengerasan/{r.json()['paket']['nomor']}/simulasi", headers=h).status_code == 200

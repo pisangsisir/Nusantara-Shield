@@ -40,7 +40,7 @@ def token(klien, nama="operator", sandi="sandi-operator-uji-123"):
 # ---------- Autentikasi & otorisasi ----------
 @pytest.mark.parametrize("metode,jalur,data", [
     ("get", "/api/layanan", None),
-    ("post", "/api/indikator/cari", {"nilai": "203.0.113.45"}),
+    ("post", "/api/soar/perketat", {"aset_id": "rdp"}),
     ("post", "/api/simulasi", {"layanan_id": "pajak", "skenario": "ransomware"}),
     ("post", "/api/playbook/langkah", {"layanan_id": "pajak", "indeks": 0, "selesai": True}),
     ("post", "/api/pulihkan", {"layanan_id": "pajak"}),
@@ -89,14 +89,14 @@ def test_input_simulasi_aneh_ditolak(klien, data):
     assert r.status_code == 422
 
 
-@pytest.mark.parametrize("nilai", ["<script>alert(1)</script>", "bukan indikator", "1.2.3", "zz"])
-def test_indikator_tidak_valid_ditolak(klien, nilai):
-    r = klien.post("/api/indikator/cari", headers=token(klien), json={"nilai": nilai})
+@pytest.mark.parametrize("aset", ["<script>alert(1)</script>", "bukan aset", "../etc", "zz"])
+def test_aset_tidak_valid_ditolak(klien, aset):
+    r = klien.post("/api/soar/perketat", headers=token(klien), json={"aset_id": aset})
     assert r.status_code == 422
 
 
 def test_kiriman_terlalu_besar_ditolak(klien):
-    r = klien.post("/api/indikator/cari", headers=token(klien), json={"nilai": "a" * 40000})
+    r = klien.post("/api/simulasi", headers=token(klien), json={"layanan_id": "a" * 40000, "skenario": "ddos"})
     assert r.status_code == 413
 
 
@@ -131,14 +131,6 @@ def test_health_tidak_membocorkan_info(klien):
 
 
 # ---------- Fungsi utama ----------
-def test_pencarian_indikator(klien):
-    h = token(klien)
-    j = klien.post("/api/indikator/cari", headers=h, json={"nilai": "203.0.113.45"}).json()
-    assert j["cocok"] and j["indikator"]["id"] == "IOC-001"
-    j = klien.post("/api/indikator/cari", headers=h, json={"nilai": "192.0.2.10"}).json()
-    assert j["jenis"] == "ip" and not j["cocok"]
-
-
 def test_alur_insiden_lengkap(klien):
     h = token(klien)
     j = klien.post("/api/simulasi", headers=h, json={"layanan_id": "pajak", "skenario": "ransomware"}).json()
@@ -169,10 +161,9 @@ def test_lapsit_pdf(klien):
 
 # ---------- Log audit ----------
 def test_audit_minimisasi_data(klien):
-    h = token(klien)
-    klien.post("/api/indikator/cari", headers=h, json={"nilai": "203.0.113.45"})
+    klien.post("/api/login", json={"nama": "operator", "sandi": "sandi-salah-unik-98765"})
     teks = str(LOG.daftar(500))
-    assert "203.0.113.45" not in teks  # nilai mentah pencarian tidak disimpan
+    assert "sandi-salah-unik-98765" not in teks  # sandi yang dicoba tidak pernah disimpan
 
 
 def test_audit_mendeteksi_manipulasi(klien):
@@ -222,3 +213,54 @@ def test_tidak_ada_lagi_base_http_middleware():
 def test_header_keamanan_juga_pada_penolakan_host_asing():
     r = TestClient(main.app, base_url="http://situs-jahat.example").get("/api/health")
     assert r.status_code == 400 and r.headers["x-frame-options"] == "DENY"
+
+
+# ---------- v6: PBKDF2 600.000 putaran, hash lama diaduk ulang saat login ----------
+def test_putaran_pbkdf2_mengikuti_anjuran_terkini():
+    from app import keamanan
+    assert keamanan.PUTARAN >= 600_000 and keamanan.AKUN["operator"].putaran == keamanan.PUTARAN
+
+
+def test_hash_lama_200rb_tetap_bisa_login_lalu_diaduk_ulang(klien):
+    from app import keamanan
+    a = keamanan.AKUN["pengamat"]
+    garam = b"g" * 16
+    a.garam, a.hash_sandi, a.putaran = garam, keamanan._hash_sandi("sandi-pengamat-uji-123", garam, 200_000), 200_000
+    r = klien.post("/api/login", json={"nama": "pengamat", "sandi": "sandi-pengamat-uji-123"})
+    assert r.status_code == 200
+    assert a.putaran == keamanan.PUTARAN and a.garam != garam                 # diaduk ulang dengan garam baru
+    assert keamanan.periksa_sandi("pengamat", "sandi-pengamat-uji-123") is a
+
+
+# ---------- v6: mode produksi menolak HTTP polos dari jaringan ----------
+def _panggil_asgi(scope):
+    import asyncio
+    from app.keamanan import WajibHTTPS
+    terkirim = []
+
+    async def app(scope, receive, send):
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"ok"})
+
+    async def terima():
+        return {"type": "http.request", "body": b""}
+
+    async def kirim(p):
+        terkirim.append(p)
+
+    asyncio.run(WajibHTTPS(app)(scope, terima, kirim))
+    return terkirim[0]["status"]
+
+
+@pytest.mark.parametrize("skema,klien,mode_dev,kode", [
+    ("http", "192.0.2.50", False, 403),     # produksi, dari jaringan, HTTP polos → ditolak
+    ("https", "192.0.2.50", False, 200),    # lewat reverse proxy TLS → boleh
+    ("http", "127.0.0.1", False, 200),      # dari mesin itu sendiri → boleh
+    ("http", "192.0.2.50", True, 200),      # mode pengembangan → boleh
+])
+def test_wajib_https_di_produksi(monkeypatch, skema, klien, mode_dev, kode):
+    from app.keamanan import KONFIG
+    monkeypatch.setattr(KONFIG, "mode_dev", mode_dev)
+    monkeypatch.setattr(KONFIG, "izinkan_http_jaringan", False)
+    scope = {"type": "http", "scheme": skema, "client": (klien, 5555), "path": "/api/health", "headers": []}
+    assert _panggil_asgi(scope) == kode

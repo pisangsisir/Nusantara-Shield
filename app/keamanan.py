@@ -49,6 +49,9 @@ class Konfigurasi:
         )
         self.host_diizinkan = _daftar("NS_ALLOWED_HOSTS", "127.0.0.1,localhost,testserver")
         self.pakai_https = os.getenv("NS_HTTPS", "0") == "1"
+        # v6: di mode produksi, akses dari luar mesin ini lewat HTTP polos ditolak (token sesi akan melintas tanpa
+        # enkripsi di jaringan posko). Akses lewat reverse proxy TLS (skema https) dan dari 127.0.0.1 tetap boleh.
+        self.izinkan_http_jaringan = os.getenv("NS_IZINKAN_HTTP_JARINGAN", "0") == "1"
         self.masa_berlaku_token_detik = int(os.getenv("NS_TOKEN_TTL", str(8 * 3600)))
         self.batas_body_byte = 16 * 1024  # 16 KB cukup untuk semua formulir aplikasi ini
         # Siaran langsung (telemetri): umur maksimal satu sambungan & jumlah per akun.
@@ -73,9 +76,14 @@ PERAN_IZIN = {
 }
 
 
-def _hash_sandi(sandi: str, garam: bytes) -> bytes:
-    # PBKDF2 = mengaduk kata sandi 200.000 kali agar sulit ditebak paksa.
-    return hashlib.pbkdf2_hmac("sha256", sandi.encode(), garam, 200_000)
+# PBKDF2 = mengaduk kata sandi berkali-kali agar sulit ditebak paksa. v6: 600.000 putaran (anjuran OWASP 2023 untuk
+# PBKDF2-HMAC-SHA256). Hash lama (200.000 putaran) tetap bisa login dan diaduk ulang otomatis saat login berhasil.
+PUTARAN_LAMA = 200_000
+PUTARAN = max(PUTARAN_LAMA, int(os.getenv("NS_PBKDF2_PUTARAN", "600000")))
+
+
+def _hash_sandi(sandi: str, garam: bytes, putaran: int = PUTARAN) -> bytes:
+    return hashlib.pbkdf2_hmac("sha256", sandi.encode(), garam, putaran)
 
 
 @dataclass
@@ -88,6 +96,7 @@ class Akun:
     asal: str = "bawaan"      # bawaan (dari environment) | mandiri | kode_undangan | operator
     wajib_ganti: bool = False  # True = sandi awal dari pemasang; hanya boleh mengganti sandi atau keluar
     aktif: bool = True         # v5.4.4: False = dinonaktifkan; tidak bisa login, sesinya dicabut, catatannya tetap ada
+    putaran: int = PUTARAN     # v6: jumlah putaran PBKDF2 hash ini (hash lama = 200.000, diaduk ulang saat login)
 
 
 def _muat_akun() -> dict[str, Akun]:
@@ -165,11 +174,11 @@ def _simpan_akun() -> None:
     berkas = _berkas_akun()
     if not berkas:
         return
-    isi = {a.nama: {"peran": a.peran, "garam": a.garam.hex(), "hash": a.hash_sandi.hex(),
+    isi = {a.nama: {"peran": a.peran, "garam": a.garam.hex(), "hash": a.hash_sandi.hex(), "putaran": a.putaran,
                     "dibuat": a.dibuat, "asal": a.asal, **({} if a.aktif else {"nonaktif": True})}
            for a in AKUN.values() if a.asal != "bawaan"}
     # Akun bawaan yang sudah mengganti sandinya: hanya garam + hash pengganti (sandi env tidak berlaku lagi).
-    diganti = {a.nama: {"garam": a.garam.hex(), "hash": a.hash_sandi.hex()}
+    diganti = {a.nama: {"garam": a.garam.hex(), "hash": a.hash_sandi.hex(), "putaran": a.putaran}
                for a in AKUN.values() if a.asal == "bawaan" and (a.garam, a.hash_sandi) != _BAWAAN_AWAL[a.nama][:2]}
     if diganti:
         isi[KUNCI_BAWAAN_DIGANTI] = diganti
@@ -192,11 +201,13 @@ def muat_akun_terdaftar(berkas: Path | None = None) -> int:
             if nama in AKUN and AKUN[nama].asal == "bawaan":
                 a = AKUN[nama]
                 a.garam, a.hash_sandi, a.wajib_ganti = bytes.fromhex(d["garam"]), bytes.fromhex(d["hash"]), False
+                a.putaran = int(d.get("putaran", PUTARAN_LAMA))
         for nama, d in data.items():
             if nama in AKUN or d.get("peran") not in PERAN_IZIN or not POLA_NAMA.match(nama):
                 continue
             AKUN[nama] = Akun(nama, d["peran"], bytes.fromhex(d["garam"]), bytes.fromhex(d["hash"]),
-                              d.get("dibuat", ""), d.get("asal", "mandiri"), aktif=not d.get("nonaktif", False))
+                              d.get("dibuat", ""), d.get("asal", "mandiri"), aktif=not d.get("nonaktif", False),
+                              putaran=int(d.get("putaran", PUTARAN_LAMA)))   # berkas lama tanpa kolom = 200.000
             n += 1
     return n
 
@@ -210,7 +221,7 @@ def _syarat_sandi(nama: str, sandi: str) -> None:
 
 def ganti_sandi(akun: Akun, sandi_lama: str, sandi_baru: str) -> None:
     """Mengganti sandi akun yang sedang login. GalatAkun(403) = sandi lama salah; 422 = syarat tidak terpenuhi."""
-    if not hmac.compare_digest(_hash_sandi(sandi_lama, akun.garam), akun.hash_sandi):
+    if not hmac.compare_digest(_hash_sandi(sandi_lama, akun.garam, akun.putaran), akun.hash_sandi):
         raise GalatAkun(403, "Sandi lama salah")
     _syarat_sandi(akun.nama, sandi_baru)
     if hmac.compare_digest(sandi_lama.encode(), sandi_baru.encode()):
@@ -218,7 +229,7 @@ def ganti_sandi(akun: Akun, sandi_lama: str, sandi_baru: str) -> None:
     garam = secrets.token_bytes(16)
     hash_baru = _hash_sandi(sandi_baru, garam)
     with _kunci_akun:
-        akun.garam, akun.hash_sandi, akun.wajib_ganti = garam, hash_baru, False
+        akun.garam, akun.hash_sandi, akun.wajib_ganti, akun.putaran = garam, hash_baru, False, PUTARAN
         _simpan_akun()
 
 
@@ -231,7 +242,7 @@ def daftarkan_akun(nama: str, sandi: str, peran: str, asal: str) -> Akun:
         raise GalatAkun(422, "Peran tidak dikenal")
     _syarat_sandi(nama, sandi)
     garam = secrets.token_bytes(16)
-    hash_sandi = _hash_sandi(sandi, garam)               # diaduk DI LUAR kunci: 200.000 putaran itu lambat
+    hash_sandi = _hash_sandi(sandi, garam)               # diaduk DI LUAR kunci: 600.000 putaran itu lambat
     with _kunci_akun:
         if nama in AKUN:
             raise GalatAkun(409, "Nama akun sudah dipakai")
@@ -254,7 +265,14 @@ def periksa_sandi(nama: str, sandi: str) -> Akun | None:
     akun = AKUN.get(nama)
     garam = akun.garam if akun else _GARAM_PALSU
     target = akun.hash_sandi if akun else _HASH_PALSU
-    cocok = hmac.compare_digest(_hash_sandi(sandi, garam), target)
+    cocok = hmac.compare_digest(_hash_sandi(sandi, garam, akun.putaran if akun else PUTARAN), target)
+    if akun and cocok and akun.putaran < PUTARAN:
+        # v6: hash lama diaduk ulang dengan putaran baru selagi sandi asli ada di tangan (hanya saat login berhasil)
+        garam_baru = secrets.token_bytes(16)
+        hash_baru = _hash_sandi(sandi, garam_baru)
+        with _kunci_akun:
+            akun.garam, akun.hash_sandi, akun.putaran = garam_baru, hash_baru, PUTARAN
+            _simpan_akun()
     return akun if (akun and cocok and akun.aktif) else None
 
 
@@ -500,6 +518,7 @@ def _uji_reset_akun() -> None:
             a.aktif = True
         for nama, (garam, hash_sandi, wajib) in _BAWAAN_AWAL.items():
             AKUN[nama].garam, AKUN[nama].hash_sandi, AKUN[nama].wajib_ganti = garam, hash_sandi, wajib
+            AKUN[nama].putaran = PUTARAN
     with _kunci_sesi:
         _sesi.clear()
     KUNCI_LOGIN.reset()
@@ -628,6 +647,30 @@ class HeaderKeamanan:
             await send(pesan)
 
         await self.app(scope, receive, kirim)
+
+
+_LOOPBACK = {"127.0.0.1", "::1", "localhost"}
+
+
+class WajibHTTPS:
+    """v6 (audit keamanan #7): mode produksi menolak permintaan HTTP polos dari alamat selain loopback.
+    Dengan uvicorn --proxy-headers dan --forwarded-allow-ips 127.0.0.1 (lihat installer/nusantara-shield.service),
+    permintaan yang datang lewat reverse proxy TLS di mesin yang sama terbaca berskema https dan diizinkan."""
+
+    def __init__(self, app) -> None:
+        self.app = app
+
+    async def __call__(self, scope, receive, send) -> None:
+        if (scope["type"] in ("http", "websocket") and not KONFIG.mode_dev and not KONFIG.izinkan_http_jaringan
+                and scope.get("scheme") in ("http", "ws") and (scope.get("client") or ("",))[0] not in _LOOPBACK):
+            if scope["type"] == "websocket":
+                return await send({"type": "websocket.close", "code": 1008})
+            await send({"type": "http.response.start", "status": 403,
+                        "headers": [(b"content-type", b"application/json"), (b"connection", b"close")]})
+            return await send({"type": "http.response.body",
+                               "body": b'{"detail":"Akses dari jaringan wajib lewat HTTPS (reverse proxy TLS). '
+                                       b'Lihat README: Pemasangan produksi."}'})
+        return await self.app(scope, receive, send)
 
 
 _METODE_BERBODY = {"POST", "PUT", "PATCH", "DELETE"}

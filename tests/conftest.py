@@ -6,7 +6,7 @@ import pytest
 os.environ["NS_OPERATOR_PASSWORD"] = "sandi-operator-uji-123"
 os.environ["NS_VIEWER_PASSWORD"] = "sandi-pengamat-uji-123"
 os.environ.pop("NS_AUDIT_KEY", None)  # log audit di memori saja selama uji
-for _env in ("NS_AKUN_FILE", "NS_KODE_OPERATOR"):
+for _env in ("NS_AKUN_FILE", "NS_KODE_OPERATOR", "NS_PENGERASAN_FILE", "NS_MODE", "NS_KUNCI_ATASAN"):
     os.environ.pop(_env, None)       # akun terdaftar di memori saja; pendaftaran operator tertutup
 
 # Fase 5 (audit #6): judul kelompok uji dicetak setiap kali pytest pindah ke berkas uji berikutnya,
@@ -39,7 +39,7 @@ KELOMPOK = {
     "test_akun_terkendali.py": "Akun terkendali: kunci per akun, log tidak bisa dibanjiri, jatah laju per akun, Operator lahir dari administrator",
     "test_bukti_terbuka.py": "Batasan dan bukti uji: setiap janji di docs/04 menunjuk kode dan uji yang benar-benar ada",
     "test_brankas.py": "Brankas Bukti: terenkripsi ke kunci satuan atasan, tulis-sekali, disk dikeraskan, bukti asli dari log impor",
-    "test_pengerasan.py": "Pengerasan nyata: paket per aset, diterapkan admin, paparan turun hanya setelah TERVERIFIKASI",
+    "test_pengerasan.py": "Pengerasan nyata: paket per aset, diterapkan admin, paparan turun hanya setelah TERLAPOR",
     "test_drill.py": "Drill kesiapan: log cerita sintetis lewat aturan yang sama, nilai dari jejak tercatat",
 }
 _berkas_terakhir = {"nama": None}

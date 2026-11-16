@@ -22,14 +22,26 @@ Jaring pengaman di setiap paket Linux:
     yang terkunci di luar tidak perlu datang ke ruang server;
   - batalkan.sh mengembalikan keadaan semula kapan saja.
 
-Status paket: DIRENCANAKAN → (admin menerapkan dan menjalankan periksa) → TERVERIFIKASI, atau GAGAL bila laporan
-periksa menunjukkan ada yang belum terpasang. Paparan aset turun 70% HANYA saat TERVERIFIKASI. Mode latihan boleh
-menandai paket "TERVERIFIKASI (SIMULASI)" untuk aset contoh yang tidak ada di dunia nyata; label itu tidak pernah
+Status paket: DIRENCANAKAN → (admin menerapkan dan menjalankan periksa) → TERLAPOR, atau GAGAL bila laporan
+periksa menunjukkan ada yang belum terpasang. Bobot paparan aset dikurangi HANYA saat TERLAPOR. Mode latihan boleh
+menandai paket "TERLAPOR (SIMULASI)" untuk aset contoh yang tidak ada di dunia nyata; label itu tidak pernah
 hilang dari layar dan log.
+
+v6 — batas yang jujur dan pengamannya:
+  - TERLAPOR berarti "aset MELAPORKAN dirinya terpasang", bukan bukti kriptografis. Kode paket (nonce) ada di dalam
+    periksa.sh, jadi siapa pun yang memegang paket bisa menulis laporan lulus. Laporan hanya membuktikan bahwa ia
+    berasal dari paket ini. Karena itu: pengunggah laporan dicatat, dan laporan punya MASA BERLAKU (bawaan 7 hari,
+    NS_PERKETAT_MASA_HARI); setelah itu status menjadi KEDALUWARSA, bobot paparan kembali, dan admin menjalankan
+    periksa ulang. Pemeriksaan dari luar aset (pemindai port dari jaringan lain) adalah rencana pengembangan.
+  - Satu alamat IP hanya boleh punya satu paket aktif: paket kedua untuk host yang sama akan mengganti tabel
+    nftables yang sama, jadi ditolak sampai paket pertama dibatalkan.
+  - Paket dan kode paketnya disimpan ke disk (0600, tulis atomik) bila log posko disimpan, sehingga laporan periksa
+    tetap bisa dicocokkan setelah server dinyalakan ulang.
 """
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import io
@@ -38,11 +50,15 @@ import json
 import os
 import re
 import secrets
+import time
 import zipfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 JENIS_LAPORAN = "nusantara-shield/laporan-pengerasan/1"
 BATAS_LAPORAN = 64 * 1024
+MASA_LAPORAN_DETIK = int(float(os.getenv("NS_PERKETAT_MASA_HARI", "7")) * 86400)   # v6: laporan periksa kedaluwarsa
+AKTIF = ("DIRENCANAKAN", "TERLAPOR", "TERLAPOR_SIMULASI", "KEDALUWARSA")          # status yang "memegang" aset
 
 # aset → (platform, profil). Platform menentukan skrip; profil menentukan aturan dan daftar cek wajib.
 PROFIL: dict[str, tuple[str, str]] = {
@@ -383,11 +399,70 @@ def _ganti(teks: str, nilai: dict[str, str]) -> str:
 
 
 class ManajerPengerasan:
-    """Paket per aset. Status: DIRENCANAKAN, TERVERIFIKASI, TERVERIFIKASI_SIMULASI, GAGAL, DIBATALKAN."""
+    """Paket per aset. Status: DIRENCANAKAN, TERLAPOR, TERLAPOR_SIMULASI, KEDALUWARSA, GAGAL, DIBATALKAN."""
 
-    def __init__(self) -> None:
+    def __init__(self, berkas: Path | None = None, jam=time.time) -> None:
         self.paket: dict[str, dict] = {}            # nomor paket → rekam (tanpa isi berkas)
         self._berkas: dict[str, bytes] = {}         # nomor paket → zip (dibuat sekali, tidak berubah)
+        self._jalur = berkas
+        self._jam = jam
+        self.galat: str | None = None
+        if berkas is not None:
+            self._muat()
+
+    @classmethod
+    def dari_lingkungan(cls) -> "ManajerPengerasan":
+        """NS_PENGERASAN_FILE; bila tidak diatur tetapi log posko disimpan (NS_AUDIT_KEY), pengerasan.json di
+        sebelah buku rantai bukti. Tanpa keduanya: memori saja (mode demo)."""
+        jalur = os.getenv("NS_PENGERASAN_FILE")
+        if not jalur and os.getenv("NS_AUDIT_KEY"):
+            jalur = str(Path(os.getenv("NS_BUKTI_FILE") or "data/rantai_bukti.jsonl").parent / "pengerasan.json")
+        return cls(Path(jalur) if jalur else None)
+
+    # -- penyimpanan -------------------------------------------------------------------------------------------
+    def _muat(self) -> None:
+        try:
+            data = json.loads(self._jalur.read_text("utf-8"))
+        except FileNotFoundError:
+            return
+        except (OSError, ValueError) as e:
+            self.galat = f"berkas pengerasan tidak terbaca: {e}"
+            return
+        for nomor, rekam in (data.get("paket") or {}).items():
+            z = (data.get("zip") or {}).get(nomor)
+            if not _ID.match(nomor) or not isinstance(rekam, dict) or not z:
+                continue
+            isi = base64.b64decode(z)
+            if hashlib.sha256(isi).hexdigest() != rekam.get("sha256_paket"):
+                continue                                      # zip tidak cocok dengan sidik jarinya: abaikan
+            self.paket[nomor], self._berkas[nomor] = rekam, isi
+
+    def _simpan(self) -> None:
+        if self._jalur is None:
+            return
+        isi = json.dumps({"paket": self.paket,
+                          "zip": {n: base64.b64encode(z).decode() for n, z in self._berkas.items()}},
+                         ensure_ascii=False).encode()
+        self._jalur.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self._jalur.with_name(f".{self._jalur.name}.{secrets.token_hex(4)}")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(isi)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, self._jalur)
+        except BaseException:
+            tmp.unlink(missing_ok=True)
+            raise
+
+    # -- masa berlaku ------------------------------------------------------------------------------------------
+    def _segarkan(self, p: dict) -> dict:
+        """TERLAPOR yang melewati masa berlaku menjadi KEDALUWARSA (laporan mandiri harus diperbarui berkala)."""
+        if p["status"] == "TERLAPOR" and self._jam() - p.get("_diterima_t", 0) > MASA_LAPORAN_DETIK:
+            p["status"] = "KEDALUWARSA"
+            self._simpan()
+        return p
 
     # -- buat --------------------------------------------------------------------------------------------------
     def buat(self, nomor: str, aset: dict, oleh: str, ioc: list[str]) -> dict:
@@ -396,8 +471,12 @@ class ManajerPengerasan:
         if not _ID.match(nomor):
             raise ValueError("nomor paket tidak sah")
         aktif = self.aktif(aset["id"])
-        if aktif and aktif["status"] in ("DIRENCANAKAN", "TERVERIFIKASI", "TERVERIFIKASI_SIMULASI"):
+        if aktif and aktif["status"] in AKTIF:
             raise ValueError(f"Aset ini sudah punya paket {aktif['nomor']} ({aktif['status']})")
+        sama = [q for q in self.paket.values() if q["ip"] == _alamat(aset["ip"]) and q["aset"] != aset["id"]
+                and self._segarkan(q)["status"] in AKTIF]
+        if sama:     # satu host = satu tabel nftables Nusantara Shield; paket kedua akan menimpa yang pertama
+            raise ValueError(f"Alamat {aset['ip']} sudah punya paket aktif {sama[-1]['nomor']}; batalkan dulu")
         platform, profil = PROFIL[aset["id"]]
         v4, v6 = sumber_izin()
         ioc = [_alamat(x) for x in ioc] or ["192.0.2.255"]
@@ -452,6 +531,7 @@ class ManajerPengerasan:
                  "diuji_nyata": platform != "windows", "_nonce": nonce}
         self.paket[nomor] = rekam
         self._berkas[nomor] = zip_
+        self._simpan()
         return self.publik(rekam)
 
     @staticmethod
@@ -497,12 +577,14 @@ class ManajerPengerasan:
             "  3. Unggah laporan.json di dasbor.\n")
 
     # -- laporan -----------------------------------------------------------------------------------------------
-    def terima_laporan(self, nomor: str, teks: str) -> dict:
-        """Validasi laporan periksa. ValueError dengan alasan bila ditolak; GAGAL bila ada cek yang tidak lulus."""
+    def terima_laporan(self, nomor: str, teks: str, oleh: str = "") -> dict:
+        """Validasi laporan periksa. ValueError dengan alasan bila ditolak; GAGAL bila ada cek yang tidak lulus.
+        KEDALUWARSA boleh dilapor ulang (periksa berkala) dengan kode paket yang sama."""
         p = self.paket.get(nomor)
         if not p:
             raise KeyError(nomor)
-        if p["status"] not in ("DIRENCANAKAN", "GAGAL"):
+        self._segarkan(p)
+        if p["status"] not in ("DIRENCANAKAN", "GAGAL", "KEDALUWARSA"):
             raise ValueError(f"Paket {nomor} berstatus {p['status']}; laporan tidak diterima")
         if len(teks.encode()) > BATAS_LAPORAN:
             raise ValueError("Laporan terlalu besar")
@@ -529,7 +611,13 @@ class ManajerPengerasan:
         p["host"] = re.sub(r"[^A-Za-z0-9.-]", "", str(lap.get("host", "")))[:63]
         p["waktu_periksa"] = re.sub(r"[^0-9TZ:.-]", "", str(lap.get("waktu", "")))[:25]
         p["sha256_laporan"] = hashlib.sha256(teks.encode()).hexdigest()
-        p["status"] = "TERVERIFIKASI" if all(hasil.values()) else "GAGAL"
+        p["status"] = "TERLAPOR" if all(hasil.values()) else "GAGAL"
+        p["diunggah_oleh"] = re.sub(r"[^a-z0-9_]", "", oleh)[:20]
+        p["_diterima_t"] = self._jam()
+        p["diterima"] = datetime.fromtimestamp(p["_diterima_t"], timezone.utc).isoformat(timespec="seconds")
+        p["berlaku_sampai"] = (datetime.fromtimestamp(p["_diterima_t"], timezone.utc)
+                               + timedelta(seconds=MASA_LAPORAN_DETIK)).isoformat(timespec="seconds")
+        self._simpan()
         return self.publik(p)
 
     def simulasikan(self, nomor: str) -> dict:
@@ -538,9 +626,10 @@ class ManajerPengerasan:
             raise KeyError(nomor)
         if p["status"] != "DIRENCANAKAN":
             raise ValueError(f"Paket {nomor} berstatus {p['status']}")
-        p["status"] = "TERVERIFIKASI_SIMULASI"
+        p["status"] = "TERLAPOR_SIMULASI"
         for c in p["cek"]:
             c["lulus"] = None
+        self._simpan()
         return self.publik(p)
 
     def batalkan(self, nomor: str) -> dict:
@@ -550,17 +639,19 @@ class ManajerPengerasan:
         if p["status"] == "DIBATALKAN":
             raise ValueError(f"Paket {nomor} sudah dibatalkan")
         p["status"] = "DIBATALKAN"
+        self._simpan()
         return self.publik(p)
 
     # -- baca --------------------------------------------------------------------------------------------------
     def aktif(self, aset_id: str) -> dict | None:
         """Paket terbaru untuk aset ini (apa pun statusnya)."""
         calon = [p for p in self.paket.values() if p["aset"] == aset_id]
-        return calon[-1] if calon else None
+        return self._segarkan(calon[-1]) if calon else None
 
-    def terverifikasi(self, aset_id: str) -> bool:
+    def berlaku(self, aset_id: str) -> bool:
+        """Bobot paparan aset dikurangi? Ya hanya bila laporan terbarunya lulus dan belum kedaluwarsa."""
         p = self.aktif(aset_id)
-        return bool(p) and p["status"] in ("TERVERIFIKASI", "TERVERIFIKASI_SIMULASI")
+        return bool(p) and p["status"] in ("TERLAPOR", "TERLAPOR_SIMULASI")
 
     def zip(self, nomor: str) -> bytes:
         if nomor not in self._berkas:
@@ -568,14 +659,16 @@ class ManajerPengerasan:
         return self._berkas[nomor]
 
     def buang_simulasi(self) -> None:
-        """Reset latihan: paket simulasi dan rencana yang belum diterapkan dibuang; yang terverifikasi nyata tetap."""
-        for n in [n for n, p in self.paket.items() if p["status"] != "TERVERIFIKASI"]:
+        """Reset latihan: paket simulasi dan rencana yang belum diterapkan dibuang; yang dilaporkan dari aset nyata
+        (TERLAPOR, KEDALUWARSA) tetap."""
+        for n in [n for n, p in self.paket.items() if p["status"] not in ("TERLAPOR", "KEDALUWARSA")]:
             self.paket.pop(n)
             self._berkas.pop(n, None)
+        self._simpan()
 
     @staticmethod
     def publik(p: dict) -> dict:
         return {k: v for k, v in p.items() if not k.startswith("_")}
 
     def ringkasan(self) -> dict[str, dict]:
-        return {p["aset"]: self.publik(p) for p in self.paket.values()}
+        return {p["aset"]: self.publik(self._segarkan(p)) for p in self.paket.values()}

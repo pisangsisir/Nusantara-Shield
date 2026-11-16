@@ -15,7 +15,7 @@ from fastapi.testclient import TestClient
 
 from app import main
 from app.audit import LOG
-from app.istilah import ISTILAH, nama_manajemen, pesan_jangan_restart
+from app.istilah import ISTILAH, nama_manajemen
 from app.keamanan import PEMBATAS
 
 POLA_NOMOR = re.compile(rf"{re.escape(ISTILAH['laporan_singkat'])}-\d{{4}}-(\d{{3,}})")
@@ -52,10 +52,6 @@ def komando(klien, h, lid):
     return klien.get("/api/telemetri", headers=h).json()["komando"][lid]
 
 
-def panggil(klien, h, lid):
-    return klien.post("/api/komando/panggil", headers=h, json={"layanan_id": lid})
-
-
 def picu(klien, h, lid, skenario):
     return klien.post("/api/simulasi", headers=h, json={"layanan_id": lid, "skenario": skenario})
 
@@ -64,25 +60,10 @@ def soar(klien, h, lid, aksi):
     return klien.post("/api/soar/jalankan", headers=h, json={"layanan_id": lid, "aksi": aksi})
 
 
-# ---------- akses & validasi ----------
-def test_quick_call_wajib_login_dan_hanya_operator(klien):
-    data = {"layanan_id": "pajak"}
-    assert klien.post("/api/komando/panggil", json=data).status_code == 401
-    h = masuk(klien, "pengamat", "sandi-pengamat-uji-123")
-    assert klien.post("/api/komando/panggil", headers=h, json=data).status_code == 403
-
-
-@pytest.mark.parametrize("data", [
-    {"layanan_id": "tidak-ada"},
-    {"layanan_id": "pajak", "pic_id": "pimpinan"},
-    {"layanan_id": "pajak", "nomor": "08123"},
-])
-def test_quick_call_menolak_input_aneh(klien, data):
-    assert klien.post("/api/komando/panggil", headers=masuk(klien), json=data).status_code == 422
-
-
-@pytest.mark.parametrize("jalur", ["/api/komando/izin", "/api/komando/panggil-aman"])
+# ---------- loket yang sudah dibuang ----------
+@pytest.mark.parametrize("jalur", ["/api/komando/izin", "/api/komando/panggil-aman", "/api/komando/panggil"])
 def test_loket_izin_lama_sudah_tidak_ada(klien, jalur):
+    """v6: Quick Call (simulasi yang hanya mencatat) dibuang; kontak PIC tetap tampil di laci aset."""
     assert klien.post(jalur, headers=masuk(klien), json={"layanan_id": "pajak"}).status_code in (404, 405)
 
 
@@ -96,7 +77,7 @@ def test_setiap_aset_punya_pic_teknis_cabang(klien, lid, kunci_jabatan, cabang):
     h = masuk(klien)
     k = komando(klien, h, lid)
     assert k["pic"]["jabatan"] == ISTILAH[kunci_jabatan] and k["pic"]["cabang"] == cabang
-    assert k["ir"] is None and k["panggilan"] == []
+    assert k["ir"] is None and "panggilan" not in k and k["pic"]["kanal"]
 
 
 def test_manajemen_hanya_penerima_ir(klien):
@@ -161,21 +142,6 @@ def test_keparahan_ir_mengikuti_insiden_dan_nomor_berurutan(klien):
     b = komando(klien, h, "logistik")["ir"]
     assert a["keparahan"] == "SEV-2" and b["keparahan"] == "SEV-1"
     assert urut(b["nomor"]) == urut(a["nomor"]) + 1
-
-
-# ---------- quick call ----------
-def test_quick_call_ke_admin_cabang_memberi_tahu_isolasi(klien):
-    h = masuk(klien)
-    assert panggil(klien, h, "kesehatan").json()["pesan"] == "koordinasi rutin"
-    picu(klien, h, "kesehatan", "ddos")
-    soar(klien, h, "kesehatan", "amankan_bukti")
-    soar(klien, h, "kesehatan", "blokir_ip")
-    j = panggil(klien, h, "kesehatan").json()
-    assert j["jabatan"] == ISTILAH["pic_cabang"] and j["pesan"] == pesan_jangan_restart()
-    k = klien.get("/api/telemetri", headers=h).json()
-    assert k["komando"]["kesehatan"]["panggilan"][0]["pesan"] == j["pesan"]
-    assert any(p["jenis"] == "komando" and ISTILAH["quick_call"] in p["pesan"] for p in k["peristiwa"])
-    assert LOG.daftar(1)[0]["aksi"] == "QUICK_CALL"
 
 
 def test_ir_gugur_saat_insiden_ditutup(klien):

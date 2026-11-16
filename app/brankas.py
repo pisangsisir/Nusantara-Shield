@@ -28,8 +28,10 @@ Batas yang jujur:
   - Isi bukti di purwarupa masih SIMULASI, kecuali berkas log yang diimpor Operator (disegel apa adanya).
   - Izin berkas tidak menghalangi root. Yang menjamin keutuhan adalah sidik jari yang tercatat di Buku Rantai
     Bukti (HMAC berantai + titik periksa Ed25519), bukan izin berkas.
-  - Tanpa NS_KUNCI_ATASAN, mode disk memakai kunci SEMENTARA yang kunci privatnya disimpan di server ini
-    (ditandai jelas di dasbor); mode demo memakai kunci di memori yang hilang saat server berhenti.
+  - v6: di mode produksi (NS_MODE=prod) brankas MENOLAK menyegel bukti tanpa NS_KUNCI_ATASAN. Kunci SEMENTARA
+    (kunci privat tersimpan di server) dan kunci demo hanya ada di mode pengembangan, dan ditandai jelas di dasbor
+    serta LAPSIT. Alasannya: kunci privat di server yang sama berarti penyerang yang membobol server bisa membaca
+    bukti, persis yang ingin dicegah.
 """
 
 from __future__ import annotations
@@ -139,7 +141,7 @@ def sidik_manifest(barang: list[dict]) -> str:
 class Brankas:
     """mode "memori" (demo) atau "disk" (folder di NS_BRANKAS_DIR, atau data/brankas bila log disimpan)."""
 
-    def __init__(self, folder: Path | None, kunci_atasan: Path | None = None) -> None:
+    def __init__(self, folder: Path | None, kunci_atasan: Path | None = None, wajib_atasan: bool = False) -> None:
         self._kunci = threading.Lock()
         self._memori: dict[str, dict[str, bytes]] = {}
         self._cache: dict[tuple[str, str], tuple[tuple, str]] = {}
@@ -147,6 +149,7 @@ class Brankas:
         self.galat: str | None = None
         self._privat_demo: X25519PrivateKey | None = None
         self.asal_kunci = "atasan"
+        self.wajib_atasan = wajib_atasan           # v6: mode produksi tidak menerima kunci selain milik satuan atasan
         if folder is not None:
             try:
                 self._siapkan_folder(folder)
@@ -167,6 +170,13 @@ class Brankas:
     def _muat_kunci(self, jalur: Path | None) -> X25519PublicKey:
         if jalur:
             return muat_publik(Path(jalur).read_bytes())
+        if self.wajib_atasan:
+            # Mode produksi: JANGAN membuat kunci privat di server. Kunci di bawah ini hanya pengisi agar status bisa
+            # dilaporkan; simpan() menolak selama galat terisi, jadi tidak ada satu bukti pun yang disegel dengannya.
+            self.asal_kunci = "tidak_ada"
+            self.galat = ("mode produksi menolak menyegel bukti tanpa kunci publik satuan atasan (NS_KUNCI_ATASAN); "
+                          "buat kunci dengan tools/brankas.py buat-kunci DI SATUAN ATASAN lalu pasang kunci publiknya")
+            return X25519PrivateKey.generate().public_key()
         if self.folder is None:
             self._privat_demo = X25519PrivateKey.generate()
             self.asal_kunci = "demo"
@@ -262,7 +272,7 @@ class Brankas:
     def simpan(self, nomor: str, barang: list[tuple[str, str, str, bytes]]) -> list[dict]:
         """barang = [(nama, keterangan, ukuran tampilan, isi)]. Mengembalikan catatan per barang untuk berita
         acara. Isi asli tidak pernah ditulis ke disk; yang disimpan hanya amplop."""
-        if self.galat and self.mode == "disk":
+        if self.galat and (self.mode == "disk" or self.wajib_atasan):
             raise GagalBrankas(self.galat)
         if not _NOMOR.match(nomor):
             raise GagalBrankas(f"nomor bukti tidak sah: {nomor!r}")
@@ -445,4 +455,4 @@ def dari_lingkungan() -> Brankas:
     buku = Path(os.getenv("NS_BUKTI_FILE") or "data/rantai_bukti.jsonl")
     folder = Path(jalur) if jalur else (buku.parent / "brankas" if os.getenv("NS_AUDIT_KEY") else None)
     kunci = os.getenv("NS_KUNCI_ATASAN")
-    return Brankas(folder, Path(kunci) if kunci else None)
+    return Brankas(folder, Path(kunci) if kunci else None, wajib_atasan=os.getenv("NS_MODE", "dev") != "dev")

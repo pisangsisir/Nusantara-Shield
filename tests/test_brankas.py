@@ -313,3 +313,38 @@ def test_status_brankas_tanpa_isi_bukti(server):
     assert st["sidik_kunci"] == hashlib.sha256(privat.public_key().public_bytes(
         serialization.Encoding.Raw, serialization.PublicFormat.Raw)).hexdigest()
     assert json.dumps(st).count("isi") == 0
+
+
+# ---------- v6: mode produksi menolak kunci sementara ----------
+def test_produksi_tanpa_kunci_atasan_menolak_menyegel_dan_tidak_menulis_kunci_privat(tmp_path):
+    folder = tmp_path / "brankas"
+    b = Brankas(folder, None, wajib_atasan=True)
+    assert b.asal_kunci == "tidak_ada" and "NS_KUNCI_ATASAN" in b.galat
+    assert not any(p.name.endswith(".pem") for p in folder.iterdir())        # tidak ada kunci privat di server
+    with pytest.raises(GagalBrankas):
+        b.simpan("BB-2026-001", [("a.txt", "uji", "1 KB", b"isi")])
+
+
+def test_produksi_mode_memori_juga_menolak():
+    b = Brankas(None, None, wajib_atasan=True)
+    with pytest.raises(GagalBrankas):
+        b.simpan("BB-2026-002", [("a.txt", "uji", "1 KB", b"isi")])
+
+
+def test_produksi_dengan_kunci_atasan_berjalan(tmp_path):
+    privat = X25519PrivateKey.generate()
+    pem = privat.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+    (tmp_path / "atasan.pem").write_bytes(pem)
+    b = Brankas(tmp_path / "brankas", tmp_path / "atasan.pem", wajib_atasan=True)
+    assert b.asal_kunci == "atasan" and b.galat is None
+    assert b.simpan("BB-2026-003", [("a.txt", "uji", "1 KB", b"isi")])[0]["sha256"]
+
+
+def test_dari_lingkungan_mengikuti_ns_mode(monkeypatch, tmp_path):
+    from app.brankas import dari_lingkungan
+    monkeypatch.setenv("NS_BRANKAS_DIR", str(tmp_path / "b"))
+    monkeypatch.delenv("NS_KUNCI_ATASAN", raising=False)
+    monkeypatch.setenv("NS_MODE", "prod")
+    assert dari_lingkungan().wajib_atasan is True
+    monkeypatch.setenv("NS_MODE", "dev")
+    assert dari_lingkungan().wajib_atasan is False
