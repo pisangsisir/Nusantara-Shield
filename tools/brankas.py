@@ -138,6 +138,13 @@ def periksa(berkas: dict[str, bytes]) -> tuple[bool, list[str], dict]:
             pesan.append(f"✖ {b['nama']}: sidik jari amplop berubah")
         else:
             pesan.append(f"✔ {b['nama']}: amplop utuh")
+    if "LAMPIRAN.json" in berkas:
+        for n, h in json.loads(berkas["LAMPIRAN.json"]).items():
+            if n not in berkas or hashlib.sha256(berkas[n]).hexdigest() != h:
+                utuh = False
+                pesan.append(f"✖ lampiran {n}: hilang atau tidak cocok dengan LAMPIRAN.json")
+            else:
+                pesan.append(f"✔ lampiran {n}: cocok")
     if "BERITA-ACARA.json" in berkas:
         ba = json.loads(berkas["BERITA-ACARA.json"]).get("detail", {})
         if ba.get("sha256_segel") != m.get("sidik_manifest"):
@@ -146,6 +153,32 @@ def periksa(berkas: dict[str, bytes]) -> tuple[bool, list[str], dict]:
         else:
             pesan.append("✔ berita acara dan MANIFEST cocok")
     return utuh, pesan, m
+
+
+def ringkasan(berkas: dict[str, bytes]) -> list[str]:
+    """Ringkasan yang bisa dibaca pejabat penerima, dari MANIFEST, berita acara, dan lampiran."""
+    m = json.loads(berkas["MANIFEST.json"])
+    halaman = json.loads(berkas["BERITA-ACARA.json"]) if "BERITA-ACARA.json" in berkas else {}
+    ba = {**halaman.get("detail", {}), "petugas": halaman.get("aktor", "—")}
+    asal = {"atasan": "kunci satuan atasan", "sementara": "kunci SEMENTARA posko (bukan kunci satuan atasan!)",
+            "demo": "kunci DEMO"}.get(m.get("asal_kunci"), m.get("asal_kunci", "?"))
+    baris = [f"Nomor bukti     : {m.get('nomor', '?')}",
+             f"Insiden         : {ba.get('insiden_id', '—')} · layanan {ba.get('layanan', '—')} · skenario {ba.get('skenario', '—')}",
+             f"Diamankan       : {ba.get('diambil') or m.get('disegel', '—')} oleh akun {ba.get('petugas', '—')}"
+             f" ({ba.get('metode', '—')}){' · SUSULAN setelah isolasi darurat' if ba.get('susulan') else ''}",
+             f"Disegel untuk   : {asal} · sidik jari {m.get('kunci_penerima', '?')[:16]}…",
+             f"Algoritme       : {m.get('algoritme', '?')}"]
+    st = ba.get("sumber_temuan")
+    if st:
+        baris.append(f"Sumber temuan   : {st.get('id', '—')} · berkas {st.get('berkas', '—')} · aturan {st.get('aturan', '—')}")
+    baris.append("Barang bukti    :")
+    for b in m.get("barang", []):
+        jenis = "ASLI    " if b.get("asli") or not str(b.get("ket", "")).endswith("(SIMULASI)") else "SIMULASI"
+        baris.append(f"  [{jenis}] {b['nama']} · {b.get('ukuran', '?')} · SHA-256 {b['sha256'][:16]}…")
+    if "LAMPIRAN.json" in berkas:
+        for n, h in json.loads(berkas["LAMPIRAN.json"]).items():
+            baris.append(f"Lampiran        : {n} · SHA-256 {h[:16]}…")
+    return baris
 
 
 def buka_semua(berkas: dict[str, bytes], privat: X25519PrivateKey, keluar: Path) -> list[str]:
@@ -167,6 +200,14 @@ def buka_semua(berkas: dict[str, bytes], privat: X25519PrivateKey, keluar: Path)
         with os.fdopen(fd, "wb") as f:
             f.write(isi)
         hasil.append(f"✔ {b['nama']}: dibuka, SHA-256 {b['sha256'][:16]}… cocok")
+    for n in (json.loads(berkas["LAMPIRAN.json"]) if "LAMPIRAN.json" in berkas else {}):
+        fd = os.open(tujuan / n, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(berkas[n])
+        hasil.append(f"✔ {n}: disalin (lampiran untuk dibaca)")
+    fd = os.open(tujuan / "RINGKASAN.txt", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write("\n".join(ringkasan(berkas) + ["", *hasil]) + "\n")
     return hasil
 
 
@@ -199,7 +240,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         nomor, berkas = baca_paket(Path(a.sumber))
         utuh, pesan, m = periksa(berkas)
-        print(f"Bukti {nomor} · kunci penerima {m.get('kunci_penerima', '?')[:16]}… ({m.get('asal_kunci')})")
+        print("\n".join(ringkasan(berkas)))
+        print("Pemeriksaan     :")
         print("\n".join("  " + x for x in pesan))
         if not utuh:
             print("BUKTI TIDAK UTUH: jangan dibuka, laporkan ke tim forensik.")

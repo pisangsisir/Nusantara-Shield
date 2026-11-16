@@ -387,19 +387,27 @@ class Brankas:
         finally:
             os.close(akar)
 
-    def zip_bukti(self, nomor: str, berita_acara: dict) -> bytes:
-        """Paket serah terima: amplop + MANIFEST + salinan halaman berita acara. Tanpa isi asli."""
+    def zip_bukti(self, nomor: str, berita_acara: dict, lampiran: dict[str, bytes] | None = None) -> bytes:
+        """Paket serah terima: amplop + MANIFEST + salinan halaman berita acara, ditambah lampiran (mis. LAPSIT
+        terkini) beserta SHA-256-nya di LAMPIRAN.json. Isi asli barang bukti tidak ikut."""
         buf = io.BytesIO()
+        lampiran = {n: d for n, d in (lampiran or {}).items() if _NAMA.match(n)}
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
             for n, a in self.isi_bukti(nomor).items():
                 z.writestr(f"{nomor}/{n}", a)
             z.writestr(f"{nomor}/BERITA-ACARA.json", json.dumps(berita_acara, ensure_ascii=False, indent=1))
+            for n, d in lampiran.items():
+                z.writestr(f"{nomor}/{n}", d)
+            if lampiran:
+                z.writestr(f"{nomor}/LAMPIRAN.json", json.dumps({n: _sha(d) for n, d in lampiran.items()},
+                                                                ensure_ascii=False, indent=1))
             z.writestr(f"{nomor}/BACA-SAYA.txt",
                        f"Barang bukti {nomor} — Nusantara Shield\n"
                        f"Isi terenkripsi untuk kunci satuan atasan dengan sidik jari {sidik_kunci(self.penerima)}.\n"
                        "Periksa tanpa kunci : python3 tools/brankas.py periksa <folder>\n"
                        "Buka (satuan atasan): python3 tools/brankas.py buka <folder> --kunci kunci-privat-atasan.pem\n"
-                       "Sidik jari di BERITA-ACARA.json harus sama dengan yang tercetak di LAPSIT dan log audit.\n")
+                       "Sidik jari di BERITA-ACARA.json harus sama dengan yang tercetak di LAPSIT dan log audit.\n"
+                       "LAPSIT terlampir untuk dibaca; SHA-256-nya ada di LAMPIRAN.json dan di log audit (SERAH_BUKTI).\n")
         return buf.getvalue()
 
     # -- status dan uji -------------------------------------------------------------------------------------------

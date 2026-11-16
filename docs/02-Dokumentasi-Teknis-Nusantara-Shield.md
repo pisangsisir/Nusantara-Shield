@@ -591,7 +591,7 @@ Batasnya ditulis di §2.7: ini menegakkan doktrin, bukan pengaman terhadap skrip
 
 **Bukti asli.** Berkas log yang diimpor Operator kini ikut disegel apa adanya; SHA-256-nya sama dengan yang dihitung saat impor. Barang bukti templat (memori, rekaman lalu lintas) tetap simulasi dan berlabel SIMULASI; ukurannya ditulis sebagai perkiraan di lapangan.
 
-**Serah terima.** Tombol **Serahkan** (`POST /api/bukti/{nomor}/serahkan`) menghasilkan zip berisi amplop, MANIFEST, dan salinan halaman berita acara, tanpa isi asli. Penyerahan ditolak bila bukti tidak utuh, dan setiap penyerahan tercatat di log audit beserta SHA-256 paketnya. Di satuan atasan:
+**Serah terima.** Tombol **Serahkan** (`POST /api/bukti/{nomor}/serahkan`) menghasilkan zip berisi amplop, MANIFEST, salinan halaman berita acara, dan **LAPSIT terkini** (SHA-256-nya di `LAMPIRAN.json` dan log audit), tanpa isi asli barang bukti. Satu serahan berisi laporan untuk dibaca dan bukti untuk diperiksa; `tools/brankas.py` mencetak ringkasan yang bisa dibaca pejabat penerima dan menolak lampiran yang ditukar. Penyerahan ditolak bila bukti tidak utuh, dan setiap penyerahan tercatat di log audit beserta SHA-256 paketnya. Di satuan atasan:
 
 ```bash
 python3 tools/brankas.py buat-kunci                           # sekali saja; kunci privat terenkripsi kata sandi

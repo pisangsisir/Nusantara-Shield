@@ -259,8 +259,21 @@ def test_serah_terima_zip_hanya_amplop_lalu_diperiksa_dan_dibuka_satuan_atasan(s
     assert alat.main(["buka", str(paket), "--keluar", str(keluar), "--kunci-privat", str(kunci),
                       "--sandi-berkas", str(sandi)]) == 0
     assert (keluar / nomor / "log_impor_asli_auth.log").read_bytes() == (CONTOH / "auth.log").read_bytes()
+    # LAPSIT terkini ikut di paket dan tersalin; ringkasan yang bisa dibaca pejabat penerima ditulis
+    lapsit = [p for p in (keluar / nomor).iterdir() if p.name.startswith("LAPSIT-")]
+    assert len(lapsit) == 1 and lapsit[0].read_bytes().startswith(b"%PDF")
+    assert hashlib.sha256(lapsit[0].read_bytes()).hexdigest() == serah["detail"]["sha256_lapsit"]
+    teks = (keluar / nomor / "RINGKASAN.txt").read_text()
+    for kata in (nomor, "kunci satuan atasan", "[ASLI    ] log_impor_asli_auth.log", "[SIMULASI]", "Lampiran", "akun operator"):
+        assert kata in teks, kata
     with zipfile.ZipFile(paket) as z:                                    # paket diubah di perjalanan (MITM)
         isi = {n: z.read(n) for n in z.namelist()}
+    lap = next(n for n in isi if n.endswith(".pdf"))                    # LAPSIT ditukar di perjalanan → ditolak
+    palsu_l = tmp / "palsu-lapsit.zip"
+    with zipfile.ZipFile(palsu_l, "w") as z:
+        for n, d in isi.items():
+            z.writestr(n, d + b"%" if n == lap else d)
+    assert alat.main(["periksa", str(palsu_l)]) == 1
     korban = next(n for n in isi if n.endswith(".nsbb"))
     isi[korban] = isi[korban][:-1] + bytes([isi[korban][-1] ^ 1])
     palsu = tmp / "palsu.zip"

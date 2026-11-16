@@ -25,6 +25,13 @@ Dua hal yang sebelumnya tampak berjalan tetapi masih simulasi kini sungguhan: Br
 - Mode latihan boleh menandai paket **TERVERIFIKASI (SIMULASI)** untuk aset contoh; label tidak pernah hilang, dan paket simulasi dibuang saat reset (yang terverifikasi nyata tetap).
 - Setiap rencana, unduhan, laporan, simulasi, dan pembatalan tercatat di log audit.
 
+### LAPSIT lebih rapi, dan paket Serahkan memuat LAPSIT
+- Kop memuat **DTG** gaya militer (`DDHHMM` + huruf zona + bulan + tahun; G = WIB, H = WITA, I = WIT).
+- Halaman pertama: pita **DOKUMEN LATIHAN** dan **lima kartu ringkas** (kondisi umum, insiden aktif, peringatan, bukti tersegel, rantai audit) dengan garis warna sesuai keadaan.
+- Judul bagian bernomor dalam kotak gelap dengan satu garis selebar isi, sehingga semua judul sejajar dari halaman ke halaman; ringkasan eksekutif dalam kotak sorotan bergaris kiri.
+- Status di setiap tabel (layanan, tingkat gejala, langkah *playbook*, keparahan, prioritas tindak lanjut) tampil sebagai **pita berwarna** dengan huruf tebal; kepala tabel gelap, baris berselang.
+- Paket **Serahkan** kini memuat **LAPSIT terkini** beserta SHA-256-nya (`LAMPIRAN.json` dan log audit `SERAH_BUKTI`); `tools/brankas.py` mencetak **ringkasan yang bisa dibaca** (nomor, insiden, petugas, kunci penerima, barang ASLI/SIMULASI, lampiran), menolak LAPSIT yang ditukar, dan menulis `RINGKASAN.txt` saat membuka.
+
 ### Pemeriksaan
 - **32 uji baru**: `tests/test_brankas.py` (13) dan `tests/test_pengerasan.py` (19). Uji pengerasan **menjalankan skrip sungguhan** (nftables di *namespace* jaringan terpisah, `sshd -t`/`sshd -T`) dan menemukan dua cacat yang sudah ditutup: perubahan SSH yang gagal sempat meninggalkan aturan nftables tanpa batal otomatis, dan `grep -q` dengan `pipefail` membuat pemeriksaan tabel gagal acak (SIGPIPE). Uji nyata dilewati bila tidak berjalan sebagai root dengan `nft` dan `unshare`.
 - Enam uji lama disesuaikan dengan alur baru Perketat (paket → TERVERIFIKASI).

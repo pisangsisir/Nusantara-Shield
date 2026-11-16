@@ -1148,12 +1148,16 @@ def serahkan_bukti(nomor: str, akun: Akun = Depends(butuh_izin("ubah"))) -> Resp
         if not cocok:
             LOG.catat(akun.nama, "SERAH_BUKTI_DITOLAK", {"nomor": nomor, "pesan": pesan})
             raise HTTPException(409, f"Bukti {nomor} tidak utuh ({pesan}); penyerahan ditolak, laporkan ke tim forensik")
+    # LAPSIT terkini ikut di paket: satu serahan berisi laporan untuk dibaca dan bukti untuk diperiksa.
+    lapsit, nama_lapsit = _buat_lapsit(akun, keperluan=f"SERAH_BUKTI {nomor}")
+    with _kunci_state:
         try:
-            isi = MENARA.rantai.brankas.zip_bukti(nomor, ba)
+            isi = MENARA.rantai.brankas.zip_bukti(nomor, ba, lampiran={nama_lapsit: lapsit})
         except ValueError as e:
             raise HTTPException(409, str(e)) from e
     LOG.catat(akun.nama, "SERAH_BUKTI", {"nomor": nomor, "sha256_paket": hashlib.sha256(isi).hexdigest(),
-                                         "sha256_segel": ba["detail"].get("sha256_segel")})
+                                         "sha256_segel": ba["detail"].get("sha256_segel"),
+                                         "lapsit": nama_lapsit, "sha256_lapsit": hashlib.sha256(lapsit).hexdigest()})
     return Response(isi, media_type="application/zip",
                     headers={"Content-Disposition": f'attachment; filename="BUKTI-{nomor}.zip"'})
 
@@ -1178,18 +1182,25 @@ def ekspor_saksi(akun: Akun = Depends(butuh_izin("ubah"))) -> Response:
                     headers={"Content-Disposition": f'attachment; filename="{nama_berkas}"'})
 
 
-@app.post("/api/lapsit", dependencies=[Depends(batasi("lapsit"))])
-def ekspor_lapsit(akun: Akun = Depends(butuh_izin("lihat"))) -> Response:
+def _buat_lapsit(akun: Akun, keperluan: str = "EKSPOR_LAPSIT") -> tuple[bytes, str]:
+    """LAPSIT PDF dari keadaan saat ini; dicatat di log audit dan membuat titik periksa. Dipakai tombol Ekspor LAPSIT
+    dan paket Serahkan bukti, supaya keduanya selalu sama."""
     with _kunci_state:
         data = [_tampilan(l) for l in LAYANAN.values()]
         rincian = MENARA.rincian_lapsit(LAYANAN)      # antrean SOAR & deteksi diproses dulu
         peringatan = MENARA.peringatan_lapsit(LAYANAN)
-    LOG.catat(akun.nama, "EKSPOR_LAPSIT", {"jumlah_layanan": len(data)})
+    LOG.catat(akun.nama, "EKSPOR_LAPSIT", {"jumlah_layanan": len(data)} | ({"keperluan": keperluan}
+                                                                         if keperluan != "EKSPOR_LAPSIT" else {}))
     titik = TITIK.buat("EKSPOR_LAPSIT")
     with _kunci_state:
         drill = list(DRILL.riwayat)[:3]
     pdf = buat_pdf(data, LOG.verifikasi(), akun.nama, peringatan, rincian, titik=TITIK.ringkasan(titik), drill=drill,
                    peran=akun.peran)
-    nama_berkas = f"LAPSIT-NusantaraShield-{datetime.now(timezone.utc):%Y%m%d-%H%M}.pdf"
+    return pdf, f"LAPSIT-NusantaraShield-{datetime.now(timezone.utc):%Y%m%d-%H%M}.pdf"
+
+
+@app.post("/api/lapsit", dependencies=[Depends(batasi("lapsit"))])
+def ekspor_lapsit(akun: Akun = Depends(butuh_izin("lihat"))) -> Response:
+    pdf, nama_berkas = _buat_lapsit(akun)
     return Response(pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{nama_berkas}"'})
