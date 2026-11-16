@@ -70,7 +70,8 @@ def pytest_runtest_logstart(nodeid, location):
 # (kamus istilah, versi, telemetri) dipisah supaya tidak menggelembungkan angka doktrin.
 DOKTRIN = [
     ("Tangkal lebih dulu: peringatan dini beralasan", ["test_ai.py", "test_deteksi.py", "test_ot.py", "test_cti_soar.py",
-                                                       "test_triase_kesiapan.py", "test_impor_log.py", "test_ot_mitre_lapsit.py"]),
+                                                       "test_triase_kesiapan.py", "test_impor_log.py", "test_ot_mitre_lapsit.py",
+                                                       "test_pengerasan.py"]),
     ("Manusia memutuskan: peran, tombol ditahan, mesin tidak mengeksekusi", ["test_keamanan.py", "test_akun.py", "test_komando.py",
                                                                               "test_drill.py", "test_tahan.py",
                                                                               "test_insiden_temuan.py", "test_tindak_lanjut.py",

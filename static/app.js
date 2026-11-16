@@ -1084,7 +1084,8 @@ function gambarCTI(cti) {
     $("#status-ai").classList.toggle("waspada", a.aset_anomali > 0);
   }
   const ambang = Math.round(cti.ambang_proaktif * 100);
-  const kunci = JSON.stringify(cti.prediksi.map((p) => [p.id, p.persen, p.diperketat, p.ai && p.ai.skor, (p.deteksi || []).map((d) => d.alasan)])) + S.peran;
+  const kunci = JSON.stringify(cti.prediksi.map((p) => [p.id, p.persen, p.diperketat, p.ai && p.ai.skor, (p.deteksi || []).map((d) => d.alasan),
+    p.pengerasan && [p.pengerasan.nomor, p.pengerasan.status]])) + S.peran + (S.keadaan?.latihan !== false);
   if (kunci !== kunciPrediksi) {                    // gambar ulang hanya bila angkanya berubah
     kunciPrediksi = kunci;
     denganFokus(() => {
@@ -1104,11 +1105,10 @@ function gambarCTI(cti) {
           el("div", { kelas: `persen ${p.tingkat.replace(" ", "-")}`, teks: `${p.persen}%` }),
           bar,
           el("div", { kelas: "baris-bawah" },
-            el("span", { kelas: p.diperketat ? "diperketat" : "",
-              teks: p.diperketat ? "✓ diperketat (paparan −70%)" : p.proaktif ? `peluang ${p.tingkat} → dinaikkan ke WASPADA` : `peluang ${p.tingkat} → dipantau` }),
+            el("span", { kelas: p.diperketat ? "diperketat" : p.pengerasan ? "pengerasan" : "", title: judulPengerasan(p.pengerasan),
+              teks: teksPengerasan(p) }),
             el("span", { kelas: "tombol-baris" },
-              p.diperketat ? null : el("button", { type: "button", kelas: "tombol kecil", "data-ubah": "", "data-kunci": `perketat-${p.id}`,
-                title: "SOAR proaktif: tutup akses dari luar & pasang pembaruan sebelum diserang", onclick: (e) => perketatAset(p.id, e.currentTarget) }, ikon("kunci"), "Perketat"),
+              ...tombolPengerasan(p),
               p.proaktif ? el("button", { type: "button", kelas: "tombol kecil halus", "data-ubah": "", "data-kunci": `tutup-${p.id}`,
                 title: "Triase: tutup peringatan ini dengan alasan tertulis (tercatat permanen)", onclick: () => bukaTutup(p) }, T("tombol_tutup_peringatan")) : null)));
       }));
@@ -1239,9 +1239,78 @@ async function siarkanBerita(tombol, beritaId) {
 // ==========================================================================
 // v3: SOAR — tombol tindakan cepat (1-click mitigation)
 // ==========================================================================
+// Pengerasan nyata (app/pengerasan.py): Perketat menerbitkan PAKET; paparan baru turun setelah laporan periksa
+// dari aset itu TERVERIFIKASI. Simulasi hanya untuk latihan dan labelnya tidak pernah hilang.
+function teksPengerasan(p) {
+  const k = p.pengerasan;
+  if (k?.status === "TERVERIFIKASI") return `✓ TERVERIFIKASI ${k.nomor} (paparan −70%)${k.host ? ` · ${k.host}` : ""}`;
+  if (k?.status === "TERVERIFIKASI_SIMULASI") return `✓ diperketat ${k.nomor} (SIMULASI, paparan −70%)`;
+  if (k?.status === "DIRENCANAKAN") return `Paket ${k.nomor} DIRENCANAKAN · menunggu laporan periksa`;
+  if (k?.status === "GAGAL") return `Paket ${k.nomor} GAGAL: ${k.cek.filter((c) => c.lulus === false).length} cek belum lulus`;
+  return p.proaktif ? `peluang ${p.tingkat} → dinaikkan ke WASPADA` : `peluang ${p.tingkat} → dipantau`;
+}
+function judulPengerasan(k) {
+  if (!k) return null;
+  return [`${k.nomor} · ${k.platform}${k.diuji_nyata ? "" : " (skrip BELUM DIUJI di Windows sungguhan)"} · SHA-256 paket ${k.sha256_paket}`,
+    ...k.cek.map((c) => `${c.lulus === true ? "✔" : c.lulus === false ? "✖" : "○"} ${c.ket}`)].join("\n");
+}
+function tombolPengerasan(p) {
+  const k = p.pengerasan, b = (kunci, teks, judul, aksi, halus = true) => el("button", { type: "button",
+    kelas: `tombol kecil${halus ? " halus" : ""}`, "data-ubah": "", "data-kunci": `${kunci}-${p.id}`, title: judul,
+    onclick: (e) => aksi(e.currentTarget) }, teks);
+  if (!k || k.status === "DIBATALKAN") {
+    return [el("button", { type: "button", kelas: "tombol kecil", "data-ubah": "", "data-kunci": `perketat-${p.id}`,
+      title: "Terbitkan paket pengerasan untuk aset ini. Paparan turun setelah laporan periksa dari aset TERVERIFIKASI.",
+      onclick: (e) => perketatAset(p.id, e.currentTarget) }, ikon("kunci"), "Perketat")];
+  }
+  if (k.status === "DIRENCANAKAN" || k.status === "GAGAL") {
+    return [b("unduh-paket", "Unduh paket", "Skrip terapkan/konfirmasi/periksa/batalkan + SHA256SUMS", (t) => unduhPaket(k.nomor, t), false),
+      b("unggah-lap", "Unggah laporan", "Keluaran periksa.sh / periksa.ps1 / periksa-jalur.sh", (t) => unggahLaporan(k.nomor, t)),
+      S.keadaan?.latihan !== false && k.status === "DIRENCANAKAN"
+        ? b("simulasi-paket", "Simulasikan", "Alat latihan: aset contoh tidak ada di dunia nyata", (t) => simulasiPaket(k.nomor, t)) : null];
+  }
+  return [b("batal-paket", "Dibatalkan admin", "Catat bahwa admin aset menjalankan batalkan: paparan kembali seperti semula",
+    (t) => batalPaket(k.nomor, t))];
+}
 async function perketatAset(aset_id, tombol) {
   const j = await coba(() => sibuk(tombol, () => api("/api/soar/perketat", { metode: "POST", data: { aset_id } })));
-  if (j) { toast("Pengerasan diterapkan. Peluang serangan aset ini turun."); setelahAksi(); }
+  if (j) { toast(`Paket ${j.paket.nomor} diterbitkan. Unduh, terapkan di aset, lalu unggah laporan periksa.`); setelahAksi(); }
+}
+async function unduhPaket(nomor, tombol) {
+  const r = await coba(() => sibuk(tombol, () => api(`/api/pengerasan/${encodeURIComponent(nomor)}/unduh`, { mentah: true })));
+  if (!r) return;
+  const cocok = /filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") || "");
+  const a = el("a", { href: URL.createObjectURL(await r.blob()), download: cocok ? cocok[1] : `${nomor}.zip` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Paket diunduh. Baca BACA-SAYA.txt: batal otomatis 5 menit bila tidak dikonfirmasi.");
+  muatAudit();
+}
+function unggahLaporan(nomor, tombol) {
+  const masukan = el("input", { type: "file", accept: ".json,application/json" });
+  masukan.addEventListener("change", async () => {
+    const berkas = masukan.files[0];
+    if (!berkas) return;
+    if (berkas.size > 64 * 1024) { toast("Laporan terlalu besar.", "galat"); return; }
+    const laporan = await berkas.text();
+    const j = await coba(() => sibuk(tombol, () => api(`/api/pengerasan/${encodeURIComponent(nomor)}/laporan`,
+      { metode: "POST", data: { laporan } })));
+    if (!j) return;
+    toast(j.status === "TERVERIFIKASI" ? `Pengerasan ${nomor} TERVERIFIKASI. Paparan aset turun.`
+      : `Laporan ${nomor}: ${j.cek.filter((c) => c.lulus === false).map((c) => c.ket).join("; ")}`, j.status === "TERVERIFIKASI" ? "sukses" : "galat");
+    setelahAksi(); muatAudit();
+  });
+  masukan.click();
+}
+async function simulasiPaket(nomor, tombol) {
+  const j = await coba(() => sibuk(tombol, () => api(`/api/pengerasan/${encodeURIComponent(nomor)}/simulasi`, { metode: "POST" })));
+  if (j) { toast(`Paket ${nomor} ditandai TERVERIFIKASI (SIMULASI).`); setelahAksi(); }
+}
+async function batalPaket(nomor, tombol) {
+  const ok = await konfirmasi("Pengerasan dibatalkan?", `Catat bahwa admin aset sudah menjalankan batalkan untuk paket ${nomor}. Paparan aset kembali seperti semula.`, "Catat");
+  if (!ok) return;
+  const j = await coba(() => sibuk(tombol, () => api(`/api/pengerasan/${encodeURIComponent(nomor)}/batal`, { metode: "POST" })));
+  if (j) { toast(`Paket ${nomor} dicatat DIBATALKAN.`); setelahAksi(); muatAudit(); }
 }
 
 // ==========================================================================

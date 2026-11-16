@@ -20,6 +20,15 @@ from app import main
 from app.deteksi import ATURAN, AWALAN, MASA_AKTIF, MesinDeteksi
 from app.keamanan import PEMBATAS
 
+
+def _perketat(k, h, aset):
+    """v5.5: Perketat menerbitkan paket; aset contoh ditandai TERVERIFIKASI (SIMULASI) lewat alat latihan."""
+    r = k.post("/api/soar/perketat", headers=h, json={"aset_id": aset})
+    if r.status_code == 200:
+        assert k.post(f"/api/pengerasan/{r.json()['paket']['nomor']}/simulasi", headers=h).status_code == 200
+    return r.status_code
+
+
 JAM = {"t": 9000.0}
 
 
@@ -189,7 +198,7 @@ def test_pindai_port_menyentuh_aset_dmz_yang_terbuka(k):
 def test_perketat_memotong_sumbangan_deteksi(k):
     h = masuk(k)
     latih(k, h, "login_gagal")
-    assert k.post("/api/soar/perketat", headers=h, json={"aset_id": "ssh"}).status_code == 200
+    assert _perketat(k, h, "ssh") == 200
     assert prediksi(potret(k, h))["ssh"]["persen"] == 18                  # 60% × 0,3
 
 

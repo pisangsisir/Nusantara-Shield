@@ -11,6 +11,15 @@ from fastapi.testclient import TestClient
 from app import main
 from app.keamanan import KONFIG, PEMBATAS
 
+
+def _perketat(k, h, aset):
+    """v5.5: Perketat menerbitkan paket; aset contoh ditandai TERVERIFIKASI (SIMULASI) lewat alat latihan."""
+    r = k.post("/api/soar/perketat", headers=h, json={"aset_id": aset})
+    if r.status_code == 200:
+        assert k.post(f"/api/pengerasan/{r.json()['paket']['nomor']}/simulasi", headers=h).status_code == 200
+    return r.status_code
+
+
 JAM = {"t": 5000.0}
 
 
@@ -134,7 +143,7 @@ def test_berita_berlapis_menggabungkan_peluang(klien):
 def test_perketat_menurunkan_peluang(klien):
     h = masuk(klien)
     siarkan(klien, h, "CTI-103")
-    assert klien.post("/api/soar/perketat", headers=h, json={"aset_id": "api"}).status_code == 200
+    assert _perketat(klien, h, "api") == 200
     api = simpul(potret(klien, h))["api"]
     assert api["status"] == "normal" and api["prob"] < 30
     assert klien.post("/api/soar/perketat", headers=h, json={"aset_id": "api"}).status_code == 409

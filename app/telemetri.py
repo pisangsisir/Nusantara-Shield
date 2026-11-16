@@ -65,9 +65,10 @@ from collections import deque
 from datetime import datetime, timedelta, timezone
 from typing import Callable
 
-from .data_contoh import (BATAS_JAM_BACKUP, BERITA_ANCAMAN, INDEKS_BERITA, KEBIJAKAN, KEPARAHAN_IR, LANGKAH_IR,
-                          MANAJEMEN, PLAYBOOK, PLAYBOOK_RINGKAS, PROFIL_LAYANAN, SKENARIO)
+from .data_contoh import (BATAS_JAM_BACKUP, BERITA_ANCAMAN, INDEKS_BERITA, INDIKATOR_CONTOH, KEBIJAKAN, KEPARAHAN_IR,
+                          LANGKAH_IR, MANAJEMEN, PLAYBOOK, PLAYBOOK_RINGKAS, PROFIL_LAYANAN, SKENARIO)
 from .istilah import ISTILAH, nama_manajemen, pesan_jangan_restart
+from .pengerasan import ManajerPengerasan
 from .bukti import (BUKTI_DIAMANKAN, BUKTI_DIVERIFIKASI, BUKTI_GAGAL, ISOLASI_DARURAT, PERINGATAN_DITUTUP, RANTAI,
                     VERIFIKASI_GAGAL, RantaiBukti)
 from .penomoran import PENCACAH, PencacahIR
@@ -504,6 +505,7 @@ class Menara:
         self.osint = GeneratorOSINT(lambda: self._jam(), self._acak)
         self.deteksi = MesinDeteksi()                        # mesin deteksi aturan (app/deteksi.py)
         self._log_impor: dict[str, tuple[str, bytes]] = {}   # v5.5: SHA-256 → (nama, isi persis); TIDAK ikut reset()
+        self.pengerasan = ManajerPengerasan()                # v5.5: paket nyata; yang TERVERIFIKASI tidak ikut reset()
         self.reset()
 
     # -- siklus hidup -------------------------------------------------------
@@ -524,7 +526,8 @@ class Menara:
         self._antre: list[tuple[float, dict]] = []
         self._info_berikut = self._jam() + JEDA_INFO_RUTIN
         self.osint.reset()
-        self._diperketat: set[str] = set()
+        self.pengerasan.buang_simulasi()
+        self._diperketat: set[str] = {a for a in ASET_BERPORT if self.pengerasan.terverifikasi(a)}
         self._antre_soar: list[tuple[float, str, str]] = []   # (waktu, layanan_id, aksi_id)
         self._mulai_insiden: dict[str, float] = {}
         self._mttc: dict[str, dict] = {}
@@ -712,6 +715,7 @@ class Menara:
                 hasil[aid] = {"id": aid, "nama": s["nama"], "ip": s["ip"], "port": s["port"],
                               "prob": round(p, 3), "persen": round(p * 100), "tingkat": label_peluang(p),
                               "sumber": sumber, "diperketat": aid in self._diperketat,
+                              "pengerasan": self.pengerasan.ringkasan().get(aid),
                               "proaktif": p >= AMBANG_PROAKTIF, "ai": info_ai, "deteksi": info_det}
         return hasil
 
@@ -1251,19 +1255,55 @@ class Menara:
                       "panggilan": self._panggilan.get(lid, [])[-3:][::-1]}
                 for lid, l in layanan.items()}
 
-    def perketat(self, layanan: dict, aset_id: str) -> None:
-        """SOAR proaktif: pengerasan aset (tutup port dari luar, batasi alamat asal, pasang pembaruan).
-        Tidak menunggu serangan — dipicu oleh PREDIKSI."""
-        if aset_id in self._diperketat:
-            raise ValueError("Aset ini sudah diperketat")
-        s = INDEKS_SIMPUL[aset_id]
-        sebelum = self._prediksi(layanan).get(aset_id, {}).get("persen")
-        self._diperketat.add(aset_id)
-        sesudah = self._prediksi(layanan).get(aset_id, {}).get("persen")
-        rinci = f" — peluang serangan {sebelum}% → {sesudah}%" if sebelum is not None else ""
-        self.catat("info", f"SOAR ▶ Pengerasan {s['nama']} {s['ip']}:{s['port']}: akses diperketat, "
-                           f"paparan turun {round((1 - FAKTOR_PERKETAT) * 100)}%{rinci}", jenis="soar")
+    def perketat(self, layanan: dict, aset_id: str, oleh: str = "sistem") -> dict:
+        """SOAR proaktif, dipicu PREDIKSI: terbitkan paket pengerasan nyata untuk aset ini (app/pengerasan.py).
+        Paparan BELUM turun di sini; baru turun saat laporan periksa membuktikan pengerasan terpasang."""
+        s = INDEKS_SIMPUL.get(aset_id)
+        if not s or not s["port"]:
+            raise ValueError("Aset tidak dikenal")
+        nomor, _uid = self._pencacah.berikutnya("PK")
+        ioc = [i["nilai"] for i in INDIKATOR_CONTOH if i["jenis"] == "ip"]
+        p = self.pengerasan.buat(nomor, s, oleh, ioc)
+        self.catat("info", f"SOAR ▶ Paket pengerasan {nomor} untuk {s['nama']} {s['ip']}:{s['port']} DIRENCANAKAN "
+                           f"({p['platform']}): paparan belum turun sampai laporan periksa TERVERIFIKASI", jenis="soar")
         self.ubah()
+        return p
+
+    def _terapkan_pengerasan(self, layanan: dict, p: dict, label: str) -> None:
+        s = INDEKS_SIMPUL[p["aset"]]
+        sebelum = self._prediksi(layanan).get(p["aset"], {}).get("persen")
+        self._diperketat.add(p["aset"])
+        sesudah = self._prediksi(layanan).get(p["aset"], {}).get("persen")
+        rinci = f" — peluang serangan {sebelum}% → {sesudah}%" if sebelum is not None else ""
+        self.catat("info", f"SOAR ▶ Pengerasan {s['nama']} {s['ip']}:{s['port']} {label} ({p['nomor']}): "
+                           f"paparan turun {round((1 - FAKTOR_PERKETAT) * 100)}%{rinci}", jenis="soar")
+
+    def laporan_pengerasan(self, layanan: dict, nomor: str, teks: str) -> dict:
+        """Laporan periksa dari aset. TERVERIFIKASI → paparan turun; GAGAL → tetap, dengan daftar cek yang gagal."""
+        p = self.pengerasan.terima_laporan(nomor, teks)
+        if p["status"] == "TERVERIFIKASI":
+            self._terapkan_pengerasan(layanan, p, "TERVERIFIKASI")
+        else:
+            gagal = ", ".join(c["ket"] for c in p["cek"] if c["lulus"] is False)
+            self.catat("peringatan", f"✖ Laporan periksa {nomor} ({INDEKS_SIMPUL[p['aset']]['nama']}): belum lengkap — "
+                                     f"{gagal}", jenis="soar")
+        self.ubah()
+        return p
+
+    def simulasi_pengerasan(self, layanan: dict, nomor: str) -> dict:
+        """Mode latihan: aset contoh tidak ada di dunia nyata, jadi paket boleh ditandai TERVERIFIKASI (SIMULASI)."""
+        p = self.pengerasan.simulasikan(nomor)
+        self._terapkan_pengerasan(layanan, p, "TERVERIFIKASI (SIMULASI)")
+        self.ubah()
+        return p
+
+    def batalkan_pengerasan(self, layanan: dict, nomor: str) -> dict:
+        p = self.pengerasan.batalkan(nomor)
+        self._diperketat.discard(p["aset"])
+        self.catat("info", f"SOAR ▶ Paket pengerasan {nomor} DIBATALKAN (admin menjalankan batalkan): paparan "
+                           f"{INDEKS_SIMPUL[p['aset']]['nama']} kembali seperti semula", jenis="soar")
+        self.ubah()
+        return p
 
     # ======================================================================
     # MESIN DETEKSI ATURAN: peristiwa mentah sintetis → temuan (app/deteksi.py)
@@ -1817,7 +1857,8 @@ class Menara:
         hasil = {"prediksi": sorted(prediksi.values(), key=lambda x: -x["prob"]), "berita": berita,
                  "berikut_detik": max(0, round(self.osint.berikut - sekarang)),
                  "ambang_proaktif": AMBANG_PROAKTIF,
-                 "ai": {**DETEKTOR.ringkasan(), "aset_anomali": len(self._tanda_ai)}}
+                 "ai": {**DETEKTOR.ringkasan(), "aset_anomali": len(self._tanda_ai)},
+                 "pengerasan": self.pengerasan.ringkasan()}
         if lengkap:
             hasil["riwayat"] = list(self.osint.riwayat)
         return hasil

@@ -23,6 +23,15 @@ from app.ai_anomali import AMBANG_AI, DETEKTOR, DetektorAnomali, ciri_normal, ci
 from app.keamanan import PEMBATAS
 from app.telemetri import ASET_BERPORT, SUMBER_AI
 
+
+def _perketat(k, h, aset):
+    """v5.5: Perketat menerbitkan paket; aset contoh ditandai TERVERIFIKASI (SIMULASI) lewat alat latihan."""
+    r = k.post("/api/soar/perketat", headers=h, json={"aset_id": aset})
+    if r.status_code == 200:
+        assert k.post(f"/api/pengerasan/{r.json()['paket']['nomor']}/simulasi", headers=h).status_code == 200
+    return r.status_code
+
+
 JAM = {"t": 9000.0}
 
 
@@ -110,7 +119,7 @@ def test_skor_ai_digabung_dengan_peluang_cti(klien, h):
 
 def test_perketat_menurunkan_peluang_ai_di_bawah_ambang(klien, h):
     klien.post("/api/ai/latihan", headers=h, json={"aset_id": "genset"})
-    assert klien.post("/api/soar/perketat", headers=h, json={"aset_id": "genset"}).status_code == 200
+    assert _perketat(klien, h, "genset") == 200
     g = simpul(potret(klien, h))["genset"]
     assert g["status"] == "normal" and g["prob"] < 50
 

@@ -22,6 +22,15 @@ from app.bukti import RantaiBukti
 from app.keamanan import PEMBATAS
 from app.penomoran import PencacahIR
 
+
+def _perketat(k, h, aset):
+    """v5.5: Perketat menerbitkan paket; aset contoh ditandai TERVERIFIKASI (SIMULASI) lewat alat latihan."""
+    r = k.post("/api/soar/perketat", headers=h, json={"aset_id": aset})
+    if r.status_code == 200:
+        assert k.post(f"/api/pengerasan/{r.json()['paket']['nomor']}/simulasi", headers=h).status_code == 200
+    return r.status_code
+
+
 JAM = {"t": 5000.0}
 
 
@@ -90,7 +99,7 @@ def test_kabar_modbus_menaikkan_genset_ke_waspada_sebelum_serangan(klien, h):
 
 def test_perketat_genset_menurunkan_peluang_di_bawah_ambang(klien, h):
     siarkan(klien, h, "CTI-109")
-    assert klien.post("/api/soar/perketat", headers=h, json={"aset_id": "genset"}).status_code == 200
+    assert _perketat(klien, h, "genset") == 200
     g = simpul(potret(klien, h))["genset"]
     assert g["status"] == "normal" and g["prob"] < 30          # paparan dipotong 70 %
     assert klien.post("/api/soar/perketat", headers=h, json={"aset_id": "genset"}).status_code == 409

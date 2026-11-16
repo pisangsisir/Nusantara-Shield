@@ -44,6 +44,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Path as PathParam
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
@@ -901,14 +902,83 @@ def lihat_buku_bukti(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
 
 @app.post("/api/soar/perketat", dependencies=[Depends(batasi("ubah"))])
 def perketat_aset(f: PerketatMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
-    """SOAR proaktif: pengerasan aset yang DIPREDIKSI akan diserang, sebelum serangan datang."""
+    """SOAR proaktif: terbitkan PAKET pengerasan nyata untuk aset yang diprediksi akan diserang (app/pengerasan.py).
+    Paparan belum turun di sini; baru turun saat laporan periksa dari aset itu TERVERIFIKASI."""
     with _kunci_state:
         try:
-            MENARA.perketat(LAYANAN, f.aset_id)
+            p = MENARA.perketat(LAYANAN, f.aset_id, akun.nama)
         except ValueError as e:
             raise HTTPException(409, str(e)) from None
-    LOG.catat(akun.nama, "SOAR_PERKETAT", {"aset": f.aset_id})
-    return {"ok": True, "aset_id": f.aset_id}
+    LOG.catat(akun.nama, "PENGERASAN_DIRENCANAKAN", {"aset": f.aset_id, "paket": p["nomor"],
+                                                     "sha256_paket": p["sha256_paket"]})
+    return {"ok": True, "aset_id": f.aset_id, "paket": p}
+
+
+class LaporanPengerasanMasuk(Formulir):
+    laporan: str = Field(min_length=2, max_length=64 * 1024)
+
+
+_NOMOR_PAKET = r"^PK-\d{4}-\d{3,6}$"
+
+
+@app.get("/api/pengerasan/{nomor}/unduh", dependencies=[Depends(batasi("saksi"))])
+def unduh_pengerasan(nomor: str = PathParam(pattern=_NOMOR_PAKET), akun: Akun = Depends(butuh_izin("ubah"))) -> Response:
+    """Paket pengerasan (zip): skrip terapkan/konfirmasi/periksa/batalkan + SHA256SUMS. Unduhan dicatat di log audit."""
+    with _kunci_state:
+        try:
+            isi, p = MENARA.pengerasan.zip(nomor), MENARA.pengerasan.paket[nomor]
+        except KeyError:
+            raise HTTPException(404, f"Paket {nomor} tidak ditemukan") from None
+    LOG.catat(akun.nama, "PAKET_PENGERASAN_DIUNDUH", {"paket": nomor, "aset": p["aset"], "sha256_paket": p["sha256_paket"]})
+    return Response(isi, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{nomor}-{p["aset"]}.zip"'})
+
+
+@app.post("/api/pengerasan/{nomor}/laporan", dependencies=[Depends(batasi("ubah"))])
+def laporan_pengerasan(f: LaporanPengerasanMasuk, nomor: str = PathParam(pattern=_NOMOR_PAKET),
+                       akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
+    """Laporan periksa.sh/periksa.ps1/periksa-jalur.sh dari aset. Semua cek lulus → TERVERIFIKASI → paparan turun."""
+    with _kunci_state:
+        try:
+            p = MENARA.laporan_pengerasan(LAYANAN, nomor, f.laporan)
+        except KeyError:
+            raise HTTPException(404, f"Paket {nomor} tidak ditemukan") from None
+        except ValueError as e:
+            LOG.catat(akun.nama, "LAPORAN_PENGERASAN_DITOLAK", {"paket": nomor, "alasan": str(e)})
+            raise HTTPException(422, str(e)) from None
+    LOG.catat(akun.nama, "PENGERASAN_" + p["status"], {"paket": nomor, "aset": p["aset"], "host": p.get("host"),
+                                                       "sha256_laporan": p.get("sha256_laporan"),
+                                                       "gagal": [c["id"] for c in p["cek"] if c["lulus"] is False]})
+    return p
+
+
+@app.post("/api/pengerasan/{nomor}/simulasi", dependencies=[Depends(batasi("ubah"))])
+def simulasi_pengerasan(nomor: str = PathParam(pattern=_NOMOR_PAKET), akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
+    """Alat LATIHAN: aset contoh tidak ada di dunia nyata, jadi paket ditandai TERVERIFIKASI (SIMULASI)."""
+    _wajib_latihan()
+    with _kunci_state:
+        try:
+            p = MENARA.simulasi_pengerasan(LAYANAN, nomor)
+        except KeyError:
+            raise HTTPException(404, f"Paket {nomor} tidak ditemukan") from None
+        except ValueError as e:
+            raise HTTPException(409, str(e)) from None
+    LOG.catat(akun.nama, "PENGERASAN_SIMULASI", {"paket": nomor, "aset": p["aset"]})
+    return p
+
+
+@app.post("/api/pengerasan/{nomor}/batal", dependencies=[Depends(batasi("ubah"))])
+def batal_pengerasan(nomor: str = PathParam(pattern=_NOMOR_PAKET), akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
+    """Catat bahwa admin aset menjalankan batalkan: paparan aset kembali seperti semula."""
+    with _kunci_state:
+        try:
+            p = MENARA.batalkan_pengerasan(LAYANAN, nomor)
+        except KeyError:
+            raise HTTPException(404, f"Paket {nomor} tidak ditemukan") from None
+        except ValueError as e:
+            raise HTTPException(409, str(e)) from None
+    LOG.catat(akun.nama, "PENGERASAN_DIBATALKAN", {"paket": nomor, "aset": p["aset"]})
+    return p
 
 
 @app.post("/api/peringatan/tutup", dependencies=[Depends(batasi("ubah"))])

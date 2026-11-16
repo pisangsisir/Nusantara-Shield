@@ -20,6 +20,15 @@ from app.istilah import ISTILAH
 from app.keamanan import PEMBATAS
 from app.telemetri import PLAFON_INSIDEN_AKTIF, SUMBER_AI, huruf_nilai
 
+
+def _perketat(k, h, aset):
+    """v5.5: Perketat menerbitkan paket; aset contoh ditandai TERVERIFIKASI (SIMULASI) lewat alat latihan."""
+    r = k.post("/api/soar/perketat", headers=h, json={"aset_id": aset})
+    if r.status_code == 200:
+        assert k.post(f"/api/pengerasan/{r.json()['paket']['nomor']}/simulasi", headers=h).status_code == 200
+    return r.status_code
+
+
 JAM = {"t": 7000.0}
 
 
@@ -91,13 +100,13 @@ def test_kabar_ancaman_menurunkan_kedua_sub_skor_dan_perketat_memulihkannya(klie
     g = layanan(k["kesiapan"], "listrik")
     assert prediksi(k)["genset"]["proaktif"] and g["rincian"]["peringatan_terbuka"] == 1
     assert g["kerawanan"] < awal["kerawanan"] and g["insiden"] == 85 and g["huruf"] in "CD"
-    klien.post("/api/soar/perketat", headers=h, json={"aset_id": "genset"})
+    _perketat(klien, h, "genset")
     assert layanan(potret(klien, h)["kesiapan"], "listrik")["kerawanan"] > g["kerawanan"]
 
 
 def test_perketat_menutup_temuan_konfigurasi(klien):
     h = masuk(klien)
-    klien.post("/api/soar/perketat", headers=h, json={"aset_id": "rdp"})
+    _perketat(klien, h, "rdp")
     g = layanan(potret(klien, h)["kesiapan"], "listrik")
     assert g["rincian"]["temuan"] == 0 and g["kerawanan"] == 100
 

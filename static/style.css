@@ -545,6 +545,7 @@ input[aria-invalid="true"] { border-color: var(--merah); box-shadow: 0 0 0 3px v
 .bar-peluang::after { content: ""; position: absolute; top: -2px; bottom: -2px; left: calc(var(--ambang, 50) * 1%); width: 1.5px; background: rgba(215, 227, 242, .5); }
 .prediksi .baris-bawah { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .72rem; color: var(--teks-redup); }
 .prediksi .diperketat { color: var(--biru); font-weight: 600; }
+.prediksi .pengerasan { color: var(--kuning); font-weight: 600; }
 .kosong-kecil { font-size: .8rem; color: var(--teks-redup); padding: 10px; border: 1px dashed var(--garis); border-radius: 9px; text-align: center; }
 .daftar-berita { display: grid; gap: 8px; margin-top: 8px; }
 .berita { padding: 9px 10px; border-radius: 9px; background: rgba(10, 17, 32, .5); border: 1px solid var(--garis-lembut); border-left: 3px solid var(--kuning); font-size: .78rem; }
