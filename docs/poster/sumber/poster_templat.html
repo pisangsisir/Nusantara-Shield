@@ -74,6 +74,8 @@ body { color: var(--teks); font: 10.5px/1.45 var(--huruf); -webkit-print-color-a
 .angka > div { background: var(--permukaan); border: 1px solid var(--garis); border-radius: 9px; padding: 8px 10px; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; }
 .angka .bulat { grid-row: span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--neon-lembut); border: 1px solid var(--neon-garis); color: var(--neon); font-size: 15px; }
 .angka b { font: 800 20px/1.1 var(--mono); color: var(--neon); white-space: nowrap; }
+.angka b.semboyan { white-space: normal; font-size: 18px; }
+.angka span b.pasal { font: 600 9px var(--sans, inherit); color: var(--teks, #e6edf3); white-space: normal; }
 .angka span { grid-column: 1 / -1; margin-top: 5px; font-size: 9px; color: var(--redup); }
 
 /* Alur */
@@ -161,13 +163,13 @@ body { color: var(--teks); font: 10.5px/1.45 var(--huruf); -webkit-print-color-a
 
   <section class="angka">
     <div><i class="bulat">{{i:trending-down}}</i><b>Tinggi → Rendah</b><span>tingkat peringatan genset (heuristik) setelah kabar celah Modbus, sebelum dan sesudah Perketat terlapor</span></div>
-    <div><i class="bulat">{{i:timer}}</i><b>Bukti dulu</b><span>tombol putus terkunci sampai bukti tersegel; jeda terprogram ≈1,2 dtk, perintah ke perangkat masih simulasi</span></div>
+    <div><i class="bulat">{{i:timer}}</i><b>Bukti dulu</b><span>tombol putus terkunci sampai bukti tersegel, sesuai kewajiban Peraturan BSSN 1/2024; perintah ke perangkat masih simulasi</span></div>
     <div><i class="bulat">{{i:flask-conical}}</i><b>567 uji</b><span>otomatis lulus; 6 di antaranya menjalankan skrip pengerasan sungguhan (<i>root</i> Linux)</span></div>
     <div><i class="bulat">{{i:wifi-off}}</i><b>0</b><span>panggilan ke internet saat berjalan; AI dihitung di <i>server</i> satuan</span></div>
   </section>
 
   <section class="kotak">
-    <p class="label"><span class="kiri">{{i:network}}Satu alur utuh, dari peringatan sampai pulih</span><small>urutan dikunci di server; jalan pintas ditolak sistem</small></p>
+    <p class="label"><span class="kiri">{{i:network}}Bukti dulu, baru putus</span><small>wajib menurut Peraturan BSSN 1/2024 Pasal 18 ayat (6) huruf b</small></p>
     <div class="alur">
       <div class="langkah" style="--warna: var(--biru)"><i class="ikon-langkah">{{i:radar}}</i><b>Deteksi</b><span>aturan atas log asli + kabar CTI; AI lokal masih data latihan</span><em class="panah">›</em></div>
       <div class="langkah" style="--warna: var(--kuning)"><i class="ikon-langkah">{{i:triangle-alert}}</i><b>WASPADA</b><span>aset berisiko naik status sebelum diserang</span><em class="panah">›</em></div>
