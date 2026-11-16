@@ -103,8 +103,8 @@ SIMPUL: list[dict] = [
      "status": "waspada", "catatan": "Port RDP terbuka ke jaringan — sebaiknya ditutup"},
     {"id": "backup",   "nama": "Server cadangan",    "ip": "192.0.2.99", "port": 873,  "zona": "internal", "paparan": 0.6},
     # Fase 6 (IT/OT): aset teknologi operasional. Pengendali genset catu daya markas berbicara
-    # protokol kendali industri Modbus/TCP (port 502). Kabar ancaman Modbus di Radio CTI kini
-    # dikorelasikan ke aset ini (0,80 × 0,75 × 1,1 ≈ 66% → WASPADA), sama seperti aset IT.
+    # protokol kendali industri Modbus/TCP (port 502). Kabar ancaman Modbus (CTI latihan) kini
+    # dikorelasikan ke aset ini (bobot heuristik 0,80 × 0,75 × 1,1 → tingkat tinggi → WASPADA), sama seperti aset IT.
     {"id": "genset",   "nama": "Pengendali genset", "ip": "192.0.2.120", "port": 502, "zona": "internal", "paparan": 0.75},
 ]
 INDEKS_SIMPUL = {s["id"]: s for s in SIMPUL}
@@ -343,7 +343,7 @@ JEDA_RUNBOOK = 1.2  # detik antar-tindakan pemutus saat isolasi berurutan (juga:
 MIN_ALASAN_DARURAT = 15   # karakter; alasan isolasi darurat tidak boleh asal "ok"
 
 # --------------------------------------------------------------------------
-# TRIASE PERINGATAN dan NILAI KESIAPAN SIBER
+# TRIASE PERINGATAN dan KPI POSKO (v6: nilai huruf kesiapan dibuang)
 # --------------------------------------------------------------------------
 # Peringatan terbuka = aset yang dinaikkan ke WASPADA oleh CTI dan/atau AI lokal (peluang ≥ 50%).
 # Operator boleh MENUTUPNYA dengan alasan tertulis: "selesai" (ancaman sudah ditangani) atau
@@ -660,7 +660,7 @@ class Menara:
 
     def _umumkan(self, berita: dict, layanan: dict) -> None:
         korelasi = self._korelasi_berita(berita, layanan)
-        berita["korelasi"] = korelasi                    # disimpan untuk ticker
+        berita["korelasi"] = korelasi                    # disimpan untuk panel Peringatan Dini
         self.osint.riwayat.appendleft({k: berita[k] for k in ("id", "sumber", "judul", "port", "sektor",
                                                               "keyakinan", "terbit", "korelasi")})
         self.catat("sedang" if korelasi else "info",
@@ -874,7 +874,7 @@ class Menara:
                                    self._perintah_isolasi.get(lid))
 
     # ======================================================================
-    # v5.1: AUTOMATED IR BLAST & QUICK CALL (Pre-Authorized Containment)
+    # v5.1: LAPORAN OTOMATIS dan ISOLASI PRAOTORISASI (v6: Quick Call dibuang)
     # ======================================================================
     def _cek_laporan(self, layanan: dict, layanan_id: str) -> None:
         """F-02: kirim laporan TEPAT SEKALI, dan hanya bila SEMUA langkah pemutus sudah selesai
@@ -1435,7 +1435,7 @@ class Menara:
         return self._peringatan(layanan, self._prediksi(layanan))
 
     # ======================================================================
-    # TRIASE PERINGATAN dan NILAI KESIAPAN SIBER
+    # TRIASE PERINGATAN dan KPI POSKO
     # ======================================================================
     @staticmethod
     def nama_aset(aset_id: str) -> str | None:

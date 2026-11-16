@@ -682,7 +682,7 @@ body.edu-on .edu-sebaris { display: inline; }
 
 /* ==========================================================================
    TATA POSKO 24 JAM (23 Oktober 2026)
-   Prinsip: (1) tiga hal yang menentukan tindakan — Action Center (Isolasi), Prediksi CTI (WASPADA),
+   Prinsip: (1) tiga hal yang menentukan tindakan — Pusat Keputusan (Isolasi), Prediksi CTI (WASPADA),
    Log — berada di REL KEPUTUSAN kanan yang lengket, sehingga tidak pernah perlu digulir;
    (2) gerak hanya untuk yang tidak normal; (3) satu skala warna keparahan, tanpa pendar dekoratif.
    ========================================================================== */
@@ -690,7 +690,7 @@ body.edu-on .edu-sebaris { display: inline; }
 .tata-pantau, .rel-keputusan { display: grid; gap: 18px; align-content: start; min-width: 0; }
 .tata-pantau > .exec { margin-bottom: 0; }
 
-/* Sorotan rel: Action Center hijau saat siaga, merah saat ada insiden */
+/* Sorotan rel: Pusat Keputusan hijau saat siaga, merah saat ada insiden */
 .action-center > h2::before { background: var(--neon); }
 .action-center:has(.kartu-aksi:not(.terisolasi)) { border-color: rgba(255, 92, 116, .5); }
 .action-center:has(.kartu-aksi:not(.terisolasi)) > h2::before { background: var(--merah); }
@@ -718,7 +718,7 @@ body.edu-on .edu-sebaris { display: inline; }
 
 }
 
-/* Layar sempit: satu kolom. Saat ada insiden, Action Center naik ke paling atas */
+/* Layar sempit: satu kolom. Saat ada insiden, Pusat Keputusan naik ke paling atas */
 @media (max-width: 1279.98px) {
   .tata-pantau, .rel-keputusan { display: contents; }
   .tata-posko:has(.kartu-aksi:not(.terisolasi)) .action-center { order: -1; }

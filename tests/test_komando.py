@@ -4,7 +4,7 @@ Prinsip yang diuji:
 - Isolasi TIDAK menunggu izin: operator tim insiden bisa langsung menekan SOAR
   (Fase 4: peladen mengamankan bukti lebih dulu, ≈1,2 detik, baru memutus jaringan).
 - Laporan otomatis terbit setelah SEMUA tindakan pemutus selesai (Fase 1, F-02).
-- Quick Call hanya ke PIC teknis cabang (koordinasi agar server tidak di-restart).
+- Setiap aset punya kontak PIC teknis cabang (v6: Quick Call yang hanya mencatat dibuang).
 Semua label dibaca dari app.istilah, sehingga mengganti istilah tidak memecahkan uji (F-01).
 """
 

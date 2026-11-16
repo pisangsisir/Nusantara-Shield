@@ -2,6 +2,33 @@
 
 Seluruh kode dikembangkan sejak **15 Oktober 2026**, setelah publikasi program Kartika Cyber Hackathon 2026 (12 Oktober 2026), sesuai Deklarasi di Proposal §6.1 (Rulebook bagian G). Repositori Git ini dimulai pada **20 Oktober 2026**; riwayat sebelumnya disusun dari folder versi dan folder cadangan per fase yang tersimpan di laptop pengembang (beserta catatan `BACA-SAYA.txt`), bukan dari commit.
 
+## v6.0.0 — 16 November 2026 (cabang `final/v6`, belum digabung ke `master` selama penjurian)
+
+Hasil audit internal sebagai CTO dan auditor forensik: dasbor dipangkas sampai hanya memuat hal yang nyata atau berlabel jelas, dan temuan keamanannya ditutup. Rincian dan alasannya: Dokumentasi Teknis §3.12.
+
+### Dibuang (angka rekaan yang tampak terukur, atau simulasi tanpa guna)
+- **Peta Global Makro** (asal serangan fiktif), **Radar Anomali**, meteran **Beban Jaringan** (*throughput* dan paket/detik diturunkan dari bilangan acak, linimasa beban 60 menit, pita AI), **Radio CTI** berjalan, **Quick Call** (hanya mencatat), **Cek indikator** (6 indikator contoh), dan **nilai huruf Kesiapan Siber** (bobot tanpa dasar ukur).
+- `static/peta.js`, `static/radar.js`, `static/penjadwal.js`; loket `POST /api/indikator/cari` dan `POST /api/komando/panggil`; di `app/` dan `static/` berkurang bersih ±1.400 baris (termasuk ±330 baris CSS).
+- Lalu lintas siaran ke 300 layar turun dari 0,27 ke 0,09 MB/detik (siaga) dan dari 0,41 ke 0,16 MB/detik (serangan); CPU *server* 1,38% → 1,20% dan 1,60% → 1,37% (alat dan mesin yang sama).
+
+### Disederhanakan dan diberi label jujur
+- Peringatan dini menampilkan **tingkat** (rendah, sedang, tinggi, sangat tinggi) dari bobot heuristik terbuka, bukan persen; log memakai kata yang sama.
+- AI lokal ditandai **DATA LATIHAN** (masih menilai pola sintetis, belum log asli).
+- Label Indonesia: **Ringkasan Posko**, **Pusat Keputusan**, **Peringatan Dini**. Topologi menjadi satu-satunya gambaran jaringan.
+- Mode Operasi: dengan `NS_LATIHAN=0`, alat latihan (skenario, kabar CTI sintetis, latihan AI dan deteksi) disembunyikan dari dasbor; status latihan ikut disiarkan.
+- Klaim di dokumen: "memutus dalam 1,2 detik" menjadi **jeda terprogram 1,2 detik**; "≈66% → ≈20%" menjadi **tinggi → rendah (heuristik)**; "berfungsi penuh" menjadi **alur inti berfungsi, sensor dan perintah perangkat masih simulasi**; angka CPU diukur ulang.
+
+### Keamanan
+- **Brankas Bukti:** mode produksi (`NS_MODE=prod`) **menolak menyegel bukti tanpa `NS_KUNCI_ATASAN`** dan tidak pernah menulis kunci privat ke disk; peringatan di log saat *server* menyala; `pasang.sh --kunci-atasan BERKAS` memasang kunci publik (menolak berkas yang memuat kunci privat).
+- **Pengerasan:** status **TERVERIFIKASI** diganti **TERLAPOR** (laporan mandiri aset, bukan bukti kriptografis); pengunggah dicatat; laporan **kedaluwarsa setelah 7 hari** (`NS_PERKETAT_MASA_HARI`) dan bobot paparan kembali sampai diperiksa ulang; satu alamat IP satu paket aktif; paket dan kode paket disimpan ke disk (0600, tulis atomik; `NS_PENGERASAN_FILE`), berkas yang sidik jarinya tidak cocok diabaikan.
+- **Sandi:** PBKDF2-SHA256 **600.000 putaran**; hash lama 200.000 putaran tetap bisa login lalu diaduk ulang dengan garam baru.
+- **HTTPS:** mode produksi menolak HTTP polos dari alamat selain 127.0.0.1 (`WajibHTTPS`); akses jaringan lewat *reverse proxy* TLS.
+- **Rantai pasok CI:** setiap Action dipaku ke SHA commit; pustaka dipasang dari `persyaratan-ci.txt` (versi yang lulus pytest, SHA-256 setiap berkas, `--require-hashes`); izin bawaan hanya baca, hanya tugas penempel rilis yang menulis. `SHA256SUMS-aplikasi.txt` ditandatangani kunci rilis di komputer pembuat rilis; cara memeriksanya di `paket/BACA-SAYA.txt`.
+
+### Uji dan alat
+- 553 uji (29 kelompok; 6 butuh *root* Linux). Baru: `tests/test_kpi_posko.py` dan `tests/test_triase.py` menggantikan uji linimasa dan nilai kesiapan; uji Brankas mode produksi, pengerasan v6, PBKDF2, dan wajib HTTPS.
+- `tools/ukur_beban.py` membagi layar ke beberapa akun Pengamat (pembatas laju per akun sejak v5.4.4 membuat pengukuran satu akun hanya menyisakan 120 dari 300 siaran).
+
 ## v5.5.0 — 16 November 2026 (cabang `final/v5.5`, belum digabung ke `master` selama penjurian)
 
 Dua hal yang sebelumnya tampak berjalan tetapi masih simulasi kini sungguhan: Brankas Bukti dan tombol **Perketat**.

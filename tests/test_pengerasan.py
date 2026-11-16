@@ -2,8 +2,8 @@
 # Copyright (c) 2026 Nusantara Shield Team. Dikembangkan untuk Kartika Cyber Hackathon 2026.
 # Dilisensikan di bawah GNU General Public License v3.0; lihat berkas LICENSE.
 """
-Uji v5.5 — Pengerasan nyata: tombol Perketat menerbitkan paket, admin menerapkannya, paparan turun hanya setelah
-laporan periksa TERLAPOR.
+Uji v5.5/v6 — Pengerasan nyata: tombol Perketat menerbitkan paket, admin menerapkannya, bobot paparan turun hanya
+setelah laporan periksa TERLAPOR.
 
 Yang dikunci uji ini:
   1. Perketat tidak lagi menurunkan angka begitu diklik: paket DIRENCANAKAN dulu, angka tetap.
@@ -221,10 +221,10 @@ def test_laporan_gagal_tidak_menurunkan_angka_lalu_lulus_menurunkan(k):
     r = kirim(k, h, p, laporan(p, nonce(p)))
     assert r.status_code == 200 and r.json()["status"] == "TERLAPOR" and r.json()["host"] == "srv-uji"
     assert "ssh" in main.MENARA._diperketat
-    assert kirim(k, h, p, laporan(p, nonce(p))).status_code == 422          # paket yang sudah terverifikasi terkunci
+    assert kirim(k, h, p, laporan(p, nonce(p))).status_code == 422          # paket yang sudah terlapor terkunci
 
 
-def test_angka_turun_hanya_setelah_terverifikasi(k):
+def test_angka_turun_hanya_setelah_terlapor(k):
     h = masuk(k)
     aset = "genset"
     main.MENARA.latihan_ai(main.LAYANAN, aset, "modbus_tulis_asing")
@@ -300,7 +300,7 @@ def _jalankan(folder: Path, akar: Path, perintah: str, **env) -> subprocess.Comp
 
 @perlu_nyata
 @pytest.mark.parametrize("aset", ["portal", "dns", "db"])
-def test_nyata_linux_terapkan_konfirmasi_periksa_terverifikasi_lalu_batalkan(k, tmp_path, aset):
+def test_nyata_linux_terapkan_konfirmasi_periksa_terlapor_lalu_batalkan(k, tmp_path, aset):
     h = masuk(k)
     p = perketat(k, h, aset)
     berkas, _ = isi_zip(k, h, p["nomor"])

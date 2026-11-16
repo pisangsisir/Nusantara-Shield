@@ -56,7 +56,7 @@
     <div class="pembuka-teks">
       <p class="pita-status"><span class="led"></span>Posko pertahanan siber luring · Kategori 02 Penangkalan</p>
       <h1>Bukti dulu,<br><em>baru putus.</em></h1>
-      <p class="pengantar">Pertahanan siber untuk aset IT dan OT satuan TNI AD, dari rumah sakit Kesdam sampai genset ruang ICU. Memperingatkan sebelum serangan, memutus jalur penyerang ≈1,2 detik setelah Operator memutuskan, dan tidak pernah menghapus barang bukti.</p>
+      <p class="pengantar">Pertahanan siber untuk aset IT dan OT satuan TNI AD, dari rumah sakit Kesdam sampai genset ruang ICU. Memperingatkan sebelum serangan, menyegel bukti sebelum memutus jalur penyerang, dan tidak pernah menghapus barang bukti.</p>
       <p class="semboyan">Mesin mempercepat. Manusia memutuskan.</p>
       <div class="aksi">
         <a class="tombol utama" href="#coba"><svg class="ik"><use href="#i-unduh"/></svg>Coba aplikasinya</a>
@@ -81,9 +81,9 @@
         <div><dt>Mode</dt><dd class="neon">LURING · TANPA AWAN</dd></div>
         <div><dt>Sasaran contoh</dt><dd>RS Kesdam · SIMRS · genset</dd></div>
         <div><dt>Sensor</dt><dd>Wazuh · Suricata (impor)</dd></div>
-        <div><dt>AI lokal</dt><dd class="neon">Isolation Forest · siap</dd></div>
+        <div><dt>AI lokal</dt><dd class="neon">Isolation Forest · data latihan</dd></div>
         <div><dt>Keputusan isolasi</dt><dd class="kuning">Operator · tombol ditahan</dd></div>
-        <div><dt>Doktrin</dt><dd>5 aturan · 549 uji lulus</dd></div>
+        <div><dt>Doktrin</dt><dd>5 aturan · 553 uji lulus</dd></div>
       </dl>
     </div>
   </section>
@@ -169,13 +169,13 @@
     <h2>Lima aturan. Dikunci sistem, bukan dititipkan pada ingatan.</h2>
     <p class="pengantar sempit">Setiap aturan dijaga uji otomatis yang bisa dijalankan ulang siapa pun. Jumlah uji di kartu adalah hasil <code>./run_tests.sh</code> versi terbaru.</p>
     <div class="doktrin">
-      <article><svg class="ik besar"><use href="#i-radar"/></svg><h3>Tangkal lebih dulu</h3><p>Kabar ancaman, AI lokal, dan aturan deteksi menaikkan aset ke WASPADA beserta alasannya, sebelum serangan. Perketat menerbitkan paket pengerasan nyata yang baru dihitung setelah terverifikasi.</p><span class="uji">154 uji</span></article>
-      <article><svg class="ik besar"><use href="#i-orang"/></svg><h3>Manusia memutuskan</h3><p>Hanya Operator yang memerintah isolasi, dengan menahan tombol. Mesin tidak pernah memutus sendiri.</p><span class="uji">170 uji</span></article>
-      <article class="sorot"><svg class="ik besar"><use href="#i-gembok"/></svg><h3>Bukti dulu, baru putus</h3><p>Tanpa bukti tersegel, pemutusan ditolak sistem di semua jalur. Pemulihan terkunci sampai sidik jari cocok. Bukti terenkripsi ke kunci satuan atasan.</p><span class="uji">50 uji</span></article>
+      <article><svg class="ik besar"><use href="#i-radar"/></svg><h3>Tangkal lebih dulu</h3><p>Kabar ancaman, AI lokal, dan aturan deteksi menaikkan aset ke WASPADA beserta alasannya, sebelum serangan. Perketat menerbitkan paket pengerasan nyata yang baru dihitung setelah aset melaporkannya terpasang.</p><span class="uji">156 uji</span></article>
+      <article><svg class="ik besar"><use href="#i-orang"/></svg><h3>Manusia memutuskan</h3><p>Hanya Operator yang memerintah isolasi, dengan menahan tombol. Mesin tidak pernah memutus sendiri.</p><span class="uji">171 uji</span></article>
+      <article class="sorot"><svg class="ik besar"><use href="#i-gembok"/></svg><h3>Bukti dulu, baru putus</h3><p>Tanpa bukti tersegel, pemutusan ditolak sistem di semua jalur. Pemulihan terkunci sampai sidik jari cocok. Bukti terenkripsi ke kunci satuan atasan; tanpa kunci itu, mode produksi menolak.</p><span class="uji">54 uji</span></article>
       <article><svg class="ik besar"><use href="#i-rantai"/></svg><h3>Jejak tak bisa ditulis ulang</h3><p>Log audit HMAC berantai, ditambah titik periksa Ed25519 yang diperiksa dengan kunci publik saja. Salinannya disimpan satuan atasan sebagai saksi.</p><span class="uji">67 uji</span></article>
       <article><svg class="ik besar"><use href="#i-server"/></svg><h3>Luring dan tepercaya</h3><p>Berjalan tanpa internet, dipasang dari paket bersidik jari dan bertanda tangan Ed25519.</p><span class="uji">32 uji</span></article>
     </div>
-    <p class="kecil redup">Kelima kartu berjumlah 473 uji. 76 uji lainnya menjaga bagian pendukung (kamus istilah, versi, siaran langsung, linimasa, dan <a href="unduh/Batasan-dan-Bukti-Uji-Nusantara-Shield.pdf">tabel batasan dan bukti uji</a>), sehingga totalnya 549.</p>
+    <p class="kecil redup">Kelima kartu berjumlah 480 uji. 73 uji lainnya menjaga bagian pendukung (kamus istilah, versi, siaran langsung, KPI posko, dan <a href="unduh/Batasan-dan-Bukti-Uji-Nusantara-Shield.pdf">tabel batasan dan bukti uji</a>), sehingga totalnya 553.</p>
   </section>
 
   <!-- ============================================================ 03 CARA KERJA -->
@@ -193,7 +193,7 @@
       <p class="label-hud">Urutan saat isolasi ditekan</p>
       <ol class="jalur">
         <li><span class="t">T+0,0</span><svg class="ik"><use href="#i-gembok"/></svg><b>Bukti disegel</b><span>salinan + SHA-256 di Buku Rantai Bukti</span></li>
-        <li class="merah"><span class="t">T+≈1,2</span><svg class="ik"><use href="#i-potong"/></svg><b>Jalur pertama putus</b><span>tanpa bukti: ditolak sistem</span></li>
+        <li class="merah"><span class="t">T+1,2</span><svg class="ik"><use href="#i-potong"/></svg><b>Jalur pertama putus</b><span>jeda terprogram; tanpa bukti: ditolak sistem</span></li>
         <li class="kuning"><span class="t">OT</span><svg class="ik"><use href="#i-genset"/></svg><b>Genset tetap menyala</b><span>yang diputus jalur kantor ke zona kendali</span></li>
         <li><span class="t">tuntas</span><svg class="ik"><use href="#i-kertas"/></svg><b>LAPSIT terbit</b><span>hanya setelah semua pemutusan selesai</span></li>
         <li class="neon"><span class="t">pulih</span><svg class="ik"><use href="#i-pulih"/></svg><b>Pemulihan dibuka</b><span>bila sidik jari bukti cocok ulang</span></li>
@@ -208,9 +208,9 @@
     </figure>
 
     <div class="bento-angka">
-      <div><b class="kuning">66% → 20%</b><span>skor heuristik peluang serangan genset, sebelum dan sesudah Perketat terverifikasi</span></div>
-      <div><b>≈1,5% CPU</b><span>untuk 300 layar pemantau serentak</span></div>
-      <div><b>≈10 ms</b><span>AI lokal menilai lalu lintas 9 aset</span></div>
+      <div><b class="kuning">tinggi → rendah</b><span>tingkat risiko genset (heuristik), sebelum dan sesudah Perketat TERLAPOR</span></div>
+      <div><b>1,2% CPU</b><span>untuk 300 layar pemantau serentak (16 Nov 2026)</span></div>
+      <div><b>0 angka rekaan</b><span>di dasbor v6: peta, radar, dan meteran beban dibuang</span></div>
       <div><b class="neon">0 byte</b><span>data yang perlu keluar ke internet</span></div>
     </div>
   </section>
@@ -221,19 +221,19 @@
     <h2>Bukan mockup. Ini layar yang dijalankan.</h2>
     <div class="tab-layar" role="tablist" aria-label="Pilih layar">
       <button role="tab" aria-selected="true" data-layar="0">Peringatan dini</button>
-      <button role="tab" aria-selected="false" data-layar="1">Action Center</button>
-      <button role="tab" aria-selected="false" data-layar="2">Peta global</button>
+      <button role="tab" aria-selected="false" data-layar="1">Pusat Keputusan</button>
+      <button role="tab" aria-selected="false" data-layar="2">Perketat</button>
       <button role="tab" aria-selected="false" data-layar="3">Audit &amp; LAPSIT</button>
     </div>
     <div class="jendela">
       <div class="jendela-kepala"><i></i><i></i><i></i><span>127.0.0.1:8000 · Nusantara Shield · data sintetis</span></div>
-      <figure class="layar aktif"><img src="gambar/peringatan-dini.webp" alt="Topologi aset dengan pengendali genset berstatus WASPADA sebelum ada serangan" width="1600" height="864" loading="lazy">
-        <figcaption>Pengendali genset naik ke WASPADA <b>sebelum</b> ada serangan, setelah kabar celah Modbus dicocokkan dengan inventaris.</figcaption></figure>
-      <figure class="layar" hidden><img src="gambar/action-center.webp" alt="Action Center dengan status bukti, tombol isolasi, dan langkah playbook" width="1600" height="807" loading="lazy">
+      <figure class="layar aktif"><img src="gambar/peringatan-dini.webp" alt="Topologi aset dengan pengendali genset berstatus WASPADA sebelum ada serangan" width="1600" height="900" loading="lazy">
+        <figcaption>Pengendali genset naik ke WASPADA <b>sebelum</b> ada serangan, setelah kabar celah Modbus dicocokkan dengan inventaris. Tingkatnya kata, bukan persen; AI ditandai data latihan.</figcaption></figure>
+      <figure class="layar" hidden><img src="gambar/pusat-keputusan.webp" alt="Pusat Keputusan dengan status bukti, tombol isolasi, dan langkah playbook" width="1600" height="900" loading="lazy">
         <figcaption>Satu kartu per insiden: status bukti, tombol isolasi yang ditahan, isolasi darurat beralasan, dan pemulihan terkunci.</figcaption></figure>
-      <figure class="layar" hidden><img src="gambar/peta-global.webp" alt="Peta ancaman global dengan trayektori dari wilayah asal fiktif" width="1600" height="874" loading="lazy">
-        <figcaption>Peta ancaman untuk ruang komando. Sakelar ke topologi internal ada di kartu yang sama.</figcaption></figure>
-      <figure class="layar" hidden><img src="gambar/audit-rantai-bukti.webp" alt="Log audit bersidik jari dan tombol ekspor LAPSIT" width="1600" height="868" loading="lazy">
+      <figure class="layar" hidden><img src="gambar/pengerasan.webp" alt="Paket pengerasan untuk pengendali genset berstatus DIRENCANAKAN dengan tombol Unduh paket dan Unggah laporan" width="1600" height="900" loading="lazy">
+        <figcaption><b>Perketat</b> menerbitkan paket pengerasan. Bobot risiko baru turun setelah aset mengunggah laporan periksa (TERLAPOR, berlaku 7 hari).</figcaption></figure>
+      <figure class="layar" hidden><img src="gambar/audit-rantai-bukti.webp" alt="Log audit bersidik jari dan tombol ekspor LAPSIT" width="1600" height="900" loading="lazy">
         <figcaption>Setiap catatan memuat sidik jari catatan sebelumnya. Satu diubah, rantainya putus dan ketahuan.</figcaption></figure>
     </div>
   </section>
@@ -397,9 +397,9 @@ openssl pkeyutl -verify -pubin -inkey kunci-publik-rilis.pem -rawin -in SHA256SU
     <h2>Pertanyaan yang biasa diajukan.</h2>
     <div class="faq">
       <details class="akordeon"><summary>Kenapa tidak otomatis penuh, seperti blokir otomatis?</summary>
-        <p>Di jaringan vital, respons otomatis penuh membuka tiga risiko: alarm keliru yang memutus layanan sendiri, respons yang bisa dipancing pihak luar, dan pemutusan tanpa pejabat yang bertanggung jawab. Kecepatannya tidak hilang: isolasi cukup ditahan 0,6 detik, dan jalur pertama putus ≈1,2 detik kemudian dengan bukti sudah tersegel.</p></details>
+        <p>Di jaringan vital, respons otomatis penuh membuka tiga risiko: alarm keliru yang memutus layanan sendiri, respons yang bisa dipancing pihak luar, dan pemutusan tanpa pejabat yang bertanggung jawab. Kecepatannya tidak hilang: isolasi cukup ditahan 0,6 detik, dan perintah putus menyusul setelah jeda terprogram 1,2 detik dengan bukti sudah tersegel.</p></details>
       <details class="akordeon"><summary>Apakah memakai AI? Di mana datanya diolah?</summary>
-        <p>Ya, AI lokal (<i>Isolation Forest</i>, scikit-learn) dilatih dan dijalankan di <i>server</i> satuan, tanpa internet. Ia menilai lalu lintas tiap aset dan menyebut alasannya, misalnya "perintah tulis Modbus 10× normal". Hasilnya hanya menaikkan WASPADA.</p></details>
+        <p>Ya, AI lokal (<i>Isolation Forest</i>, scikit-learn) dilatih dan dijalankan di <i>server</i> satuan, tanpa internet. Ia menilai ciri tiap aset dan menyebut alasannya, misalnya "perintah tulis Modbus 10× normal". Hasilnya hanya menaikkan WASPADA. Batasnya: di purwarupa ciri yang dinilai masih data latihan, belum log asli.</p></details>
       <details class="akordeon"><summary>Bagaimana bila bukti gagal diambil saat serangan berlangsung?</summary>
         <p>Operator memakai Isolasi Darurat: alasan wajib ditulis (minimal 15 karakter) dan tombol ditahan 1,5 detik. Alasan itu tercatat permanen di Buku Rantai Bukti, log audit, dan LAPSIT. Bukti diamankan susulan sebelum pemulihan dibuka.</p></details>
       <details class="akordeon"><summary>Bagaimana juri memastikan angka di sini tidak dikarang?</summary>

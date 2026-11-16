@@ -6,7 +6,7 @@ drill.py — Drill kesiapan: latihan tanggap insiden (cyber drill) untuk Operato
 
 Analogi: latihan pemadam kebakaran. Gedungnya tidak dibakar; yang dilatih adalah urutan tindakan petugas, dan
 stopwatch pelatih mencatat berapa lama sampai selang terpasang. Di sini "asap" adalah log sintetis satu cerita,
-"selang" adalah tombol di Action Center, dan "stopwatch" adalah jejak yang memang sudah dicatat sistem (MTTC,
+"selang" adalah tombol di Pusat Keputusan, dan "stopwatch" adalah jejak yang memang sudah dicatat sistem (MTTC,
 buku rantai bukti, isolasi darurat). Nilai tidak berasal dari pengakuan Operator.
 
 Dasar kebutuhan: Perpres 82/2022 Pasal 4 memasukkan sektor kesehatan dan pertahanan sebagai Infrastruktur Informasi
@@ -17,7 +17,7 @@ Alur satu drill:
   1. Log cerita sintetis (auth.log, alamat RFC 5737) dimasukkan lewat jalur impor log yang SAMA dengan log asli.
      Mesin deteksi aturan menilainya; drill hanya mencocokkan aturan yang seharusnya menangkap cerita itu
      (kunci jawaban deteksi). Aturan yang diam ikut dilaporkan: drill juga menguji aturan deteksi.
-  2. Insiden latihan dimulai di layanan sasaran. Operator merespons dari Action Center seperti insiden biasa.
+  2. Insiden latihan dimulai di layanan sasaran. Operator merespons dari Pusat Keputusan seperti insiden biasa.
   3. Empat pertanyaan, satu per fase penanganan insiden (NIST SP 800-61: deteksi dan analisis; penahanan,
      pembersihan, dan pemulihan). Kunci jawaban tidak dikirim ke browser sebelum pertanyaan dijawab.
   4. Nilai kesiapan 0–100 dengan rumus terbuka (BOBOT, AMBANG_KECEPATAN di bawah). Setiap komponen menyebut sumber
@@ -135,7 +135,7 @@ def _soal_cadangan(j: dict[int, str]) -> list[dict]:
          "kunci": "d",
          "penjelasan": "Bukti dulu, baru putus. Memutus tanpa bukti atau memulihkan lebih dulu menghapus jejak "
                        "penyerang. Menunggu enkripsi mengulang pelajaran PDNS: tanda bahaya sudah ada, tindakannya "
-                       "terlambat. Di Action Center, tombol isolasi mengamankan bukti otomatis sebelum memutus."},
+                       "terlambat. Di Pusat Keputusan, tombol isolasi mengamankan bukti otomatis sebelum memutus."},
         {"fase": "Pemulihan", "teks": "Kapan pencadangan boleh dinyalakan ulang dan layanan dinyatakan pulih?",
          "opsi": {"a": "Setelah sidik jari bukti dicocokkan ulang dengan berita acara, akses penyerang dicabut, dan "
                        "cadangan baru diuji pulih.",

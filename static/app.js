@@ -17,14 +17,13 @@
    4. Bila siaran gagal, beralih ke POLLING (GET /api/telemetri tiap 2 detik)
       sambil terus mencoba menyambung ulang.
    v3 menambah:
-   5. Panel CTI (ticker, prediksi per aset) — angka peluang dihitung SERVER.
+   5. Panel Peringatan Dini (tingkat per aset) — tingkat dihitung SERVER.
    6. Tombol SOAR (1-click mitigation) — POST /api/soar/jalankan; hasilnya
       (kabel putus, beban turun) kembali lewat siaran seperti biasa.
-   7. Sakelar Makro (peta global, peta.js) / Mikro (topologi): dua tampilan
-      dari SATU potret server, jadi selalu sinkron.
+   7. Topologi: satu-satunya gambaran jaringan, dari potret server yang sama (v6: peta global dibuang).
    Fase 1 (pasca-audit):
    8. Label diambil dari GET /api/istilah (app/istilah.py) — tidak ada istilah tertanam di sini.
-   9. Action Center punya DUA pintu: ⚡ ISOLASI (tahan 600 ms, hanya pemutus) dan pintu PEMULIHAN
+   9. Pusat Keputusan punya DUA pintu: ⚡ ISOLASI (tahan 600 ms, hanya pemutus) dan pintu PEMULIHAN
       (terkunci sampai server menyatakan syarat_pulih terpenuhi). Laporan otomatis muncul
       lewat siaran setelah semua tindakan pemutus benar-benar selesai.
    Catatan keamanan: semua teks dari server dipasang dengan textContent
@@ -663,7 +662,7 @@ async function picuLatihan(skenario, tombol) {
 }
 
 // ==========================================================================
-// v5.1: ACTION CENTER — satu titik keputusan per insiden.
+// v5.1: PUSAT KEPUTUSAN — satu titik keputusan per insiden.
 // Teks panjang playbook diringkas jadi lencana 1–2 kata (teks lengkap di tooltip).
 // ==========================================================================
 const SKENARIO_PENDEK = { ransomware: "RANSOMWARE", ddos: "DDoS", backup_dimatikan: "CADANGAN MATI", sabotase_ot: "SABOTASE OT",
@@ -1092,11 +1091,11 @@ async function bukaInsidenDariTemuan(x, tombol) {
   const ya = await konfirmasi("Buka insiden dari temuan log asli?",
     `${x.id} · ${x.judul}. Insiden dibuka di ${u.layanan} dengan playbook "${u.judul}". `
     + `Aset terdampak: ${u.aset_nama.join(", ")}. Belum ada yang diputus: ${T("langkah_bukti")} dulu, lalu tahan tombol `
-    + "Eksekusi Isolasi di Action Center.", "Buka Insiden");
+    + "Eksekusi Isolasi di Pusat Keputusan.", "Buka Insiden");
   if (!ya) return;
   const j = await coba(() => sibuk(tombol, () => api("/api/insiden/dari-temuan", { metode: "POST", data: { temuan_id: x.id } })));
   if (!j) return;
-  toast(`Insiden dibuka di ${j.nama} dari temuan ${x.id}. Lanjutkan di Action Center.`, "peringatan");
+  toast(`Insiden dibuka di ${j.nama} dari temuan ${x.id}. Lanjutkan di Pusat Keputusan.`, "peringatan");
   setelahAksi();
 }
 
@@ -1104,7 +1103,7 @@ async function siarkanBerita(tombol, beritaId) {
   const data = beritaId ? { berita_id: beritaId } : {};
   const j = await coba(() => sibuk(tombol, () => api("/api/cti/siarkan", { metode: "POST", data })));
   if (!j) return;
-  toast(`Radio CTI: ${j.id} disiarkan${j.korelasi.length ? ` — cocok dengan ${j.korelasi.map((k) => k.nama).join(", ")}` : " — tidak relevan bagi aset kita"}.`,
+  toast(`Kabar CTI latihan: ${j.id} disiarkan${j.korelasi.length ? ` — cocok dengan ${j.korelasi.map((k) => k.nama).join(", ")}` : " — tidak relevan bagi aset kita"}.`,
     j.korelasi.length ? "peringatan" : "info");
   setelahAksi();
 }
@@ -1351,7 +1350,7 @@ function gambarDrill() {
       isi.push(el("div", { kelas: "kartu drill-katalog" },
         el("div", {}, el("p", { kelas: "label-kecil", teks: `Skenario drill · ${namaLayanan(d.layanan_id)} · log ${d.format}` }),
           el("h3", { teks: d.judul }), el("p", { kelas: "redup kecil", teks: d.ringkas }),
-          sibukLayanan ? el("p", { kelas: "kecil drill-peringatan", teks: `${namaLayanan(d.layanan_id)} masih dalam insiden: pulihkan dulu dari Action Center, lalu mulai drill.` }) : null),
+          sibukLayanan ? el("p", { kelas: "kecil drill-peringatan", teks: `${namaLayanan(d.layanan_id)} masih dalam insiden: pulihkan dulu dari Pusat Keputusan, lalu mulai drill.` }) : null),
         el("button", { type: "button", kelas: "tombol utama", "data-ubah": "", "data-kunci": `drill-mulai-${d.kode}`,
           "data-terkunci": sibukLayanan ? true : null, teks: "Mulai drill", onclick: (e) => mulaiDrill(d, e.currentTarget) })));
     }
@@ -1393,7 +1392,7 @@ function kartuDrillAktif(a) {
       el("div", { kelas: "drill-stopwatch", "aria-label": "Waktu sejak drill dimulai" }, ikon("jam"), el("b", { id: "drill-stopwatch", teks: "0:00" }))),
     el("ol", { kelas: "drill-langkah" },
       el("li", { teks: "Baca log di bawah: apa yang terjadi, kapan, dan dari mana?" }),
-      el("li", {}, "Tangani insiden ", el("b", { teks: namaLayanan(a.layanan_id) }), " di ", el("b", { teks: "Action Center" }),
+      el("li", {}, "Tangani insiden ", el("b", { teks: namaLayanan(a.layanan_id) }), " di ", el("b", { teks: "Pusat Keputusan" }),
         ". Tombol isolasi mengamankan bukti lebih dulu; stopwatch penahanan sudah berjalan."),
       el("li", { teks: "Jawab satu pertanyaan per fase. Jawaban tidak bisa diubah." }),
       el("li", { teks: "Tekan Selesai & hitung nilai." })),
