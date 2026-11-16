@@ -463,7 +463,8 @@ def tindak_lanjut(layanan: list[dict], rincian: dict, peringatan: list[dict], ha
                        f"Cadangan terakhir {l['jam_sejak_backup']} jam lalu, "
                        f"{'sudah' if l.get('backup_teruji') else 'belum'} diuji pulih.")
         if b:
-            tambah("HARI INI", f"Serahkan berita acara bukti {b['nomor']} dan LAPSIT ini ke satuan atasan.",
+            tambah("HARI INI", f"Serahkan berita acara bukti {b['nomor']}, paket Brankas Bukti (tombol Serahkan), dan LAPSIT "
+                   "ini ke satuan atasan.",
                    f"Bukti disegel SHA-256 {b['sha256'][:16]}… oleh akun {b['petugas']}; tercatat di "
                    f"{ISTILAH['buku_bukti']}.", f"Operator · mengetahui {dansat}")
 
@@ -624,6 +625,15 @@ def buat_pdf(layanan: list[dict], hasil_audit: dict, pembuat: str, peringatan: l
             metrik.append(f"<b>Bukti</b> {escape(b['nomor'])} · SHA-256 <font face='Courier' size='7'>{escape(b['sha256'])}"
                           f"</font> · {len(b.get('barang', []))} berkas · disegel oleh akun {_akun(b['petugas'])} "
                           f"pada {waktu_lokal(b['waktu'])}")
+            bk = b.get("brankas")
+            if bk:
+                pemilik = {"atasan": "satuan atasan", "sementara": "SEMENTARA di server ini (kunci satuan atasan belum "
+                           "dipasang)", "demo": "DEMO (hilang saat server berhenti)"}.get(bk["asal_kunci"], bk["asal_kunci"])
+                asli = sum(1 for x in b.get("barang", []) if x.get("asli"))
+                metrik.append(f"<b>Brankas Bukti</b>: terenkripsi {escape(bk['algoritme'])} ke kunci {escape(pemilik)}, "
+                              f"sidik jari kunci <font face='Courier' size='7'>{escape(bk['kunci_penerima'])}</font>; "
+                              f"server posko tidak bisa membukanya. {asli} berkas asli, "
+                              f"{len(b.get('barang', [])) - asli} berkas isi simulasi.")
         if dar:
             metrik.append(f"<b>Isolasi darurat</b> oleh akun {_akun(dar['petugas'])} pada {waktu_lokal(dar['waktu'])}; "
                           f"alasan: {escape(dar['alasan'])}")

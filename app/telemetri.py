@@ -145,6 +145,7 @@ CTI_PERTAMA = 6                                   # berita pertama muncul cepat 
 MAKS_CTI_AKTIF = 3
 AMBANG_PROAKTIF = 0.5      # peluang ≥ 50% → aset dinaikkan ke "waspada" sebelum diserang
 BONUS_SEKTOR = 1.1         # berita menyasar sektor yang KITA layani → sedikit lebih relevan
+BATAS_LOG_IMPOR_DISIMPAN = 8   # v5.5: log impor terakhir yang bisa disegel sebagai bukti asli
 FAKTOR_PERKETAT = 0.3      # setelah pengerasan (SOAR), paparan tinggal 30%
 SUMBER_AI = "AI-ANOMALI"   # penanda sumber peluang dari mesin deteksi anomali lokal (app/ai_anomali.py)
 DURASI_LATIHAN_AI = 300    # detik: lamanya pola lalu lintas latihan disuntikkan ke satu aset
@@ -502,6 +503,7 @@ class Menara:
         self.saat_bukti: Callable[[str, str, dict], None] | None = None   # kait: cermin ke log audit
         self.osint = GeneratorOSINT(lambda: self._jam(), self._acak)
         self.deteksi = MesinDeteksi()                        # mesin deteksi aturan (app/deteksi.py)
+        self._log_impor: dict[str, tuple[str, bytes]] = {}   # v5.5: SHA-256 → (nama, isi persis); TIDAK ikut reset()
         self.reset()
 
     # -- siklus hidup -------------------------------------------------------
@@ -1080,15 +1082,19 @@ class Menara:
                              f"{ISTILAH['tombol_darurat']} dengan alasan tertulis, lalu amankan bukti sesudahnya")
         susulan = layanan_id in self._darurat
         tm = ins.get("temuan")
+        log_asli = self._log_impor.get(tm.get("sha256_berkas")) if tm else None
         e = self.rantai.amankan(layanan_id=layanan_id, insiden_id=ins.get("id", layanan_id), skenario=sk,
                                 petugas=oleh, metode=metode, susulan=susulan,
                                 sumber_temuan={k: tm[k] for k in ("id", "aturan", "berkas", "sha256_berkas", "baris")
-                                               if tm.get(k) is not None} if tm else None)
+                                               if tm.get(k) is not None} if tm else None,
+                                log_asli=log_asli)
         d = e["detail"]
         rekam = {"nomor": d["nomor"], "sha256": d["sha256"], "hash_buku": e["hash"], "urutan_buku": e["urutan"],
                  "petugas": oleh, "metode": metode, "waktu": e["waktu"], "lokasi": d["lokasi"],
-                 "detik": self._detik_insiden(layanan_id), "susulan": susulan,
-                 "barang": [{k: b[k] for k in ("nama", "ket", "ukuran", "sha256")} for b in d["barang"]]}
+                 "detik": self._detik_insiden(layanan_id), "susulan": susulan, "brankas": d["brankas"],
+                 "sha256_segel": d["sha256_segel"],
+                 "barang": [{k: b[k] for k in ("nama", "ket", "ukuran", "sha256", "sha256_amplop", "asli")}
+                            for b in d["barang"]]}
         self._bukti[layanan_id] = rekam
         self._jejak_respons(layanan_id, bukti_detik=rekam["detik"], bukti_nomor=rekam["nomor"])
         ir = self._ir_insiden.get(layanan_id)
@@ -1301,7 +1307,14 @@ class Menara:
             raise ValueError("Aset tidak dikenal")
         peristiwa, ringkasan = terurai or baca_log(isi, SIMPUL, aset_ssh)
         sekarang, akhir = self._jam(), peristiwa[-1][0]
-        sidik = hashlib.sha256(isi.encode("utf-8", "surrogatepass")).hexdigest()   # bukti: berkas persis seperti diterima
+        mentah = isi.encode("utf-8", "surrogatepass")
+        sidik = hashlib.sha256(mentah).hexdigest()   # bukti: berkas persis seperti diterima
+        if not drill:
+            # v5.5: simpan isi persis seperti diterima supaya bisa disegel ke Brankas Bukti bila Operator membuka
+            # insiden dari temuannya. Hanya beberapa berkas terakhir; bukan arsip.
+            self._log_impor[sidik] = (nama, mentah)
+            while len(self._log_impor) > BATAS_LOG_IMPOR_DISIMPAN:
+                self._log_impor.pop(next(iter(self._log_impor)))
         baru = []
         for t, ev in peristiwa:
             for tm in self.deteksi.proses(ev, sekarang - (akhir - t)):

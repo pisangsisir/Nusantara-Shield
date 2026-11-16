@@ -38,6 +38,8 @@ KELOMPOK = {
     "test_latihan_terpisah.py": "Latihan terpisah dari operasi: reset dan mesin waktu tidak menghapus kejadian sungguhan",
     "test_akun_terkendali.py": "Akun terkendali: kunci per akun, log tidak bisa dibanjiri, jatah laju per akun, Operator lahir dari administrator",
     "test_bukti_terbuka.py": "Batasan dan bukti uji: setiap janji di docs/04 menunjuk kode dan uji yang benar-benar ada",
+    "test_brankas.py": "Brankas Bukti: terenkripsi ke kunci satuan atasan, tulis-sekali, disk dikeraskan, bukti asli dari log impor",
+    "test_pengerasan.py": "Pengerasan nyata: paket per aset, diterapkan admin, paparan turun hanya setelah TERVERIFIKASI",
     "test_drill.py": "Drill kesiapan: log cerita sintetis lewat aturan yang sama, nilai dari jejak tercatat",
 }
 _berkas_terakhir = {"nama": None}
@@ -74,7 +76,7 @@ DOKTRIN = [
                                                                               "test_insiden_temuan.py", "test_tindak_lanjut.py",
                                                                               "test_latihan_terpisah.py",
                                                                               "test_akun_terkendali.py"]),
-    ("Bukti dulu, baru putus: tanpa bukti ditolak sistem", ["test_rantai_bukti.py"]),
+    ("Bukti dulu, baru putus: tanpa bukti ditolak sistem", ["test_rantai_bukti.py", "test_brankas.py"]),
     ("Jejak tidak bisa ditulis ulang: HMAC + titik periksa Ed25519", ["test_verifikasi_audit.py", "test_titik_periksa.py",
                                                                    "test_saksi.py"]),
     ("Luring dan paket tepercaya: sidik jari, tanda tangan", ["test_paket_luring.py", "test_paket_ubuntu.py"]),

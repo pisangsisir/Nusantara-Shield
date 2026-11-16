@@ -821,12 +821,19 @@ function gambarPlaybook() {
     // 🔒 Fase 4 — baris status bukti: nomor berita acara + sidik jari SHA-256 (lengkap di tooltip)
     const barisBukti = bukti
       ? el("div", { kelas: `status-bukti ${bukti.cocok ? "aman" : "rusak"}`, role: "status",
-          title: [...bukti.barang.map((x) => `${x.nama} (${x.ukuran}) SHA-256 ${x.sha256}`),
-                  `Gabungan: ${bukti.sha256}`, `Berita acara: ${bukti.hash_buku}`, `Petugas: ${bukti.petugas} · ${bukti.metode}`].join("\n") },
+          title: [...bukti.barang.map((x) => `${x.asli ? "ASLI" : "SIMULASI"} · ${x.nama} (${x.ukuran}) SHA-256 ${x.sha256}`),
+                  `Gabungan: ${bukti.sha256}`, `Berita acara: ${bukti.hash_buku}`, `Petugas: ${bukti.petugas} · ${bukti.metode}`,
+                  bukti.brankas ? `Brankas Bukti (${bukti.brankas.mode}): terenkripsi ${bukti.brankas.algoritme} ke kunci ` +
+                    `${bukti.brankas.asal_kunci === "atasan" ? "satuan atasan" : bukti.brankas.asal_kunci === "demo" ? "DEMO" : "SEMENTARA"} ` +
+                    `${bukti.brankas.kunci_penerima.slice(0, 16)}…; server tidak bisa membukanya` : ""].filter(Boolean).join("\n") },
           el("b", { teks: bukti.cocok ? `🔒 ${bukti.nomor}` : `⚠ ${bukti.nomor}` }),
           el("span", { teks: bukti.cocok
-            ? `SHA-256 ${bukti.sha256.slice(0, 12)}… · ${bukti.barang.length} berkas${bukti.susulan ? " · susulan" : ""}`
-            : `SIDIK JARI TIDAK COCOK · ${bukti.periksa}` }))
+            ? `SHA-256 ${bukti.sha256.slice(0, 12)}… · ${bukti.barang.length} berkas (${bukti.barang.filter((x) => x.asli).length} asli)` +
+              ` · terenkripsi${bukti.susulan ? " · susulan" : ""}`
+            : `SIDIK JARI TIDAK COCOK · ${bukti.periksa}` }),
+          bukti.cocok ? el("button", { type: "button", kelas: "tombol kecil", "data-ubah": "", "data-kunci": `serah-${bukti.nomor}`,
+            title: "Unduh paket serah terima untuk satuan atasan: amplop terenkripsi + berita acara (tanpa isi asli)",
+            onclick: (e) => serahkanBukti(bukti.nomor, e.currentTarget) }, "Serahkan") : null)
       : drt
         ? el("div", { kelas: "status-bukti darurat", role: "status", title: `Alasan: ${drt.alasan}\nPetugas: ${drt.petugas}\nBerita acara: ${drt.hash_buku}` },
             el("b", { teks: "⚠ DARURAT" }), el("span", { teks: `diputus tanpa bukti oleh ${drt.petugas} · alasan tercatat` }))
@@ -1448,6 +1455,17 @@ async function eksporLapsit(ev) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast("LAPSIT PDF berhasil dibuat.");
+  muatAudit();
+}
+// Paket serah terima Brankas Bukti (amplop terenkripsi; dibuka di satuan atasan dengan tools/brankas.py).
+async function serahkanBukti(nomor, tombol) {
+  const r = await coba(() => sibuk(tombol, () => api(`/api/bukti/${encodeURIComponent(nomor)}/serahkan`, { metode: "POST", mentah: true })));
+  if (!r) return;
+  const blob = await r.blob();
+  const a = el("a", { href: URL.createObjectURL(blob), download: `BUKTI-${nomor}.zip` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(`Paket bukti ${nomor} dibuat: hanya satuan atasan yang bisa membukanya.`);
   muatAudit();
 }
 /** Saksi Berjenjang Luring: rantai titik periksa untuk satuan atasan (tools/saksi.py di komputer satuan atasan). */

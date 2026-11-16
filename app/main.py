@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import hashlib
 import ipaddress
 import json
 import logging
@@ -1057,6 +1058,34 @@ def quick_call(f: LayananMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dic
 @app.get("/api/audit", dependencies=[Depends(batasi("umum"))])
 def lihat_audit(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
     return {"entri": LOG.daftar(50), "sementara": LOG.sementara}
+
+
+@app.get("/api/brankas", dependencies=[Depends(batasi("umum"))])
+def status_brankas(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
+    """v5.5: Brankas Bukti — mode, sidik jari kunci satuan atasan, algoritme. Tidak pernah memuat isi bukti."""
+    return MENARA.rantai.brankas.status()
+
+
+@app.post("/api/bukti/{nomor}/serahkan", dependencies=[Depends(batasi("saksi"))])
+def serahkan_bukti(nomor: str, akun: Akun = Depends(butuh_izin("ubah"))) -> Response:
+    """v5.5: paket serah terima barang bukti untuk satuan atasan: amplop terenkripsi + MANIFEST + berita acara.
+    Server tidak bisa membuka amplopnya; isi asli tidak ikut. Setiap penyerahan dicatat di log audit."""
+    with _kunci_state:
+        ba = MENARA.rantai.berita_acara(nomor)
+        if ba is None:
+            raise HTTPException(404, f"Berita acara {nomor} tidak ditemukan")
+        cocok, pesan = MENARA.rantai.periksa(nomor, cepat=False)
+        if not cocok:
+            LOG.catat(akun.nama, "SERAH_BUKTI_DITOLAK", {"nomor": nomor, "pesan": pesan})
+            raise HTTPException(409, f"Bukti {nomor} tidak utuh ({pesan}); penyerahan ditolak, laporkan ke tim forensik")
+        try:
+            isi = MENARA.rantai.brankas.zip_bukti(nomor, ba)
+        except ValueError as e:
+            raise HTTPException(409, str(e)) from e
+    LOG.catat(akun.nama, "SERAH_BUKTI", {"nomor": nomor, "sha256_paket": hashlib.sha256(isi).hexdigest(),
+                                         "sha256_segel": ba["detail"].get("sha256_segel")})
+    return Response(isi, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="BUKTI-{nomor}.zip"'})
 
 
 @app.get("/api/audit/verifikasi", dependencies=[Depends(batasi("umum"))])
