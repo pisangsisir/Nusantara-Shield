@@ -853,7 +853,7 @@ pytest.ini            pengaturan tampilan pytest
 | Mesin Deteksi Aturan: login gagal berulang, login tembus, pemindaian port, aturan OT (atas peristiwa sintetis), dan **impor log asli** (auth.log, firewall, CSV, keluaran Wazuh dan Suricata) | Aliran langsung dari sensor (Wazuh, Suricata, Zeek) dan peristiwa identitas dari Active Directory |
 | **Titik periksa Ed25519 dengan kunci berevolusi** (*forward security*; v5.3.0) | **Penguatan hasil studi banding** (Proposal §5.5): batas waktu *fail-safe* dan aturan dua orang, garis dasar Modbus, paket intelijen bertanda tangan; evolusi kunci HMAC |
 | KPI MTTC dan insiden dari kejadian nyata | AI lokal membaca ciri dari log yang diimpor, bukan pola latihan |
-| Simulasi OT genset (Modbus 502) | |
+| Simulasi OT genset (Modbus 502) | **Penugasan tim dan serah terima per giliran jaga:** Operator menugaskan Petugas Bukti, Teknisi OT, dan Perwira Penghubung dari posko, alih-alih mengerjakan semua langkah lapangan sendiri; serah terima bukti fisik digabung per giliran jaga (kasus berat tetap segera); satu LAPSIT gabungan per periode |
 | Pembuatan LAPSIT dan ekspor PDF | |
 | Paket pasang luring bersidik jari SHA-256 (tanpa internet sama sekali) | |
 

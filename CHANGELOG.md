@@ -31,6 +31,7 @@ Hasil audit internal sebagai CTO dan auditor forensik: dasbor dipangkas sampai h
 - **Naskah Demo** tiga babak dengan baris *Harapan* (tab, hanya Mode Latihan).
 - **Uji pada log publik** (`tools/uji_log_publik.py`, Loghub OpenSSH 2.000 baris): 5 dari 5 alamat yang mencapai ambang ditemukan, 0 berlebih, 0 terlewat. Uji ini menemukan dua celah pengurai yang ditutup: nama pengguna berspasi (dan teks " from … port …" palsu di dalam nama) serta baris ringkasan rsyslog "message repeated N times". Hitungan "dikenali" untuk log teks kini per baris, bukan per peristiwa.
 - **Catatan jeda log** (tingkat pengembangan): jeda tak wajar di berkas yang diimpor ditandai sebagai catatan; bukan temuan dan tidak menaikkan WASPADA.
+- Peta jalan (README, tabel status fitur): tambah **penugasan tim dan serah terima per giliran jaga**. Kini satu Operator menjalankan semua langkah lapangan; belum ada pembagian tugas ke Petugas Bukti, Teknisi OT, dan Perwira Penghubung. Belum dibangun.
 - Peta jalan menjadi tiga tingkat: **siap sekarang (v6)**, **pilot 32 hari**, **pengembangan (v7)**. Rencana Asisten Narasi tidak lagi menyebut Llama 3: kebijakan pemakaiannya melarang penggunaan militer; diganti syarat lisensi yang mengizinkan penggunaan pertahanan (misalnya Qwen2.5-7B-Instruct, Apache 2.0).
 - Rujukan NIST SP 800-61 dirinci: Rev. 2 untuk susunan fase Drill, Rev. 3 (2025) selaras dengan pemetaan CSF 2.0.
 
