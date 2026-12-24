@@ -1,6 +1,6 @@
 # Contoh LAPSIT (Laporan Situasi) PDF
 
-Dua berkas ini diekspor langsung dari aplikasi Nusantara Shield pada 15 November 2026 (kode v5.4.4; kop memuat nomor versi dari
+Dua berkas ini diekspor langsung dari aplikasi Nusantara Shield pada 16 November 2026 (kode v5.5.0; kop memuat nomor versi dari
 `app/versi.py`), lewat tombol **Ekspor LAPSIT (PDF)** (`POST /api/lapsit`). Isinya tidak disunting. **Seluruh data sintetis**: nama
 layanan bertanda "(contoh)", alamat IP dari blok dokumentasi RFC 5737, dan perintah ke perangkat jaringan masih simulasi.
 Waktu di dalam PDF tertulis dalam WIB (atur dengan `NS_ZONA_WAKTU`).
@@ -12,7 +12,7 @@ Waktu di dalam PDF tertulis dalam WIB (atur dengan `NS_ZONA_WAKTU`).
 
 Setiap halaman memuat **kop**: logo Nusantara Shield (digambar sebagai vektor dari `static/logo.svg`), identitas
 posko, nomor laporan `LAPSIT/NS/<tanggal-jam>`, waktu cetak, dan jenisnya (*Laporan rutin* atau *Laporan insiden*),
-serta **kaki halaman** "Halaman x dari y". Kop memakai identitas proyek sendiri dan sengaja tidak meniru kop surat,
+serta **kaki halaman** "Halaman x dari y". Sejak v5.5.0 kop juga memuat **DTG** gaya militer (mis. `160839G NOV 26`; G = WIB, H = WITA, I = WIT), dan halaman pertama dibuka dengan pita LATIHAN serta **lima kartu ringkas** (kondisi umum, insiden aktif, peringatan, bukti tersegel, rantai audit). Status di setiap tabel tampil sebagai pita berwarna dengan huruf tebal, jadi tetap terbaca bila dicetak hitam-putih. Kop memakai identitas proyek sendiri dan sengaja tidak meniru kop surat,
 lambang, atau stempel instansi mana pun.
 
 Delapan bagian yang selalu ada:

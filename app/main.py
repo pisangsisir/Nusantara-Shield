@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import ipaddress
+import hashlib
 import json
 import logging
 import os
@@ -43,6 +43,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Path as PathParam
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
@@ -53,10 +54,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from .audit import LOG
 from .titik_periksa import TitikPeriksa
 from .versi import VERSI
-from .data_contoh import (BATAS_JAM_BACKUP, INDEKS_BERITA, INDEKS_INDIKATOR, LOG_PERINGATAN,
+from .data_contoh import (BATAS_JAM_BACKUP, INDEKS_BERITA, LOG_PERINGATAN,
                           PLAYBOOK, SKENARIO, salin_layanan_awal)
-from .keamanan import (KONFIG, MIN_SANDI, SIARAN, Akun, BatasBody, GalatAkun, HeaderKeamanan, akun_dari_token,
-                       batasi, buat_token, butuh_izin, cabut_token, daftarkan_akun, kode_operator_sah,
+from .keamanan import (KONFIG, PERAN_IZIN, MIN_SANDI, SIARAN, Akun, BatasBody, GalatAkun, HeaderKeamanan, WajibHTTPS,
+                       akun_dari_token, batasi, buat_token, butuh_izin, cabut_token, daftarkan_akun, kode_operator_sah,
                        pendaftaran_pengamat_terbuka, periksa_sandi, pengguna_saat_ini, pengguna_sesi, ringkasan_akun)
 from .keamanan import KUNCI_LOGIN, PEREDAM_LOGIN_GAGAL, AKUN, cabut_sesi_lain, ubah_status_akun
 from .keamanan import ganti_sandi as _ganti_sandi
@@ -70,6 +71,7 @@ from .ai_anomali import POLA
 from .deteksi import JENIS_LATIHAN
 from .impor_log import GalatImpor
 from .drill import DRILL, KATALOG as KATALOG_DRILL, GalatDrill, awal_cerita, log_cerita
+from . import jalan_pintas
 
 JALUR_IMPOR = "/api/deteksi/impor"
 MAKS_ISI_IMPOR = 2_000_000                # karakter isi berkas log (≈2 MB)
@@ -95,6 +97,9 @@ async def umur_aplikasi(_app: FastAPI):
             pass
 
     MENARA.saat_ubah = bangunkan
+    galat_brankas = MENARA.rantai.brankas.galat
+    if galat_brankas:                    # v6: posko harus tahu SEBELUM insiden pertama, bukan saat tombol ditahan
+        log.warning("Brankas Bukti: %s", galat_brankas)
     tugas = asyncio.create_task(dapur(), name="dapur")
     try:
         yield
@@ -111,7 +116,7 @@ app = FastAPI(title="Nusantara Shield", docs_url=None, redoc_url=None, openapi_u
               lifespan=umur_aplikasi)
 
 # Urutan middleware: yang ditambahkan TERAKHIR dijalankan PERTAMA (paling luar).
-# Jalur masuk: HeaderKeamanan → TrustedHost → BatasBody → CORS → router.
+# Jalur masuk: HeaderKeamanan → WajibHTTPS → TrustedHost → BatasBody → CORS → router.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=KONFIG.origin_diizinkan,   # hanya alamat yang terdaftar, BUKAN "*"
@@ -122,6 +127,7 @@ app.add_middleware(
 app.add_middleware(BatasBody, batas=KONFIG.batas_body_byte,    # F-08: sebelum router
                    khusus={JALUR_IMPOR: BATAS_BODY_IMPOR})    # Fase 3: hanya impor log boleh ≈2 MB
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=KONFIG.host_diizinkan)
+app.add_middleware(WajibHTTPS)                                # v6: produksi menolak HTTP polos dari jaringan
 app.add_middleware(HeaderKeamanan)                            # F-15: paling luar, ASGI murni
 app.mount("/static", StaticFiles(directory=FOLDER_STATIS), name="static")
 
@@ -208,14 +214,14 @@ class StatusAkunMasuk(Formulir):
     kode_operator: str | None = Field(default=None, max_length=128)
 
 
-class CariMasuk(Formulir):
-    nilai: str = Field(min_length=3, max_length=253)
-
-
 class SimulasiMasuk(Formulir):
     layanan_id: IdLayanan
     skenario: IdSkenario
     gangguan_bukti: bool = False   # Fase 4: latihan "agen forensik gagal" → hanya isolasi darurat yang bisa
+
+
+class JalanPintasMasuk(Formulir):
+    percobaan: Literal[tuple(jalan_pintas.PERCOBAAN)]  # type: ignore[valid-type]
 
 
 class DaruratMasuk(Formulir):
@@ -247,28 +253,6 @@ async def _tolak_input(_: Request, err: RequestValidationError) -> JSONResponse:
 async def _galat_umum(_: Request, __: Exception) -> JSONResponse:
     # Jangan pernah tampilkan detail galat internal ke pengguna.
     return JSONResponse({"detail": "Terjadi kesalahan internal"}, status_code=500)
-
-
-# --------------------------------------------------------------------------
-# PENGENAL JENIS INDIKATOR
-# --------------------------------------------------------------------------
-POLA_HASH = re.compile(r"^(?:[0-9a-f]{32}|[0-9a-f]{40}|[0-9a-f]{64})$")
-POLA_DOMAIN = re.compile(r"^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
-
-
-def kenali_jenis(nilai: str) -> str | None:
-    """Menebak apakah input berupa IP, hash berkas, atau nama domain."""
-    v = nilai.lower()
-    try:
-        ipaddress.ip_address(v)
-        return "ip"
-    except ValueError:
-        pass
-    if POLA_HASH.match(v):
-        return "hash"
-    if POLA_DOMAIN.match(v):
-        return "domain"
-    return None
 
 
 # --------------------------------------------------------------------------
@@ -408,18 +392,6 @@ def daftar_layanan(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
                 "batas_jam_backup": BATAS_JAM_BACKUP, "peran": akun.peran}
 
 
-@app.post("/api/indikator/cari", dependencies=[Depends(batasi("umum"))])
-def cari_indikator(f: CariMasuk, akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
-    jenis = kenali_jenis(f.nilai)
-    if jenis is None:
-        raise HTTPException(422, "Format tidak dikenali. Masukkan IP, domain, atau hash (MD5/SHA-1/SHA-256).")
-    temuan = INDEKS_INDIKATOR.get((jenis, f.nilai.lower()))
-    # Minimisasi data: nilai mentah yang dicari TIDAK dicatat, hanya jenis & hasil.
-    LOG.catat(akun.nama, "CARI_INDIKATOR",
-              {"jenis": jenis, "cocok": bool(temuan), "id": temuan["id"] if temuan else None})
-    return {"jenis": jenis, "cocok": bool(temuan), "indikator": temuan}
-
-
 def _mulai_insiden(layanan_id: str, skenario: str, gangguan_bukti: bool, temuan=None,
                    aset: list[str] | None = None) -> dict:
     """Memulai insiden di satu layanan. Pemanggil WAJIB memegang _kunci_state.
@@ -453,7 +425,7 @@ def _mulai_insiden(layanan_id: str, skenario: str, gangguan_bukti: bool, temuan=
                 "sha256_berkas": getattr(temuan, "sha256_berkas", None), "baris": getattr(temuan, "baris_berkas", None)}
         l["insiden"]["temuan"] = info
         l["insiden"]["dampak"] = dampak_dari_temuan(skenario, info["aset"], f"{temuan.nama}: {temuan.alasan()}")
-    # Beri tahu dapur: peta, radar, gauge, dan log semua browser ikut berubah.
+    # Beri tahu dapur: topologi dan log semua browser ikut berubah.
     MENARA.insiden_dimulai(LAYANAN, layanan_id, skenario, judul, kronologi, temuan=info)
     return _tampilan(l)
 
@@ -570,7 +542,7 @@ def simulasi_insiden(f: SimulasiMasuk, akun: Akun = Depends(butuh_izin("ubah")))
 def tandai_langkah(f: LangkahMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     with _kunci_state:
         # F-04 + Fase 4: centang manual tunduk pada kunci urutan yang SAMA dengan tombol SOAR:
-        # bukti → pemutusan → (cocokkan hash) → pemulihan. Efek di peta, beban, dan MTTC ikut dihitung.
+        # bukti → pemutusan → (cocokkan hash) → pemulihan. Efek di topologi dan MTTC ikut dihitung.
         # v5.4.2: mencentang langkah PEMUTUS = memutus jaringan, jadi wajib membawa token tahan seperti tombol isolasi.
         ins = LAYANAN[f.layanan_id]["insiden"]
         tahan_ms = None
@@ -681,7 +653,7 @@ def reset_demo(akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
 
 
 # --------------------------------------------------------------------------
-# TELEMETRI: hidangan untuk dasbor (Executive Overview, radar, gauge, log)
+# TELEMETRI: hidangan untuk dasbor (ringkasan posko, topologi, log)
 # --------------------------------------------------------------------------
 @app.get("/api/telemetri", dependencies=[Depends(batasi("umum"))])
 def telemetri(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
@@ -716,7 +688,7 @@ async def dapur() -> None:
 
     def masak(dasar: dict | None, nomor_baru: int, seq_lalu: int):
         with _kunci_state:                                     # kunci dipegang di THREAD PEKERJA
-            data = MENARA.potret(LAYANAN, _tampilan)
+            data = {**MENARA.potret(LAYANAN, _tampilan), "latihan": latihan_aktif()}   # v6: mode latihan/operasi
         # salinan dalam lewat JSON: potret berbagi objek dengan state hidup, jadi tidak boleh disimpan langsung
         teks = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
         struktur = json.loads(teks)
@@ -900,14 +872,83 @@ def lihat_buku_bukti(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
 
 @app.post("/api/soar/perketat", dependencies=[Depends(batasi("ubah"))])
 def perketat_aset(f: PerketatMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
-    """SOAR proaktif: pengerasan aset yang DIPREDIKSI akan diserang, sebelum serangan datang."""
+    """SOAR proaktif: terbitkan PAKET pengerasan nyata untuk aset yang diprediksi akan diserang (app/pengerasan.py).
+    Paparan belum turun di sini; baru turun saat laporan periksa dari aset itu TERLAPOR."""
     with _kunci_state:
         try:
-            MENARA.perketat(LAYANAN, f.aset_id)
+            p = MENARA.perketat(LAYANAN, f.aset_id, akun.nama)
         except ValueError as e:
             raise HTTPException(409, str(e)) from None
-    LOG.catat(akun.nama, "SOAR_PERKETAT", {"aset": f.aset_id})
-    return {"ok": True, "aset_id": f.aset_id}
+    LOG.catat(akun.nama, "PENGERASAN_DIRENCANAKAN", {"aset": f.aset_id, "paket": p["nomor"],
+                                                     "sha256_paket": p["sha256_paket"]})
+    return {"ok": True, "aset_id": f.aset_id, "paket": p}
+
+
+class LaporanPengerasanMasuk(Formulir):
+    laporan: str = Field(min_length=2, max_length=64 * 1024)
+
+
+_NOMOR_PAKET = r"^PK-\d{4}-\d{3,6}$"
+
+
+@app.get("/api/pengerasan/{nomor}/unduh", dependencies=[Depends(batasi("saksi"))])
+def unduh_pengerasan(nomor: str = PathParam(pattern=_NOMOR_PAKET), akun: Akun = Depends(butuh_izin("ubah"))) -> Response:
+    """Paket pengerasan (zip): skrip terapkan/konfirmasi/periksa/batalkan + SHA256SUMS. Unduhan dicatat di log audit."""
+    with _kunci_state:
+        try:
+            isi, p = MENARA.pengerasan.zip(nomor), MENARA.pengerasan.paket[nomor]
+        except KeyError:
+            raise HTTPException(404, f"Paket {nomor} tidak ditemukan") from None
+    LOG.catat(akun.nama, "PAKET_PENGERASAN_DIUNDUH", {"paket": nomor, "aset": p["aset"], "sha256_paket": p["sha256_paket"]})
+    return Response(isi, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{nomor}-{p["aset"]}.zip"'})
+
+
+@app.post("/api/pengerasan/{nomor}/laporan", dependencies=[Depends(batasi("ubah"))])
+def laporan_pengerasan(f: LaporanPengerasanMasuk, nomor: str = PathParam(pattern=_NOMOR_PAKET),
+                       akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
+    """Laporan periksa.sh/periksa.ps1/periksa-jalur.sh dari aset. Semua cek lulus → TERLAPOR → paparan turun."""
+    with _kunci_state:
+        try:
+            p = MENARA.laporan_pengerasan(LAYANAN, nomor, f.laporan, akun.nama)
+        except KeyError:
+            raise HTTPException(404, f"Paket {nomor} tidak ditemukan") from None
+        except ValueError as e:
+            LOG.catat(akun.nama, "LAPORAN_PENGERASAN_DITOLAK", {"paket": nomor, "alasan": str(e)})
+            raise HTTPException(422, str(e)) from None
+    LOG.catat(akun.nama, "PENGERASAN_" + p["status"], {"paket": nomor, "aset": p["aset"], "host": p.get("host"),
+                                                       "sha256_laporan": p.get("sha256_laporan"),
+                                                       "gagal": [c["id"] for c in p["cek"] if c["lulus"] is False]})
+    return p
+
+
+@app.post("/api/pengerasan/{nomor}/simulasi", dependencies=[Depends(batasi("ubah"))])
+def simulasi_pengerasan(nomor: str = PathParam(pattern=_NOMOR_PAKET), akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
+    """Alat LATIHAN: aset contoh tidak ada di dunia nyata, jadi paket ditandai TERLAPOR (SIMULASI)."""
+    _wajib_latihan()
+    with _kunci_state:
+        try:
+            p = MENARA.simulasi_pengerasan(LAYANAN, nomor)
+        except KeyError:
+            raise HTTPException(404, f"Paket {nomor} tidak ditemukan") from None
+        except ValueError as e:
+            raise HTTPException(409, str(e)) from None
+    LOG.catat(akun.nama, "PENGERASAN_SIMULASI", {"paket": nomor, "aset": p["aset"]})
+    return p
+
+
+@app.post("/api/pengerasan/{nomor}/batal", dependencies=[Depends(batasi("ubah"))])
+def batal_pengerasan(nomor: str = PathParam(pattern=_NOMOR_PAKET), akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
+    """Catat bahwa admin aset menjalankan batalkan: paparan aset kembali seperti semula."""
+    with _kunci_state:
+        try:
+            p = MENARA.batalkan_pengerasan(LAYANAN, nomor)
+        except KeyError:
+            raise HTTPException(404, f"Paket {nomor} tidak ditemukan") from None
+        except ValueError as e:
+            raise HTTPException(409, str(e)) from None
+    LOG.catat(akun.nama, "PENGERASAN_DIBATALKAN", {"paket": nomor, "aset": p["aset"]})
+    return p
 
 
 @app.post("/api/peringatan/tutup", dependencies=[Depends(batasi("ubah"))])
@@ -1041,22 +1082,95 @@ def selesai_drill(akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
     return {"hasil": hasil}
 
 
-# --------------------------------------------------------------------------
-# v5.1: QUICK CALL (PIC teknis cabang)
-# --------------------------------------------------------------------------
-@app.post("/api/komando/panggil", dependencies=[Depends(batasi("ubah"))])
-def quick_call(f: LayananMasuk, akun: Akun = Depends(butuh_izin("ubah"))) -> dict:
-    """QUICK CALL (simulasi) ke PIC teknis cabang: memberi tahu bahwa sistemnya sedang
-    diisolasi agar tidak di-restart. Tidak menghubungi siapa pun; hanya dicatat."""
-    with _kunci_state:
-        hasil = MENARA.panggil(LAYANAN, f.layanan_id, akun.nama)
-    LOG.catat(akun.nama, "QUICK_CALL", {"layanan": f.layanan_id, "pic": hasil["jabatan"]})
-    return hasil
-
-
 @app.get("/api/audit", dependencies=[Depends(batasi("umum"))])
 def lihat_audit(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
     return {"entri": LOG.daftar(50), "sementara": LOG.sementara}
+
+
+@app.get("/api/brankas", dependencies=[Depends(batasi("umum"))])
+def status_brankas(akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
+    """v5.5: Brankas Bukti — mode, sidik jari kunci satuan atasan, algoritme. Tidak pernah memuat isi bukti."""
+    return MENARA.rantai.brankas.status()
+
+
+@app.post("/api/bukti/{nomor}/serahkan", dependencies=[Depends(batasi("saksi"))])
+def serahkan_bukti(nomor: str, akun: Akun = Depends(butuh_izin("ubah"))) -> Response:
+    """v5.5: paket serah terima barang bukti untuk satuan atasan: amplop terenkripsi + MANIFEST + berita acara.
+    Server tidak bisa membuka amplopnya; isi asli tidak ikut. Setiap penyerahan dicatat di log audit."""
+    with _kunci_state:
+        ba = MENARA.rantai.berita_acara(nomor)
+        if ba is None:
+            raise HTTPException(404, f"Berita acara {nomor} tidak ditemukan")
+        cocok, pesan = MENARA.rantai.periksa(nomor, cepat=False)
+        if not cocok:
+            LOG.catat(akun.nama, "SERAH_BUKTI_DITOLAK", {"nomor": nomor, "pesan": pesan})
+            raise HTTPException(409, f"Bukti {nomor} tidak utuh ({pesan}); penyerahan ditolak, laporkan ke tim forensik")
+    # LAPSIT terkini ikut di paket: satu serahan berisi laporan untuk dibaca dan bukti untuk diperiksa.
+    lapsit, nama_lapsit = _buat_lapsit(akun, keperluan=f"SERAH_BUKTI {nomor}")
+    with _kunci_state:
+        try:
+            isi = MENARA.rantai.brankas.zip_bukti(nomor, ba, lampiran={nama_lapsit: lapsit})
+        except ValueError as e:
+            raise HTTPException(409, str(e)) from e
+    LOG.catat(akun.nama, "SERAH_BUKTI", {"nomor": nomor, "sha256_paket": hashlib.sha256(isi).hexdigest(),
+                                         "sha256_segel": ba["detail"].get("sha256_segel"),
+                                         "lapsit": nama_lapsit, "sha256_lapsit": hashlib.sha256(lapsit).hexdigest()})
+    return Response(isi, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="BUKTI-{nomor}.zip"'})
+
+
+@app.get("/api/jalan-pintas", dependencies=[Depends(batasi("umum"))])
+def daftar_jalan_pintas(akun: Akun = Depends(butuh_izin("lihat"))) -> list[dict]:
+    return jalan_pintas.daftar()
+
+
+@app.post("/api/jalan-pintas", dependencies=[Depends(batasi("umum"))])
+def coba_jalan_pintas(f: JalanPintasMasuk, akun: Akun = Depends(butuh_izin("lihat"))) -> dict:
+    """v6 Coba Jalan Pintas: percobaan melanggar doktrin di lab sekali pakai (app/jalan_pintas.py). Tidak mengubah
+    keadaan posko dan tidak dicatat di log audit; boleh untuk Pengamat karena tidak ada yang dijalankan di posko."""
+    return jalan_pintas.jalankan(f.percobaan)
+
+
+# v6 Pembagian hak akses: kolom izin DITURUNKAN dari dependency butuh_izin() setiap rute, bukan ditulis tangan, jadi
+# tabel di dasbor tidak bisa berbeda dari yang ditegakkan server. tests/test_hak_peran.py gagal bila satu rute hilang.
+HAK_TINDAKAN = [
+    ("Melihat dasbor, peringatan, dan log audit", "GET", "/api/telemetri"),
+    ("Mencetak LAPSIT", "POST", "/api/lapsit"),
+    ("Coba Jalan Pintas (lab, tanpa efek samping)", "POST", "/api/jalan-pintas"),
+    ("Mengimpor log dan membuka insiden dari temuan", "POST", "/api/insiden/dari-temuan"),
+    ("Mengamankan bukti lalu memutus (Isolasi)", "POST", "/api/soar/jalankan"),
+    ("Isolasi Darurat beralasan", "POST", "/api/soar/darurat"),
+    ("Memulihkan layanan", "POST", "/api/pulihkan"),
+    ("Menerbitkan paket Perketat", "POST", "/api/soar/perketat"),
+    ("Menyerahkan bukti ke satuan atasan", "POST", "/api/bukti/{nomor}/serahkan"),
+    ("Mengekspor Berkas Saksi", "POST", "/api/saksi"),
+    ("Menutup peringatan (triase)", "POST", "/api/peringatan/tutup"),
+    ("Mengelola akun", "POST", "/api/akun"),
+]
+
+
+def _izin_rute(metode: str, jalur: str) -> str | None:
+    for r in app.routes:
+        if getattr(r, "path", None) == jalur and metode in getattr(r, "methods", set()):
+            for d in r.dependant.dependencies:
+                fungsi = d.call
+                if getattr(fungsi, "__qualname__", "") == "butuh_izin.<locals>.gerbang" and fungsi.__closure__:
+                    return fungsi.__closure__[0].cell_contents
+    return None
+
+
+def hak_peran() -> list[dict]:
+    hasil = []
+    for tindakan, metode, jalur in HAK_TINDAKAN:
+        izin = _izin_rute(metode, jalur)
+        hasil.append({"tindakan": tindakan, "rute": f"{metode} {jalur}", "izin": izin,
+                      **{peran: izin in daftar for peran, daftar in PERAN_IZIN.items()}})
+    return hasil
+
+
+@app.get("/api/hak-peran", dependencies=[Depends(batasi("umum"))])
+def daftar_hak_peran(akun: Akun = Depends(butuh_izin("lihat"))) -> list[dict]:
+    return hak_peran()
 
 
 @app.get("/api/audit/verifikasi", dependencies=[Depends(batasi("umum"))])
@@ -1079,18 +1193,25 @@ def ekspor_saksi(akun: Akun = Depends(butuh_izin("ubah"))) -> Response:
                     headers={"Content-Disposition": f'attachment; filename="{nama_berkas}"'})
 
 
-@app.post("/api/lapsit", dependencies=[Depends(batasi("lapsit"))])
-def ekspor_lapsit(akun: Akun = Depends(butuh_izin("lihat"))) -> Response:
+def _buat_lapsit(akun: Akun, keperluan: str = "EKSPOR_LAPSIT") -> tuple[bytes, str]:
+    """LAPSIT PDF dari keadaan saat ini; dicatat di log audit dan membuat titik periksa. Dipakai tombol Ekspor LAPSIT
+    dan paket Serahkan bukti, supaya keduanya selalu sama."""
     with _kunci_state:
         data = [_tampilan(l) for l in LAYANAN.values()]
         rincian = MENARA.rincian_lapsit(LAYANAN)      # antrean SOAR & deteksi diproses dulu
         peringatan = MENARA.peringatan_lapsit(LAYANAN)
-    LOG.catat(akun.nama, "EKSPOR_LAPSIT", {"jumlah_layanan": len(data)})
+    LOG.catat(akun.nama, "EKSPOR_LAPSIT", {"jumlah_layanan": len(data)} | ({"keperluan": keperluan}
+                                                                         if keperluan != "EKSPOR_LAPSIT" else {}))
     titik = TITIK.buat("EKSPOR_LAPSIT")
     with _kunci_state:
         drill = list(DRILL.riwayat)[:3]
     pdf = buat_pdf(data, LOG.verifikasi(), akun.nama, peringatan, rincian, titik=TITIK.ringkasan(titik), drill=drill,
                    peran=akun.peran)
-    nama_berkas = f"LAPSIT-NusantaraShield-{datetime.now(timezone.utc):%Y%m%d-%H%M}.pdf"
+    return pdf, f"LAPSIT-NusantaraShield-{datetime.now(timezone.utc):%Y%m%d-%H%M}.pdf"
+
+
+@app.post("/api/lapsit", dependencies=[Depends(batasi("lapsit"))])
+def ekspor_lapsit(akun: Akun = Depends(butuh_izin("lihat"))) -> Response:
+    pdf, nama_berkas = _buat_lapsit(akun)
     return Response(pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="{nama_berkas}"'})

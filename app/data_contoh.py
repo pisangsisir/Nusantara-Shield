@@ -161,8 +161,7 @@ SKENARIO = {
 # tanda bahaya ~2 hari lebih dulu, lalu cadangan dimatikan sesaat sebelum enkripsi.
 # (Kronologi PDNS menurut BSSN: upaya mematikan Windows Defender 17 Juni 23.15 WIB,
 # aktivitas jahat 20 Juni 00.54.) Alamat IP memakai blok
-# dokumentasi dan sengaja cocok dengan daftar indikator contoh, sehingga
-# juri bisa langsung mengeceknya di tab "Cek indikator".
+# dokumentasi (RFC 5737), jadi tidak menunjuk ke alamat sungguhan mana pun.
 LOG_PERINGATAN = {
     "ransomware": [
         (-2880, "sedang", "Login admin dari alamat tidak biasa 203.0.113.45 (cocok IOC-001)"),
@@ -239,7 +238,7 @@ PLAYBOOK = {
 }
 
 
-# v5.1: label 1–2 kata untuk Action Center (teks panjang tetap ada sebagai tooltip).
+# v5.1: label 1–2 kata untuk Pusat Keputusan (teks panjang tetap ada sebagai tooltip).
 PLAYBOOK_RINGKAS = {
     "ransomware": [ISTILAH["langkah_bukti"], "Isolasi", "Amankan cadangan", ISTILAH["laporan_singkat"], "Jangan bayar",
                    "Pulihkan", "Evaluasi"],

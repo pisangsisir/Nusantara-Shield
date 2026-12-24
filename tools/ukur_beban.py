@@ -82,12 +82,22 @@ async def utama(a) -> None:
             token = (await k.post(dasar + "/api/login", json={"nama": "operator", "sandi": SANDI_OP})).json()["token"]
             h = {"Authorization": f"Bearer {token}"}
             await k.post(dasar + "/api/reset-demo", headers=h, json={})
+        # v6: pembatas laju sejak v5.4.4 dihitung per AKUN (120 permintaan/menit), jadi 300 layar dari satu akun
+        # akan ditolak sebagian. Layar dibagi ke beberapa akun Pengamat (≤ 100 layar per akun), seperti posko
+        # sungguhan yang punya banyak petugas.
+        token_layar = []
+        for j in range(max(1, -(-a.layar // 100))):
+            nama, sandi = f"ukur{j:02d}", f"sandi-ukur-{j:02d}-panjang"
+            async with httpx.AsyncClient(transport=httpx.AsyncHTTPTransport(local_address=f"127.0.1.{j + 2}")) as k:
+                await k.post(dasar + "/api/akun/daftar", json={"nama": nama, "sandi": sandi, "peran": "pengamat"})
+                r = await k.post(dasar + "/api/login", json={"nama": nama, "sandi": sandi})
+                token_layar.append(r.json()["token"])
         alamat = [f"127.0.0.{i}" for i in range(2, 2 + max(1, a.layar // 25 + 1))]
         klien = [httpx.AsyncClient(transport=httpx.AsyncHTTPTransport(local_address=ip),
                                    limits=httpx.Limits(max_connections=None, max_keepalive_connections=None))
                  for ip in alamat]
         bita, henti = [0], asyncio.Event()
-        tugas = [asyncio.create_task(satu_layar(klien[i % len(klien)], dasar, token, bita, henti))
+        tugas = [asyncio.create_task(satu_layar(klien[i % len(klien)], dasar, token_layar[i % len(token_layar)], bita, henti))
                  for i in range(a.layar)]
         await asyncio.sleep(a.panas)
         print(f"# {platform.platform()} · {psutil.cpu_count()} inti · Python {platform.python_version()}")

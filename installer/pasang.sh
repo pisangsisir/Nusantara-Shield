@@ -47,6 +47,8 @@ Pemakaian: sudo sh pasang.sh [pilihan]
   (tanpa pilihan)       verifikasi paket lalu pasang/naikkan versi Nusantara Shield $VERSI
   --uji                 setelah memasang pustaka, jalankan seluruh uji otomatis (pytest) dulu
   --host-diizinkan H    nama host/IP tambahan untuk NS_ALLOWED_HOSTS (hanya saat env pertama dibuat)
+  --kunci-atasan BERKAS kunci publik X25519 satuan atasan (PEM) untuk Brankas Bukti; tanpa kunci ini mode produksi
+                        MENOLAK mengamankan bukti (tidak ada lagi kunci sementara di server)
   --izinkan-turun       izinkan memasang versi yang LEBIH LAMA dari versi aktif
   --tanpa-systemd       pasang berkas saja, tanpa mendaftarkan/menyalakan layanan systemd
   --kembali             kembali ke rilis sebelumnya (tanpa memasang paket ini)
@@ -58,7 +60,7 @@ EOF
 }
 
 # ------------------------------------------------------------------ argumen
-AWALAN=""; TANPA_SYSTEMD=0; TANPA_VENV=0; IZINKAN_TURUN=0; UJI=0; MODE=pasang; HOST_TAMBAHAN=""
+AWALAN=""; TANPA_SYSTEMD=0; TANPA_VENV=0; IZINKAN_TURUN=0; UJI=0; MODE=pasang; HOST_TAMBAHAN=""; KUNCI_ATASAN=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--awalan)          [ $# -ge 2 ] || { bantuan >&2; exit 2; }; AWALAN=$2; shift ;;
@@ -69,6 +71,7 @@ while [ $# -gt 0 ]; do
 		--hapus)           MODE=hapus ;;
 		--kembali)         MODE=kembali ;;
 		--host-diizinkan)  [ $# -ge 2 ] || { bantuan >&2; exit 2; }; HOST_TAMBAHAN=$2; shift ;;
+		--kunci-atasan)    [ $# -ge 2 ] || { bantuan >&2; exit 2; }; KUNCI_ATASAN=$2; shift ;;
 		--bantuan|-h|--help) bantuan; exit 0 ;;
 		*) printf 'Pilihan tidak dikenal: %s\n\n' "$1" >&2; bantuan >&2; exit 2 ;;
 	esac
@@ -404,6 +407,17 @@ else
 	chmod 0750 "$ETC" "$VARLOG"; chmod 0700 "$VARLIB"
 fi
 
+# Kunci publik satuan atasan (Brankas Bukti). Hanya kunci PUBLIK: kunci privatnya tidak pernah menyentuh posko.
+if [ -n "$KUNCI_ATASAN" ]; then
+	[ -f "$KUNCI_ATASAN" ] && [ ! -L "$KUNCI_ATASAN" ] || gagal 14 "--kunci-atasan: $KUNCI_ATASAN bukan berkas biasa"
+	[ "$(wc -c <"$KUNCI_ATASAN")" -le 4096 ] || gagal 14 "--kunci-atasan: berkas terlalu besar untuk kunci publik"
+	head -n 1 "$KUNCI_ATASAN" | grep -qx -- '-----BEGIN PUBLIC KEY-----' \
+		|| gagal 14 "--kunci-atasan: bukan kunci publik PEM (buat dengan: python3 tools/brankas.py buat-kunci)"
+	! grep -q 'PRIVATE KEY' "$KUNCI_ATASAN" || gagal 14 "--kunci-atasan: berkas memuat KUNCI PRIVAT; posko hanya menerima kunci publik"
+	install -m 0644 "$KUNCI_ATASAN" "$ETC/kunci-publik-atasan.pem" || gagal 14 "kunci atasan tidak bisa dipasang"
+	info "Kunci publik satuan atasan dipasang: $ETC/kunci-publik-atasan.pem."
+fi
+
 if [ -f "$ETC/env" ]; then
 	info "$ETC/env sudah ada: dipertahankan apa adanya (kunci audit dan sandi tidak diganti)."
 else
@@ -427,6 +441,15 @@ else
 		echo "NS_ALLOWED_HOSTS=$host"
 		echo "NS_ALLOWED_ORIGINS=$asal"
 		echo "NS_ZONA_WAKTU=WIB"
+		echo "# Brankas Bukti: kunci publik satuan atasan (tools/brankas.py buat-kunci DI SATUAN ATASAN). Mode produksi"
+		echo "# MENOLAK mengamankan bukti tanpa kunci ini; pasang lewat --kunci-atasan, atau salin lalu hapus tanda pagar."
+		if [ -f "$ETC/kunci-publik-atasan.pem" ]; then
+			echo "NS_KUNCI_ATASAN=$ETC/kunci-publik-atasan.pem"
+		else
+			echo "#NS_KUNCI_ATASAN=$ETC/kunci-publik-atasan.pem"
+		fi
+		echo "# Kontak pelapor di LAPSIT (Peraturan BSSN 1/2024 Pasal 15 ayat 4): nama, pangkat, satuan, telepon/surel dinas."
+		echo "#NS_KONTAK_PELAPOR=Lettu Inf Nama · Posko Siber Yon-X · 08xx"
 		echo "NS_DENGAR_ALAMAT=127.0.0.1"
 		echo "NS_DENGAR_PORT=$PORT_BAWAAN"
 	} >"$baru" || gagal 14 "env tidak bisa ditulis"
@@ -485,6 +508,10 @@ if [ -z "$AWALAN" ]; then
   Kembali ke versi lalu  : sudo sh pasang.sh --kembali
   Catatan pemasangan     : $VARLOG/pemasangan.log
 EOF
+	if ! grep -q '^NS_KUNCI_ATASAN=' "$ETC/env" 2>/dev/null; then
+		echo "  PERHATIAN: NS_KUNCI_ATASAN belum dipasang. Mode produksi MENOLAK mengamankan bukti; isolasi standar"
+		echo "             tertahan sampai kunci publik satuan atasan dipasang (sh pasang.sh --kunci-atasan BERKAS)."
+	fi
 	if [ "$TANPA_SYSTEMD" = 1 ]; then
 		echo "  (--tanpa-systemd: layanan TIDAK dinyalakan. Nyalakan: systemctl daemon-reload && systemctl enable --now nusantara-shield)"
 	fi

@@ -11,6 +11,15 @@ from fastapi.testclient import TestClient
 from app import main
 from app.keamanan import KONFIG, PEMBATAS
 
+
+def _perketat(k, h, aset):
+    """v5.5: Perketat menerbitkan paket; aset contoh ditandai TERLAPOR (SIMULASI) lewat alat latihan."""
+    r = k.post("/api/soar/perketat", headers=h, json={"aset_id": aset})
+    if r.status_code == 200:
+        assert k.post(f"/api/pengerasan/{r.json()['paket']['nomor']}/simulasi", headers=h).status_code == 200
+    return r.status_code
+
+
 JAM = {"t": 5000.0}
 
 
@@ -97,9 +106,7 @@ def test_berita_relevan_menaikkan_aset_ke_waspada_sebelum_serangan(klien):
     assert k["cti"]["prediksi"][0]["id"] == "api"
     assert k["versi"] > awal["versi"]
     assert not any(l["insiden"] for l in k["layanan"])  # belum ada serangan sama sekali
-    serangan = {s["id"]: s for s in k["peta"]["serangan"]}
-    assert serangan["cti-CTI-103"]["status"] == "waspada"
-    assert serangan["cti-CTI-103"]["asal"]["id"] == "asia_timur"
+    assert k["cti"]["prediksi"][0]["tingkat"] == "sangat tinggi"   # label heuristik, bukan persen
 
 
 def test_berita_tidak_relevan_hanya_dicatat(klien):
@@ -108,7 +115,6 @@ def test_berita_tidak_relevan_hanya_dicatat(klien):
     k = potret(klien, h)            # (Fase 6: Modbus/502 kini RELEVAN karena ada aset OT genset)
     assert k["cti"]["prediksi"] == []
     assert any("tidak ada aset dengan port 1194" in p["pesan"] for p in k["peristiwa"])
-    assert {s["id"]: s for s in k["peta"]["serangan"]}["cti-CTI-110"]["status"] == "abaikan"
 
 
 def test_berita_memudar_lalu_kedaluwarsa(klien):
@@ -134,7 +140,7 @@ def test_berita_berlapis_menggabungkan_peluang(klien):
 def test_perketat_menurunkan_peluang(klien):
     h = masuk(klien)
     siarkan(klien, h, "CTI-103")
-    assert klien.post("/api/soar/perketat", headers=h, json={"aset_id": "api"}).status_code == 200
+    assert _perketat(klien, h, "api") == 200
     api = simpul(potret(klien, h))["api"]
     assert api["status"] == "normal" and api["prob"] < 30
     assert klien.post("/api/soar/perketat", headers=h, json={"aset_id": "api"}).status_code == 409
@@ -150,11 +156,11 @@ def test_peringatan_dini_terbukti(klien):
 
 
 # ---------- SOAR ----------
-def test_soar_blokir_ip_memutus_kabel_dan_memotong_beban_seketika(klien):
+def test_soar_blokir_ip_memutus_kabel_seketika(klien):
     h = masuk(klien)
     klien.post("/api/simulasi", headers=h, json={"layanan_id": "kesehatan", "skenario": "ddos"})
     majukan(30)
-    assert potret(klien, h)["lalu_lintas"]["beban"] >= 85
+    assert simpul(potret(klien, h))["fw"]["status"] == "kritis"
     # Fase 4: pemutusan tunggal DITOLAK sampai bukti diamankan; sesudahnya langsung boleh (pre-authorized)
     blokir = lambda: klien.post("/api/soar/jalankan", headers=h, json={"layanan_id": "kesehatan", "aksi": "blokir_ip"})
     assert blokir().status_code == 409
@@ -162,10 +168,9 @@ def test_soar_blokir_ip_memutus_kabel_dan_memotong_beban_seketika(klien):
     r = blokir()
     assert r.status_code == 200 and r.json()["ir"]["keparahan"] == "SEV-1"
     k = potret(klien, h)                               # TANPA memajukan jam
-    assert k["lalu_lintas"]["beban"] < 60
     kabel = {(c["dari"], c["ke"]): c["status"] for c in k["topologi"]["kabel"]}
     assert kabel[("ancaman", "internet")] == "putus"
-    assert {s["id"]: s for s in k["peta"]["serangan"]}["ins-198.51.100.23"]["status"] == "diblokir"
+    assert simpul(k)["ancaman"]["status"] == "isolasi"
     assert k["soar"]["mttc"]["kesehatan"]["metode"] == "soar"
     assert blokir().status_code == 409                 # sudah dijalankan
 
@@ -201,17 +206,13 @@ def test_soar_isolasi_bertahap_lalu_pemulihan_lewat_pintu_terpisah(klien):
     assert klien.post("/api/pulihkan", headers=h, json={"layanan_id": "imigrasi"}).status_code == 200
 
 
-# ---------- Peta global ⇄ topologi internal ----------
-def test_peta_global_dan_topologi_selalu_sinkron(klien):
+# ---------- topologi: satu-satunya gambaran jaringan (v6: peta global rekaan dibuang) ----------
+def test_ddos_menandai_gerbang_dan_portal_di_topologi(klien):
     h = masuk(klien)
     klien.post("/api/simulasi", headers=h, json={"layanan_id": "kesehatan", "skenario": "ddos"})
     k = potret(klien, h)
-    assert k["peta"]["markas"]["gerbang"] == simpul(k)["fw"]["status"] == "kritis"
-    assert k["peta"]["markas"]["status"] == "kritis"
-    botnet = [s for s in k["peta"]["serangan"] if s["id"].startswith("bot-")]
-    assert len(botnet) >= 3 and all(s["status"] == "kritis" for s in botnet)
-    dampak = {d["id"]: d["status"] for d in k["peta"]["dampak"]}
-    assert dampak["fw"] == "kritis" and dampak["portal"] == "kritis"
+    assert simpul(k)["fw"]["status"] == "kritis" and simpul(k)["portal"]["status"] == "kritis"
+    assert "peta" not in k and "asal" not in simpul(k)["ancaman"]
 
 
 # ---------- siaran: berita yang terbit di tengah jalan sampai ke layar sebagai tambalan ----------

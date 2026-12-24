@@ -48,11 +48,18 @@ MAKS_PANJANG_BARIS = 4_096      # karakter; baris log asli jauh di bawah ini. Le
 _BULAN = {b: i for i, b in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), 1)}
 _SYSLOG = re.compile(r"^(?P<bln>[A-Z][a-z]{2})\s+(?P<hari>\d{1,2}) (?P<j>\d\d):(?P<m>\d\d):(?P<d>\d\d) \S+ (?P<isi>.*)$")
 _ISO = re.compile(r"^(?P<iso>\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)?) \S+ (?P<isi>.*)$")
+# v6: nama pengguna dikendalikan penyerang (boleh kosong, berspasi, atau berisi " from 10.0.0.1 port 22" palsu). ".*" yang
+# rakus membuat pola mengambil kemunculan " from … port …" TERAKHIR, yaitu bagian yang ditulis sshd sendiri. Ditemukan saat
+# uji pada log publik Loghub (tools/uji_log_publik.py): "Failed password for invalid user  0101 from …" terlewat.
 _SSH_GAGAL = re.compile(r"sshd(?:\[\d+\])?: Failed (?:password|publickey|none|keyboard-interactive/pam) for "
-                        r"(?:invalid user )?\S+ from (?P<ip>[0-9A-Fa-f:.]+) port \d+")
+                        r".* from (?P<ip>[0-9A-Fa-f:.]+) port \d+")
 _SSH_MASUK = re.compile(r"sshd(?:\[\d+\])?: Accepted \S+ for \S+ from (?P<ip>[0-9A-Fa-f:.]+) port \d+")
 # Log firewall: tiap kolom dibaca sebagai pasangan KUNCI=nilai yang berdiri sendiri. Pola lama memakai dua ".*" berturut-turut;
 # satu baris beracun (ribuan "SRC=1 DST=1") membuatnya menelusur ulang ratusan juta kali dan membekukan posko (audit v5.4.1).
+# v6, dari uji log publik Loghub: rsyslog menulis kegagalan kembar sebagai satu baris "message repeated N times: [ … ]".
+# Dibuka menjadi N peristiwa pada waktu baris itu (batas MAKS_ULANG supaya angka raksasa tidak membanjiri mesin).
+_ULANG = re.compile(r"^(?P<prog>sshd(?:\[\d+\])?): message repeated (?P<n>\d{1,6}) times: \[ ?(?P<isi>.{1,2000}?) ?\]\s*$")
+MAKS_ULANG = 1000
 _FW_KOLOM = re.compile(r"(?<!\S)(SRC|DST|DPT)=([0-9A-Fa-f:.]{1,45})(?=\s|$)")
 JENIS_CSV = ("login", "koneksi", "koneksi_ot", "modbus")
 PORT_OT = {502}                                    # Modbus/TCP: koneksi ke aset di port ini = koneksi ke zona kendali
@@ -122,11 +129,14 @@ def _baris_teks(baris: str, tahun: int, aset_ssh: str, port_aset: dict[tuple[str
         t = _waktu_iso(m["iso"]) if m else None
     if not m or t is None:
         return None
-    isi = m["isi"]
+    isi, ulang = m["isi"], 1
+    if (u := _ULANG.match(isi)):          # rsyslog meringkas pesan kembar: "message repeated 5 times: [ Failed … ]"
+        isi, ulang = f"{u['prog']}: {u['isi']}", min(int(u["n"]), MAKS_ULANG)
     for pola, berhasil in ((_SSH_GAGAL, False), (_SSH_MASUK, True)):
         k = pola.search(isi)
         if k and (ip := _ip(k["ip"])):
-            return t, {"jenis": "login", "sumber": ip, "aset": aset_ssh, "berhasil": berhasil}
+            ev = {"jenis": "login", "sumber": ip, "aset": aset_ssh, "berhasil": berhasil}
+            return t, (ev | {"_ulang": ulang} if ulang > 1 else ev)
     kolom: dict[str, str] = {}
     for kunci, nilai in _FW_KOLOM.findall(isi):
         kolom.setdefault(kunci, nilai)                                   # kemunculan pertama yang dipakai
@@ -281,13 +291,15 @@ def baca(isi: str, simpul: list[dict], aset_ssh: str = "ssh", tahun: int | None 
         except csv.Error as e:                                              # sel raksasa, kutip tidak tertutup, dsb.
             raise GalatImpor(f"CSV rusak di sekitar baris {jumlah}: sel terlalu panjang atau tanda kutip tidak tertutup") from e
     else:
-        format_, jumlah = "teks", 0
+        format_, jumlah, baris_dikenali = "teks", 0, 0
         for b in baris:
             if not b.strip():
                 continue
             jumlah += 1
             if (x := _baris_teks(b, tahun, aset_ssh, port_aset)) is not None:
-                hasil.append(x)
+                baris_dikenali += 1
+                n = x[1].pop("_ulang", 1)
+                hasil.extend([(x[0], dict(x[1])) for _ in range(n)] if n > 1 else [x])
         if hasil:
             jenis = {ev["jenis"] for _, ev in hasil}
             format_ = "auth.log (OpenSSH)" if jenis == {"login"} else "firewall (UFW/iptables)" if jenis == {"koneksi"} \
@@ -299,5 +311,28 @@ def baca(isi: str, simpul: list[dict], aset_ssh: str = "ssh", tahun: int | None 
     if len(hasil) > MAKS_PERISTIWA:
         raise GalatImpor(f"Terlalu banyak peristiwa (lebih dari {MAKS_PERISTIWA:,}); pecah berkasnya".replace(",", "."))
     hasil.sort(key=lambda x: x[0])
-    return hasil, {"format": format_, "baris": jumlah, "dikenali": len(hasil), "diabaikan": jumlah - len(hasil),
-                   "rentang_detik": round(hasil[-1][0] - hasil[0][0])}
+    dikenali = baris_dikenali if format_ != "csv" and objek is None else len(hasil)   # baris, bukan peristiwa
+    return hasil, {"format": format_, "baris": jumlah, "dikenali": dikenali, "diabaikan": jumlah - dikenali,
+                   "rentang_detik": round(hasil[-1][0] - hasil[0][0]), "jeda": jeda_tak_wajar([t for t, _ in hasil])}
+
+
+# v6 (tingkat PENGEMBANGAN): log yang biasanya ramai lalu diam lama bisa wajar (malam, server mati), bisa juga tanda log
+# dihapus penyerang (MITRE ATT&CK T1070 Indicator Removal). Jeda ditampilkan sebagai CATATAN untuk dicocokkan dengan log
+# di aset, TIDAK menaikkan WASPADA dan tidak menjadi temuan. Ambang konservatif: pada 2.000 baris log publik Loghub
+# (jeda terpanjang 23 menit) tidak ada jeda yang ditandai.
+JEDA_MIN_DETIK = 1800          # 30 menit
+JEDA_KALI_MEDIAN = 100         # dan 100 kali jarak tengah antarperistiwa
+JEDA_MIN_PERISTIWA = 20        # berkas pendek tidak punya irama yang bisa dibandingkan
+JEDA_MAKS_DILAPORKAN = 5
+
+
+def jeda_tak_wajar(waktu: list[float]) -> list[dict]:
+    if len(waktu) < JEDA_MIN_PERISTIWA:
+        return []
+    jarak = sorted(b - a for a, b in zip(waktu, waktu[1:]))
+    median = jarak[len(jarak) // 2]
+    batas = max(JEDA_MIN_DETIK, JEDA_KALI_MEDIAN * median)
+    hasil = [{"dari": datetime.fromtimestamp(a, timezone.utc).isoformat(timespec="seconds"),
+              "sampai": datetime.fromtimestamp(b, timezone.utc).isoformat(timespec="seconds"),
+              "menit": round((b - a) / 60)} for a, b in zip(waktu, waktu[1:]) if b - a >= batas]
+    return sorted(hasil, key=lambda x: -x["menit"])[:JEDA_MAKS_DILAPORKAN]

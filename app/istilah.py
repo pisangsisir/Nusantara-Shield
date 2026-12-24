@@ -30,7 +30,7 @@ ISTILAH: dict = {
     "peran_pengamat": "Pengamat",
     "tim_insiden": "TTIS Satuan",              # Tim Tanggap Insiden Siber (Perpres 82/2022)
 
-    # --- laporan otomatis ke manajemen (Automated IR Blast) ------------------------------
+    # --- laporan otomatis ke manajemen (pemberitahuan insiden) ------------------------------
     "laporan": "Laporan Situasi (LAPSIT)",  # nama lengkap laporan
     "laporan_singkat": "IR",               # dipakai di chip log dan prefiks nomor (IR-2026-001)
 
@@ -42,19 +42,17 @@ ISTILAH: dict = {
          "nama": "Mayor Hendra Wijaya (fiktif)"},
     ],
 
-    # --- jabatan PIC teknis cabang (Quick Call) -----------------------------------------
+    # --- jabatan PIC teknis cabang (kontak koordinasi, ditampilkan di laci aset) -----------------------------------------
     "pic_cabang_utama": "Perwira Siber Markas",
     "pic_cabang": "Perwira Siber Satuan",
     "pic_basis_data": "Operator Basis Data",
 
-    # --- label tombol & status di Action Center ----------------------------------------
+    # --- label tombol & status di Pusat Keputusan ----------------------------------------
     "tombol_isolasi": "⚡ EKSEKUSI ISOLASI",
     "tombol_isolasi_tahan": "tahan 0,6 detik untuk mengeksekusi",
     "tombol_pulihkan": "♻ PULIHKAN",
     "tombol_tutup": "Tutup insiden",
-    "tombol_hubungi": "📞 HUBUNGI PERWIRA SATUAN",
     "status_terisolasi": "✓ TERISOLASI",
-    "quick_call": "Quick Call",
 
     # --- Fase 4: rantai bukti forensik & isolasi darurat ---------------------------------
     "langkah_bukti": "Amankan bukti",
@@ -63,14 +61,12 @@ ISTILAH: dict = {
     "tombol_amankan_bukti": "🔒 AMANKAN BUKTI SEKARANG",
     "tombol_darurat": "⚠ ISOLASI DARURAT",
     "tombol_darurat_tahan": "tahan 1,5 detik · tanpa bukti · alasan dicatat permanen",
-    "pesan_jangan_restart": "sistem sedang diisolasi {tim}, jangan di-restart",
 
     # --- triase peringatan: penutupan oleh Operator (tercatat di Buku Rantai Bukti) ----------
     # Penyebutan pertama di dokumen: "Positif Palsu (False Positive)"; label UI dan log: istilah asingnya saja.
     "tutup_selesai": "Selesai ditangani",
     "tutup_fp": "False Positive",
     "tombol_tutup_peringatan": "Tutup peringatan",
-    "kesiapan": "Kesiapan Siber",
     # cyber drill untuk Operator (app/drill.py); dasar: Perpres 82/2022 Pasal 15 (simulasi tanggap insiden)
     "drill": "Drill Kesiapan",
 
@@ -95,6 +91,3 @@ def kepada_manajemen() -> str:
     """'Dansat & Kasi Siber' — dipakai di teks playbook dan log."""
     return " & ".join(nama_manajemen())
 
-
-def pesan_jangan_restart() -> str:
-    return ISTILAH["pesan_jangan_restart"].format(tim=ISTILAH["tim_insiden"])

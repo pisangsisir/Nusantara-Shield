@@ -6,25 +6,25 @@ import pytest
 os.environ["NS_OPERATOR_PASSWORD"] = "sandi-operator-uji-123"
 os.environ["NS_VIEWER_PASSWORD"] = "sandi-pengamat-uji-123"
 os.environ.pop("NS_AUDIT_KEY", None)  # log audit di memori saja selama uji
-for _env in ("NS_AKUN_FILE", "NS_KODE_OPERATOR"):
+for _env in ("NS_AKUN_FILE", "NS_KODE_OPERATOR", "NS_PENGERASAN_FILE", "NS_MODE", "NS_KUNCI_ATASAN"):
     os.environ.pop(_env, None)       # akun terdaftar di memori saja; pendaftaran operator tertutup
 
 # Fase 5 (audit #6): judul kelompok uji dicetak setiap kali pytest pindah ke berkas uji berikutnya,
 # supaya terminal menjelaskan BAGIAN APA dari sistem yang sedang diperiksa.
 KELOMPOK = {
-    "test_keamanan.py": "Keamanan & akses: login, peran, batas laju, header, batas ukuran kiriman, log audit",
+    "test_keamanan.py": "Keamanan & akses: login, peran, batas laju, header, batas ukuran kiriman, log audit, PBKDF2, wajib HTTPS",
     "test_akun.py": "Manajemen akun: pendaftaran pengamat/operator, dasbor akun operator",
-    "test_telemetri.py": "Telemetri & siaran: panel bergerak, dapur tunggal, tambalan delta",
-    "test_cti_soar.py": "Intelijen ancaman (CTI) & SOAR: prediksi, pengerasan, isolasi, peta",
-    "test_komando.py": "Rantai komando & laporan: isolasi pre-authorized, LAPSIT, Quick Call",
+    "test_telemetri.py": "Telemetri & siaran: postur dan topologi, dapur tunggal, tambalan delta",
+    "test_cti_soar.py": "Intelijen ancaman (CTI) & SOAR: peringatan dini, pengerasan, isolasi, topologi",
+    "test_komando.py": "Rantai komando & laporan: isolasi pre-authorized, LAPSIT, kontak PIC",
     "test_rantai_bukti.py": "Rantai bukti forensik: bukti sebelum isolasi, isolasi darurat, cocok hash",
     "test_istilah.py": "Kamus istilah: tidak ada label yang tertanam di luar app/istilah.py",
     "test_ot.py": "Sinergi IT/OT: kabar Modbus menaikkan pengendali genset ke WASPADA",
     "test_ai.py": "AI lokal: deteksi anomali Isolation Forest, luring, dengan alasan yang bisa dibaca",
     "test_paket_luring.py": "Paket pasang luring: sidik jari SHA-256, pemasangan tanpa internet",
-    "test_triase_kesiapan.py": "Triase & Kesiapan Siber: penutupan peringatan beralasan, nilai A–E terbuka",
+    "test_triase.py": "Triase peringatan: penutupan beralasan, tingkat risiko heuristik, tanpa nilai huruf",
     "test_deteksi.py": "Mesin Deteksi Aturan: login gagal berulang, login tembus, pemindaian port (ambang terbuka)",
-    "test_linimasa.py": "Linimasa 60 menit (data latihan), pita anomali AI per aset, KPI MTTC dan insiden",
+    "test_kpi_posko.py": "KPI posko dan pemangkasan v6: MTTC dan insiden dari kejadian nyata, tanpa angka rekaan",
     "test_impor_log.py": "Impor log luring: auth.log, firewall, CSV, Wazuh alerts.json, Suricata eve.json; aturan sama, dua kunci utuh",
     "test_ot_mitre_lapsit.py": "Aturan OT, label MITRE ATT&CK, label sumber data, dan pengesahan dua tanda tangan LAPSIT",
     "test_verifikasi_audit.py": "Verifikasi audit tanpa server: CLI mandiri menghitung ulang rantai HMAC log audit dan buku bukti",
@@ -35,9 +35,14 @@ KELOMPOK = {
     "test_tahan.py": "Tahan dijaga server: token sekali pakai, batas 0,6 / 1,5 detik, semua jalur pemutus",
     "test_insiden_temuan.py": "Insiden dari temuan log asli: keputusan Operator, aset dan kronologi dari temuan, doktrin sama",
     "test_tindak_lanjut.py": "Tindak lanjut LAPSIT: aturan tetap, berdasar data, saran bukan perintah, bukti dulu",
+    "test_jalan_pintas.py": "Coba Jalan Pintas: lima jalan pintas ditolak kode penegak di lab, posko tidak berubah",
+    "test_hak_peran.py": "Pembagian hak akses: tabel diturunkan dari rute, Pengamat ditolak 403 di server",
+    "test_pelaporan_bssn.py": "Pelaporan ke CSIRT: isi wajib dan tenggat Peraturan BSSN 1/2024, bukti Pasal 18",
     "test_latihan_terpisah.py": "Latihan terpisah dari operasi: reset dan mesin waktu tidak menghapus kejadian sungguhan",
     "test_akun_terkendali.py": "Akun terkendali: kunci per akun, log tidak bisa dibanjiri, jatah laju per akun, Operator lahir dari administrator",
     "test_bukti_terbuka.py": "Batasan dan bukti uji: setiap janji di docs/04 menunjuk kode dan uji yang benar-benar ada",
+    "test_brankas.py": "Brankas Bukti: terenkripsi ke kunci satuan atasan (wajib di produksi), tulis-sekali, disk dikeraskan, bukti asli",
+    "test_pengerasan.py": "Pengerasan nyata: paket per aset, diterapkan admin, bobot turun hanya setelah TERLAPOR, kedaluwarsa 7 hari",
     "test_drill.py": "Drill kesiapan: log cerita sintetis lewat aturan yang sama, nilai dari jejak tercatat",
 }
 _berkas_terakhir = {"nama": None}
@@ -68,18 +73,20 @@ def pytest_runtest_logstart(nodeid, location):
 # (kamus istilah, versi, telemetri) dipisah supaya tidak menggelembungkan angka doktrin.
 DOKTRIN = [
     ("Tangkal lebih dulu: peringatan dini beralasan", ["test_ai.py", "test_deteksi.py", "test_ot.py", "test_cti_soar.py",
-                                                       "test_triase_kesiapan.py", "test_impor_log.py", "test_ot_mitre_lapsit.py"]),
+                                                       "test_triase.py", "test_impor_log.py", "test_ot_mitre_lapsit.py",
+                                                       "test_pengerasan.py"]),
     ("Manusia memutuskan: peran, tombol ditahan, mesin tidak mengeksekusi", ["test_keamanan.py", "test_akun.py", "test_komando.py",
                                                                               "test_drill.py", "test_tahan.py",
-                                                                              "test_insiden_temuan.py", "test_tindak_lanjut.py",
+                                                                              "test_insiden_temuan.py", "test_tindak_lanjut.py", "test_hak_peran.py",
                                                                               "test_latihan_terpisah.py",
                                                                               "test_akun_terkendali.py"]),
-    ("Bukti dulu, baru putus: tanpa bukti ditolak sistem", ["test_rantai_bukti.py"]),
+    ("Bukti dulu, baru putus: tanpa bukti ditolak sistem", ["test_rantai_bukti.py", "test_brankas.py",
+                                                               "test_pelaporan_bssn.py", "test_jalan_pintas.py"]),
     ("Jejak tidak bisa ditulis ulang: HMAC + titik periksa Ed25519", ["test_verifikasi_audit.py", "test_titik_periksa.py",
                                                                    "test_saksi.py"]),
     ("Luring dan paket tepercaya: sidik jari, tanda tangan", ["test_paket_luring.py", "test_paket_ubuntu.py"]),
-    ("Pendukung (bukan doktrin): istilah, versi, siaran, linimasa", ["test_istilah.py", "test_versi.py", "test_telemetri.py",
-                                                                     "test_linimasa.py", "test_bukti_terbuka.py"]),
+    ("Pendukung (bukan doktrin): istilah, versi, siaran, KPI posko", ["test_istilah.py", "test_versi.py", "test_telemetri.py",
+                                                                     "test_kpi_posko.py", "test_bukti_terbuka.py"]),
 ]
 
 

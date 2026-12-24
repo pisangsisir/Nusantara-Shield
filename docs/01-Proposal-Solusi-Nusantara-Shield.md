@@ -1,4 +1,4 @@
-# Proposal Solusi — Nusantara Shield v5.4.4
+# Proposal Solusi — Nusantara Shield v6.0.0
 
 **Posko Pertahanan Siber Luring: Peringatan Dini, Isolasi Cepat, dan Rantai Bukti Forensik**
 
@@ -7,14 +7,14 @@
 | **Kompetisi** | Kartika Cyber Hackathon 2026 · Pusat Siber Angkatan Darat (Pussiberad) × CODEPOLITAN |
 | **Kategori** | 02 · **Penangkalan (_Defensive Shield_)** — *Threat Intelligence Platform* dan *Automated Incident Response* |
 | **Tim** | Muhammad Isa Ananta · Hasan Basri · Melia Fajar Hasanah |
-| **Status purwarupa** | **Berfungsi penuh** · 517 uji otomatis lulus · AI deteksi anomali dan aturan deteksi berjalan lokal · luring tanpa internet |
+| **Status purwarupa** | **Alur inti berfungsi** (impor log asli, bukti → isolasi → LAPSIT, Brankas Bukti, pengerasan Linux); sensor jaringan dan perintah ke perangkat masih simulasi · 567 uji otomatis · luring tanpa internet |
 | **Tanggal** | 27 Oktober 2026 |
 
 ---
 
 ## 1. Ringkasan Eksekutif
 
-> ### Nusantara Shield: perisai pertahanan (_Defensive Shield_) luring yang **mendeteksi**, **mencegah**, dan **membantu merespons** serangan siber: memperingatkan lebih dulu, memutus dalam 1,2 detik, dan tidak pernah menghapus barang bukti.
+> ### Nusantara Shield: perisai pertahanan (_Defensive Shield_) luring yang **mendeteksi**, **mencegah**, dan **membantu merespons** serangan siber: memperingatkan lebih dulu, menyegel bukti sebelum memutus, dan tidak pernah menghapus barang bukti.
 
 > **Serangan siber tidak menunggu rapat staf.** _Ransomware_ mengenkripsi satu _server_ per menit, sementara posko siber masih memilah ratusan peringatan, menunggu izin berjenjang, dan menyusun laporan dengan tangan. Saat jaringan akhirnya diputus atau dipulihkan, jejak penyerang sering sudah terhapus.
 
@@ -22,13 +22,13 @@
 
 Nusantara Shield bekerja dalam **dua lapis**:
 
-1. **Lapis pertama: deteksi dan tangkal lebih dulu.** Kabar ancaman (CTI), AI lokal, dan aturan deteksi (_login_ gagal berulang, pemindaian _port_) menaikkan aset IT maupun OT yang berisiko ke **WASPADA** sebelum diserang. Satu klik **Perketat** menurunkan paparannya. Contoh terukur: kabar celah Modbus menaikkan pengendali genset ke peluang ≈66%, dan Perketat menurunkannya ke ≈20%.
+1. **Lapis pertama: deteksi dan tangkal lebih dulu.** Kabar ancaman (CTI), AI lokal, dan aturan deteksi (_login_ gagal berulang, pemindaian _port_) menaikkan aset IT maupun OT yang berisiko ke **WASPADA** sebelum diserang. **Perketat** menerbitkan paket pengerasan nyata untuk aset itu; bobot paparannya baru dikurangi setelah laporan periksa dari aset itu **TERLAPOR** (laporan mandiri aset, berlaku 7 hari). Contoh: kabar celah Modbus menaikkan pengendali genset ke tingkat risiko **tinggi**, dan setelah laporan jalurnya tertutup diterima tingkatnya turun ke **rendah**. Tingkat ini bobot heuristik dengan rumus terbuka, bukan peluang terukur.
 2. **Lapis kedua: bila ancaman tetap tembus, bukti dulu, baru putus.** Begitu Operator memutuskan, _server_ menjalankan alur baku di bawah dalam urutan yang tidak bisa dilompati.
 
 > **Dua kunci konfirmasi sebelum jaringan diputus.** Kunci pertama dipegang mesin: kabar ancaman (CTI) dicocokkan dengan aset satuan, AI lokal menilai lalu lintasnya, dan aturan deteksi menghitung peristiwa _login_ serta koneksi masuk, tetapi hasilnya hanya menaikkan status ke WASPADA. Kunci kedua dipegang manusia: hanya akun Operator yang dapat memerintahkan isolasi, dengan menahan tombol 0,6 detik; permintaan dari akun Pengamat ditolak _server_. **Tidak ada satu sinyal pun yang memutus jaringan vital secara otomatis penuh (_autonomous_) tanpa keputusan akhir manusia.**
 
 <div class="ilustrasi" id="ilustrasi-alur">
-<svg viewBox="0 0 1000 190" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alur baku Nusantara Shield: amankan bukti, isolasi IT dan OT, laporkan, pulihkan; urutan dikunci server"><rect width="1000" height="190" rx="10" fill="#0d1729"/><text x="24" y="30" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" font-weight="700" letter-spacing="2" fill="#3ef0a1">ALUR BAKU · DIKUNCI DI SERVER</text><text x="976" y="30" text-anchor="end" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#8798b1">Operator cukup menahan satu tombol 0,6 detik</text><rect x="24" y="50" width="220" height="96" rx="9" fill="#111d33" stroke="#7aa2d6" stroke-width="2"/><text x="40" y="78" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#7aa2d6">01</text><text x="70" y="78" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="700" fill="#ffffff">AMANKAN BUKTI</text><text x="40" y="106" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">Memori, log, trafik</text><text x="40" y="126" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">disegel SHA-256</text><path d="M248 98 L270 98" stroke="#8798b1" stroke-width="2"/><path d="M270 92 L276 98 L270 104 Z" fill="#8798b1"/><rect x="274" y="50" width="220" height="96" rx="9" fill="#111d33" stroke="#ff5c74" stroke-width="2"/><text x="290" y="78" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#ff5c74">02</text><text x="320" y="78" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="700" fill="#ffffff">ISOLASI IT · OT</text><text x="290" y="106" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">≈1,2 dtk sejak keputusan Operator</text><text x="290" y="126" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">genset tetap menyala</text><path d="M498 98 L520 98" stroke="#8798b1" stroke-width="2"/><path d="M520 92 L526 98 L520 104 Z" fill="#8798b1"/><rect x="524" y="50" width="220" height="96" rx="9" fill="#111d33" stroke="#f5c451" stroke-width="2"/><text x="540" y="78" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#f5c451">03</text><text x="570" y="78" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="700" fill="#ffffff">LAPORKAN</text><text x="540" y="106" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">LAPSIT otomatis</text><text x="540" y="126" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">ke pimpinan</text><path d="M748 98 L770 98" stroke="#8798b1" stroke-width="2"/><path d="M770 92 L776 98 L770 104 Z" fill="#8798b1"/><rect x="774" y="50" width="220" height="96" rx="9" fill="#111d33" stroke="#3ef0a1" stroke-width="2"/><text x="790" y="78" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#3ef0a1">04</text><text x="820" y="78" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="700" fill="#ffffff">PULIHKAN</text><text x="790" y="106" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">Terkunci sampai</text><text x="790" y="126" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2"><tspan font-style="italic">hash</tspan> cocok ulang</text><rect x="24" y="160" width="952" height="0" /><text x="24" y="172" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12.5" fill="#ff8a9c">✕ Isolasi tanpa bukti atau pemulihan sebelum <tspan font-style="italic">hash</tspan> cocok: ditolak <tspan font-style="italic">server</tspan> (409). Setiap langkah tercatat di buku berantai HMAC.</text></svg>
+<svg viewBox="0 0 1000 190" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Alur baku Nusantara Shield: amankan bukti, isolasi IT dan OT, laporkan, pulihkan; urutan dikunci server"><rect width="1000" height="190" rx="10" fill="#0d1729"/><text x="24" y="30" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" font-weight="700" letter-spacing="2" fill="#3ef0a1">ALUR BAKU · DIKUNCI DI SERVER</text><text x="976" y="30" text-anchor="end" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12" fill="#8798b1">Operator cukup menahan satu tombol 0,6 detik</text><rect x="24" y="50" width="220" height="96" rx="9" fill="#111d33" stroke="#7aa2d6" stroke-width="2"/><text x="40" y="78" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#7aa2d6">01</text><text x="70" y="78" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="700" fill="#ffffff">AMANKAN BUKTI</text><text x="40" y="106" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">Memori, log, trafik</text><text x="40" y="126" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">disegel SHA-256</text><path d="M248 98 L270 98" stroke="#8798b1" stroke-width="2"/><path d="M270 92 L276 98 L270 104 Z" fill="#8798b1"/><rect x="274" y="50" width="220" height="96" rx="9" fill="#111d33" stroke="#ff5c74" stroke-width="2"/><text x="290" y="78" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#ff5c74">02</text><text x="320" y="78" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="700" fill="#ffffff">ISOLASI IT · OT</text><text x="290" y="106" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">jeda terprogram 1,2 dtk</text><text x="290" y="126" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">genset tetap menyala</text><path d="M498 98 L520 98" stroke="#8798b1" stroke-width="2"/><path d="M520 92 L526 98 L520 104 Z" fill="#8798b1"/><rect x="524" y="50" width="220" height="96" rx="9" fill="#111d33" stroke="#f5c451" stroke-width="2"/><text x="540" y="78" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#f5c451">03</text><text x="570" y="78" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="700" fill="#ffffff">LAPORKAN</text><text x="540" y="106" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">LAPSIT otomatis</text><text x="540" y="126" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">ke pimpinan</text><path d="M748 98 L770 98" stroke="#8798b1" stroke-width="2"/><path d="M770 92 L776 98 L770 104 Z" fill="#8798b1"/><rect x="774" y="50" width="220" height="96" rx="9" fill="#111d33" stroke="#3ef0a1" stroke-width="2"/><text x="790" y="78" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" font-weight="700" fill="#3ef0a1">04</text><text x="820" y="78" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="15" font-weight="700" fill="#ffffff">PULIHKAN</text><text x="790" y="106" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2">Terkunci sampai</text><text x="790" y="126" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="13" fill="#d7e3f2"><tspan font-style="italic">hash</tspan> cocok ulang</text><rect x="24" y="160" width="952" height="0" /><text x="24" y="172" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="12.5" fill="#ff8a9c">✕ Isolasi tanpa bukti atau pemulihan sebelum <tspan font-style="italic">hash</tspan> cocok: ditolak <tspan font-style="italic">server</tspan> (409). Setiap langkah tercatat di buku berantai HMAC.</text></svg>
 <p class="keterangan"><em>Alur baku Nusantara Shield. Begitu Operator memutuskan, server menjalankan empat langkah ini dalam urutan yang tidak bisa dilompati.</em></p>
 </div>
 
@@ -42,15 +42,16 @@ Setiap langkah tercatat permanen dalam buku berantai Hash-based Message Authenti
 
 | Indikator (terukur pada purwarupa) | Hasil |
 | --- | --- |
-| Peringatan dini: peluang serangan genset setelah kabar celah Modbus, sebelum dan sesudah Perketat (belum ada serangan) | **≈66% → ≈20%** |
-| Waktu dari keputusan Operator sampai jalur pertama terputus, bukti sudah aman | **≈1,2 detik** |
+| Peringatan dini: tingkat risiko genset setelah kabar celah Modbus, sebelum dan sesudah Perketat (belum ada serangan; bobot heuristik, bukan peluang terukur) | **tinggi → rendah** |
+| Jeda terprogram dari keputusan Operator sampai perintah putus pertama, bukti sudah tersegel (perintah ke perangkat: simulasi) | **1,2 detik** (konstanta, bukan hasil ukur) |
 | Deteksi _login_ gagal berulang dari satu alamat (ambang terbuka di kode, dikunci uji) | **8 kali dalam 60 detik** |
-| Beban Central Processing Unit (CPU) _server_ untuk **300 layar** pemantau serentak, versi akhir | **≈1,5%** siaga · **≈1,7%** saat serangan |
+| Beban Central Processing Unit (CPU) _server_ untuk **300 layar** pemantau serentak, v6.0.0 (diukur 16 Nov 2026) | **1,2%** siaga · **1,37%** saat serangan |
 | Lalu lintas jaringan ke 300 layar saat serangan intensif, berkat siaran ralat (uji beban 17 Okt 2026) | **−80%** (8,4 → 1,7 MB/s) |
 | Waktu AI lokal menilai lalu lintas 9 aset (_Isolation Forest_, tanpa internet) | **≈10 milidetik** |
-| Perilaku sistem yang dikunci uji otomatis | **517 uji** |
+| Perilaku sistem yang dikunci uji otomatis | **567 uji** |
+| Aturan *login* gagal pada 2.000 baris log SSH **publik** (Loghub): alamat yang mencapai ambang dan ditemukan mesin | **5 dari 5**, 0 berlebih (16 Nov 2026) |
 
-<p class="sumber-kecil">Angka CPU diukur ulang 26 Okt 2026 dengan tools/ukur_beban.py (Linux 2 inti, 300 siaran SSE sungguhan). Angka 2,8% pada versi dokumen sebelumnya diukur dengan alat dan mesin lain, sehingga tidak dibandingkan langsung. Asal setiap angka dan pemetaan ke lima kriteria penilaian ada di §7.</p>
+<p class="sumber-kecil">Angka CPU diukur ulang 16 Nov 2026 dengan tools/ukur_beban.py (Linux 2 inti, 300 siaran SSE sungguhan dibagi ke 3 akun Pengamat). Dengan alat dan mesin yang sama, v5.5.0 memakai 1,38% dan 1,60%; lalu lintas siaran v6 turun dari 0,27 ke 0,09 MB/detik karena angka beban rekaan tidak lagi disiarkan. Angka 1,5% pada versi dokumen sebelumnya diukur 26 Okt 2026 pada kode lama dengan satu akun. Asal setiap angka dan pemetaan ke lima kriteria penilaian ada di §7.</p>
 
 > **Banyak sistem pertahanan berhenti di alarm.** Nusantara Shield berlanjut sampai bukti tersegel, jalur terputus, dan LAPSIT terbit, dalam satu alur yang dikunci _server_ setelah satu keputusan Operator, dan semuanya berjalan tanpa internet.
 
@@ -155,9 +156,10 @@ Rumah sakit adalah arena tempat konvergensi Information Technology (IT) dan OT p
 ### 2.3 Jawaban Nusantara Shield
 
 - **Deteksi dari peristiwa mentah.** Aturan deteksi di _server_ menghitung peristiwa _login_ dan koneksi masuk: **8 _login_ gagal dari satu alamat dalam 60 detik**, _login_ berhasil sesudah rentetan itu, atau **15 kombinasi aset:_port_ berbeda dalam 10 detik** (pemindaian _port_). Ambangnya tertulis terbuka di kode dan dikunci uji. Hasilnya hanya menaikkan aset ke WASPADA.
-- **Amati lebih awal, IT maupun OT.** Kabar ancaman dikorelasikan dengan inventaris aset. Kabar celah protokol industri Modbus langsung menaikkan **pengendali genset** ke WASPADA (≈66%) sebelum ada serangan, dan satu klik **Perketat** menurunkannya. **AI lokal** (_Isolation Forest_) juga menilai lalu lintas tiap aset; lalu lintas Modbus tak wajar menaikkan genset ke WASPADA **tanpa menunggu kabar ancaman**, lengkap dengan alasannya.
-- **Bukti dulu, baru putus: IT dan OT.** Bukti disegel dengan sidik jari Secure Hash Algorithm 256-bit (SHA-256), lalu **≈1,2 detik** kemudian aset IT diisolasi. Untuk OT, perintah ke sakelar terkelola memutus **jalur kantor → zona kendali**, sehingga peretasan tidak menjalar ke infrastruktur fisik. Genset **tidak dimatikan**, tetapi beralih ke kendali lokal (NIST SP 800-82). Pemutusan tanpa bukti ditolak _server_.
+- **Amati lebih awal, IT maupun OT.** Kabar ancaman dikorelasikan dengan inventaris aset. Kabar celah protokol industri Modbus langsung menaikkan **pengendali genset** ke WASPADA (tingkat **tinggi**) sebelum ada serangan, dan **Perketat** menerbitkan paket penutupan jalurnya di gerbang (pengendali tidak pernah diubah); tingkatnya turun setelah laporan jalur tertutup diterima. **AI lokal** (_Isolation Forest_) juga menilai pola tiap aset; pola Modbus tak wajar menaikkan genset ke WASPADA **tanpa menunggu kabar ancaman**, lengkap dengan alasannya. **Batas yang jujur:** di purwarupa, pola yang dinilai AI adalah **data latihan**; AI belum membaca ciri dari log asli.
+- **Bukti dulu, baru putus: IT dan OT.** Bukti disegel dengan sidik jari Secure Hash Algorithm 256-bit (SHA-256), lalu setelah **jeda terprogram 1,2 detik** perintah isolasi aset IT dijalankan (perintah ke perangkat: simulasi). Untuk OT, perintah ke sakelar terkelola memutus **jalur kantor → zona kendali**, sehingga peretasan tidak menjalar ke infrastruktur fisik. Genset **tidak dimatikan**, tetapi beralih ke kendali lokal (NIST SP 800-82). Pemutusan tanpa bukti ditolak _server_. Urutan ini bukan selera tim: **Peraturan BSSN Nomor 1 Tahun 2024 tentang Pengelolaan Insiden Siber, Pasal 18 ayat (6) huruf b**, mewajibkan Tim Tanggap Insiden Siber mengumpulkan dan memelihara bukti insiden. Nusantara Shield membuat kewajiban itu tidak bisa terlewat di menit paling genting.
 - **Pemulihan tidak menghapus jejak.** Tombol Pulihkan terkunci sampai sidik jari SHA-256 bukti **dicocokkan ulang**.
+- **Laporan yang memenuhi aturan.** LAPSIT memuat bagian **Pelaporan ke CSIRT** yang memeriksa isi wajib Pasal 15 ayat (4) Peraturan BSSN 1/2024 (kontak pelapor, deskripsi, kronologi, dampak) dan menghitung tenggat **1 x 24 jam** Pasal 15 ayat (5) untuk insiden pada Infrastruktur Informasi Vital.
 - **Tidak menggantungkan pertahanan pada pusat data di luar kendali satuan.** Saat PDNS lumpuh, layanan banyak instansi yang dititipkan di sana ikut berhenti, dan hanya sekitar 2% data yang punya cadangan. Pelajarannya: inti pertahanan satuan (deteksi, keputusan isolasi, bukti, dan laporan) harus tetap berjalan di _server_ posko sendiri, tanpa awan dan tanpa internet (lihat 5.1).
 - **Batas yang jujur:** di purwarupa, rumah sakit dan genset adalah data contoh, dan perintah ke sakelar masih berupa **simulasi webhook**. Sensor protokol industri dan sambungan ke sakelar fisik adalah peta jalan.
 
@@ -184,64 +186,12 @@ Kelemahan keempat muncul dari dua sumber. Diskusi komunitas peserta (November 20
 
 ### 3.1 Cara Kerja dalam Siklus OODA
 
-<div class="ilustrasi" id="ilustrasi-radar" style="max-width:72%;margin-left:auto;margin-right:auto">
-<svg viewBox="0 0 500 300" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustrasi Radar Anomali: jarak dari pusat menunjukkan zona jaringan, warna menunjukkan tingkat keparahan" style="font-family:ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">
-  <defs>
-    <radialGradient id="rdBg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#13284a"/><stop offset="1" stop-color="#0b1a33"/></radialGradient>
-    <linearGradient id="rdSapu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#10b981" stop-opacity="0"/><stop offset="1" stop-color="#10b981" stop-opacity=".38"/></linearGradient>
-    <pattern id="rdGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#64748b" stroke-opacity=".14" stroke-width="1"/></pattern>
-  </defs>
-  <rect width="500" height="300" rx="10" fill="#0b1a33"/>
-  <rect width="500" height="300" rx="10" fill="url(#rdGrid)"/>
-  <!-- zona: luar gerbang / DMZ / internal -->
-  <circle cx="150" cy="150" r="126" fill="url(#rdBg)" stroke="#94a3b8" stroke-opacity=".7"/>
-  <circle cx="150" cy="150" r="126" fill="#dc2626" fill-opacity=".05"/>
-  <circle cx="150" cy="150" r="84" fill="#f59e0b" fill-opacity=".05" stroke="#94a3b8" stroke-opacity=".55"/>
-  <circle cx="150" cy="150" r="42" fill="#10b981" fill-opacity=".07" stroke="#94a3b8" stroke-opacity=".55"/>
-  <line x1="276.0" y1="150.0" x2="269.0" y2="150.0" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="274.1" y1="171.9" x2="270.6" y2="171.3" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="268.4" y1="193.1" x2="265.1" y2="191.9" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="259.1" y1="213.0" x2="253.1" y2="209.5" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="246.5" y1="231.0" x2="243.8" y2="228.7" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="231.0" y1="246.5" x2="228.7" y2="243.8" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="213.0" y1="259.1" x2="209.5" y2="253.1" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="193.1" y1="268.4" x2="191.9" y2="265.1" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="171.9" y1="274.1" x2="171.3" y2="270.6" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="150.0" y1="276.0" x2="150.0" y2="269.0" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="128.1" y1="274.1" x2="128.7" y2="270.6" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="106.9" y1="268.4" x2="108.1" y2="265.1" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="87.0" y1="259.1" x2="90.5" y2="253.1" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="69.0" y1="246.5" x2="71.3" y2="243.8" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="53.5" y1="231.0" x2="56.2" y2="228.7" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="40.9" y1="213.0" x2="46.9" y2="209.5" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="31.6" y1="193.1" x2="34.9" y2="191.9" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="25.9" y1="171.9" x2="29.4" y2="171.3" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="24.0" y1="150.0" x2="31.0" y2="150.0" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="25.9" y1="128.1" x2="29.4" y2="128.7" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="31.6" y1="106.9" x2="34.9" y2="108.1" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="40.9" y1="87.0" x2="46.9" y2="90.5" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="53.5" y1="69.0" x2="56.2" y2="71.3" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="69.0" y1="53.5" x2="71.3" y2="56.2" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="87.0" y1="40.9" x2="90.5" y2="46.9" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="106.9" y1="31.6" x2="108.1" y2="34.9" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="128.1" y1="25.9" x2="128.7" y2="29.4" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="150.0" y1="24.0" x2="150.0" y2="31.0" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="171.9" y1="25.9" x2="171.3" y2="29.4" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="193.1" y1="31.6" x2="191.9" y2="34.9" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="213.0" y1="40.9" x2="209.5" y2="46.9" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="231.0" y1="53.5" x2="228.7" y2="56.2" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="246.5" y1="69.0" x2="243.8" y2="71.3" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="259.1" y1="87.0" x2="253.1" y2="90.5" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="268.4" y1="106.9" x2="265.1" y2="108.1" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/><line x1="274.1" y1="128.1" x2="270.6" y2="128.7" stroke="#94a3b8" stroke-opacity=".55" stroke-width="1"/>
-  <!-- garis bidik (crosshair) -->
-  <g stroke="#94a3b8" stroke-opacity=".35" stroke-width="1"><line x1="16" y1="150" x2="284" y2="150"/><line x1="150" y1="16" x2="150" y2="284"/></g>
-  <g stroke="#10b981" stroke-width="1.6" fill="none"><path d="M136 150h-8M164 150h8M150 136v-8M150 164v8"/><circle cx="150" cy="150" r="6"/></g>
-  <!-- sapuan senter -->
-  <path d="M150 150L182.6 28.3A126 126 0 0 1 253.2 77.7Z" fill="url(#rdSapu)"/>
-  <line x1="150" y1="150" x2="253.2" y2="77.7" stroke="#10b981" stroke-width="1.8"/>
-  <circle cx="130.9" cy="139.0" r="3" fill="#10b981"/><circle cx="165.0" cy="124.0" r="3" fill="#10b981"/><circle cx="176.0" cy="171.9" r="3" fill="#10b981"/><circle cx="133.3" cy="169.9" r="3" fill="#10b981"/><circle cx="128.8" cy="91.7" r="9" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 2.5"/><circle cx="128.8" cy="91.7" r="4.2" fill="#f59e0b"/><circle cx="217.6" cy="168.1" r="9" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 2.5"/><circle cx="217.6" cy="168.1" r="4.2" fill="#f59e0b"/><circle cx="229.7" cy="83.2" r="11" fill="none" stroke="#dc2626" stroke-opacity=".45" stroke-width="1"/><circle cx="229.7" cy="83.2" r="4.2" fill="#dc2626"/><circle cx="140.2" cy="261.6" r="11" fill="none" stroke="#dc2626" stroke-opacity=".45" stroke-width="1"/><circle cx="140.2" cy="261.6" r="4.2" fill="#dc2626"/><circle cx="53.4" cy="175.9" r="11" fill="none" stroke="#dc2626" stroke-opacity=".45" stroke-width="1"/><circle cx="53.4" cy="175.9" r="4.2" fill="#dc2626"/><rect x="205.0" y="248.2" width="8" height="8" fill="#60a5fa"/>
-  <!-- label zona -->
-  <g font-size="8.5" fill="#94a3b8" letter-spacing=".8">
-    <text x="154" y="119">INTERNAL</text>
-    <text x="154" y="77">DMZ</text>
-    <text x="154" y="35">LUAR GERBANG</text>
-  </g>
-  <!-- panel HUD Puskodal -->
-  <rect x="300" y="18" width="182" height="264" rx="8" fill="#13284a" stroke="#64748b" stroke-opacity=".6"/>
-  <text x="314" y="40" font-size="10" fill="#10b981" font-weight="700" letter-spacing="1.2">PUSKODAL · RADAR</text>
-  <text x="314" y="54" font-size="8" fill="#94a3b8">ANOMALI JARINGAN · LANGSUNG</text>
-  <line x1="314" y1="62" x2="468" y2="62" stroke="#64748b" stroke-opacity=".6"/>
-  <text x="314" y="80" font-size="8" fill="#94a3b8">POSTUR</text>
-  <text x="468" y="80" font-size="10" fill="#dc2626" font-weight="700" text-anchor="end">KRITIS</text>
-  <text x="314" y="98" font-size="8" fill="#94a3b8">PUTARAN</text>
-  <text x="468" y="98" font-size="9" fill="#e2e8f0" text-anchor="end">2,2 dtk</text>
-  <line x1="314" y1="108" x2="468" y2="108" stroke="#64748b" stroke-opacity=".6"/>
-  <text x="314" y="124" font-size="8" fill="#94a3b8" letter-spacing=".6">JARAK DARI PUSAT = ZONA</text>
-  <text x="314" y="137" font-size="8" fill="#e2e8f0">dalam · tengah · luar</text>
-  <text x="314" y="157" font-size="8" fill="#94a3b8" letter-spacing=".6">WARNA = KEPARAHAN</text>
-  <circle cx="318" cy="172" r="3.5" fill="#10b981"/><text x="327" y="175" font-size="8.5" fill="#e2e8f0">Normal</text><text x="468" y="175" font-size="8.5" fill="#e2e8f0" text-anchor="end">4</text>
-  <circle cx="318" cy="189" r="3.5" fill="#f59e0b"/><text x="327" y="192" font-size="8.5" fill="#e2e8f0">Berisiko (prediksi CTI)</text><text x="468" y="192" font-size="8.5" fill="#e2e8f0" text-anchor="end">2</text>
-  <circle cx="318" cy="206" r="3.5" fill="#dc2626"/><text x="327" y="209" font-size="8.5" fill="#e2e8f0">Ancaman</text><text x="468" y="209" font-size="8.5" fill="#dc2626" font-weight="700" text-anchor="end">3</text>
-  <rect x="314.5" y="219.5" width="7" height="7" fill="#60a5fa"/><text x="327" y="226" font-size="8.5" fill="#e2e8f0">Diblokir</text><text x="468" y="226" font-size="8.5" fill="#e2e8f0" text-anchor="end">1</text>
-  <line x1="314" y1="238" x2="468" y2="238" stroke="#64748b" stroke-opacity=".6"/>
-  <text x="314" y="254" font-size="7.5" fill="#94a3b8">Arah titik = penanda alamat IP,</text>
-  <text x="314" y="266" font-size="7.5" fill="#94a3b8">bukan lokasi geografis.</text>
-</svg>
-</div>
-
-*Ilustrasi konsep **Radar Anomali** pada tahap Amati: jarak dari pusat menunjukkan zona jaringan, warna menunjukkan tingkat keparahan.*
 
 
 | Tahap OODA | Pertanyaan komandan | Jawaban Nusantara Shield (sudah berjalan) |
 | --- | --- | --- |
-| **Amati** (*Observe*) | Apa yang terjadi di jaringan? | Aset **IT dan OT**, **Radio Cyber Threat Intelligence (CTI)/OSINT**, Radar Anomali, dan Peta Ancaman Global dalam satu layar |
-| **Orientasi** (*Orient*) | Apakah ini menyangkut aset kita? | **Korelasi otomatis** antara kabar ancaman dan inventaris aset, ditambah **skor anomali AI lokal** atas lalu lintas tiap aset, menghasilkan **peluang serangan per aset** (_risk-based scoring_): 1 − (1 − p<sub>CTI</sub>)(1 − p<sub>AI</sub>). Peluang ≥50% menaikkan aset ke **WASPADA** sebelum diserang. |
+| **Amati** (*Observe*) | Apa yang terjadi di jaringan? | Aset **IT dan OT** di topologi, **log asli yang diimpor** (auth.log, *firewall*, Wazuh, Suricata), dan kabar **Cyber Threat Intelligence (CTI)** latihan dalam satu layar |
+| **Orientasi** (*Orient*) | Apakah ini menyangkut aset kita? | **Korelasi otomatis** antara kabar ancaman dan inventaris aset, ditambah **skor anomali AI lokal** atas lalu lintas tiap aset, menghasilkan **tingkat risiko per aset** (_risk-based scoring_) dari bobot heuristik terbuka: 1 − (1 − b<sub>CTI</sub>)(1 − b<sub>AI</sub>). Bobot ≥ 0,5 menaikkan aset ke **WASPADA** sebelum diserang; dasbor menampilkannya sebagai kata (rendah sampai sangat tinggi), bukan persen. |
 | **Putuskan** (*Decide*) | Tindakan apa yang diizinkan? | _Playbook_ **praotorisasi** (*pre-authorized*). Operator cukup **menahan tombol 0,6 detik**, sehingga tidak ada klik panik. |
 | **Bertindak** (*Act*) | Bagaimana mengeksekusi tanpa merusak bukti? | Urutan terkunci di _server_: **amankan bukti (SHA-256) → isolasi → Laporan Situasi (LAPSIT) otomatis → pemulihan setelah _hash_ dicocokkan ulang** |
 
@@ -251,11 +201,11 @@ Dalam bahasa _incident response_ militer, tahap Bertindak setara dengan siklus *
 
 1. **Penangkalan dini (lapis pertama)**
     - Kabar ancaman dikorelasikan dengan _port_ dan sektor aset milik satuan, **termasuk aset OT**: kabar celah protokol industri Modbus langsung menaikkan pengendali genset ke WASPADA.
-    - **AI lokal — Mesin Deteksi Anomali (_anomaly detection engine_):** model _Isolation Forest_ (scikit-learn) dilatih di _server_ satuan dari profil lalu lintas normal, lalu menilai enam ciri lalu lintas tiap aset dalam milidetik. Lalu lintas tidak wajar menambah peluang serangan dan disertai alasan yang bisa dibaca, misalnya "perintah tulis Modbus 10× normal" (_explainability_).
+    - **AI lokal — Mesin Deteksi Anomali (_anomaly detection engine_):** model _Isolation Forest_ (scikit-learn) dilatih di _server_ satuan dari profil lalu lintas normal, lalu menilai enam ciri tiap aset dalam milidetik. Pola tidak wajar menambah bobot risiko dan disertai alasan yang bisa dibaca, misalnya "perintah tulis Modbus 10× normal" (_explainability_). Di purwarupa, ciri yang dinilai masih **data latihan**; membaca ciri dari log asli adalah langkah berikutnya.
     - **Mesin Deteksi Aturan (_rule-based detection engine_):** menghitung peristiwa mentah (_login_ dan koneksi masuk) dengan ambang terbuka: _login_ gagal berulang (8 dalam 60 detik), _login_ tembus sesudah rentetan gagal (≤ 120 detik), dan pemindaian _port_ (15 kombinasi aset:_port_ dalam 10 detik). Peringatannya ikut aturan yang sama dengan CTI dan AI: hanya menaikkan WASPADA, dapat diperketat, dan dapat ditutup lewat triase.
-    - Satu klik **Perketat** menurunkan peluang serangan sebelum ancaman tiba.
+    - **Perketat** menerbitkan paket pengerasan per aset; bobot risiko turun setelah aset melaporkan pengerasan terpasang (TERLAPOR, berlaku 7 hari), sebelum ancaman tiba.
 2. **Respons berdoktrin (lapis kedua, bila ancaman tetap tembus)**
-    - **Isolasi standar:** bukti diamankan lebih dulu, lalu ≈1,2 detik kemudian jaringan diputus.
+    - **Isolasi standar:** bukti diamankan lebih dulu, lalu setelah jeda terprogram 1,2 detik jaringan diputus.
     - **Isolasi Darurat (*Emergency Override*):** bila alat forensik gagal, Operator tetap bisa memutus jaringan, tetapi **wajib menulis alasan** (minimal 15 karakter) dan menahan tombol **1,5 detik**.
     - Setiap jalan pintas ditolak _server_ (kode **409**).
 3. **Akuntabilitas tak terbantahkan**
@@ -273,12 +223,12 @@ Dalam bahasa _incident response_ militer, tahap Bertindak setara dengan siklus *
 Perpres 82/2022 memasukkan sektor **kesehatan** dan **pertahanan** sebagai Infrastruktur Informasi Vital (Pasal 4) dan mewajibkan simulasi tanggap Insiden Siber (Pasal 15). **Drill Kesiapan** menjalankan simulasi itu di dasbor yang sama dengan yang dipakai saat insiden sungguhan:
 
 1. Log sintetis satu cerita (akun layanan cadangan dibobol, lalu pencadangan dimatikan) dibaca **Mesin Deteksi Aturan yang sama** dengan log asli. Aturan yang seharusnya menangkap tetapi diam ikut dilaporkan.
-2. Insiden latihan dimulai. Operator menanganinya dari Action Center dan menjawab **satu pertanyaan per fase** penanganan insiden (Deteksi, Analisis, Penahanan, Pemulihan).
+2. Insiden latihan dimulai. Operator menanganinya dari Pusat Keputusan dan menjawab **satu pertanyaan per fase** penanganan insiden (Deteksi, Analisis, Penahanan, Pemulihan).
 3. *Server* menghitung **nilai 0–100 dari jejak yang tercatat**, bukan dari pengakuan: ketepatan keputusan 40, bukti sebelum putus 30, kecepatan penahanan (MTTC) 30. Rumusnya terbuka; hasilnya masuk log audit berantai dan LAPSIT sebagai **LATIHAN**.
 
 Dengan begitu, Operator yang bukan ahli siber dilatih urutan tindakan yang benar sebelum insiden, lalu dipandu urutan yang sama saat insiden sungguhan. Rincian dan batasnya: Dokumentasi Teknis §3.5.
 
-Untuk posko yang dijaga 24 jam, panel Beban Jaringan menampilkan **linimasa 60 menit** berlabel "data latihan" beserta **pita anomali AI per aset** (nama aset, lama, dan alasannya). Tampilannya mengikuti tiga lapis yang dianjurkan untuk pusat komando siber: **_strategic heatmap_** (Peta Global dan kotak Postur), **_operational incident board_** (Action Center dan LAPSIT), dan **_tactical endpoint list_** (Topologi Internal dan daftar aset), dengan **_human-in-the-loop_** pada setiap keputusan pemutusan.
+Untuk posko yang dijaga 24 jam, dasbor v6 sengaja ramping: **Ringkasan Posko** (postur, KPI, topologi), **Pusat Keputusan** (satu kartu per insiden), **Peringatan Dini** (temuan beralasan), papan aset, dan log. Panel yang hanya menampilkan angka rekaan (peta asal serangan, radar, meteran beban) dibuang, karena petugas jaga yang bukan ahli siber perlu tahu **apa yang harus diputuskan**, bukan animasi.
 
 ---
 
@@ -289,27 +239,27 @@ Seluruh keunggulan berikut **sudah berjalan** di purwarupa dan dapat didemonstra
 | Prinsip | Penerapan di Nusantara Shield |
 | --- | --- |
 | **_Human-in-the-loop_** — komandan memegang keputusan | Tidak ada tindakan pemutusan tanpa Operator menahan tombol. Pemulihan terkunci sampai syaratnya terpenuhi. Pengecualian darurat wajib beralasan tertulis. |
-| **Sistem pendukung keputusan, bukan pengganti keputusan** | Sengaja **tidak** otonom penuh. Di jaringan vital, respons otomatis penuh membuka tiga risiko: peringatan keliru yang memutus layanan sendiri, respons yang dapat dipancing pihak luar, dan pemutusan tanpa pejabat yang bertanggung jawab. Kecepatan tetap terjaga: isolasi praotorisasi cukup ditahan 0,6 detik, dan pemutusan selesai ≈1,2 detik dengan bukti disegel lebih dulu. |
+| **Sistem pendukung keputusan, bukan pengganti keputusan** | Sengaja **tidak** otonom penuh. Di jaringan vital, respons otomatis penuh membuka tiga risiko: peringatan keliru yang memutus layanan sendiri, respons yang dapat dipancing pihak luar, dan pemutusan tanpa pejabat yang bertanggung jawab. Kecepatan tetap terjaga: isolasi praotorisasi cukup ditahan 0,6 detik, dan perintah putus menyusul setelah jeda terprogram 1,2 detik dengan bukti disegel lebih dulu. |
 | **Mode Berdaulat** — tanpa ketergantungan pihak luar | Berjalan **luring penuh**: tanpa Content Delivery Network (CDN), fon, atau layanan awan. Cocok untuk **jaringan tertutup** satuan. Data latihan sintetis (RFC 5737). |
 | **Doktrin forensik** — *chain of custody* | Bukti diamankan **sebelum** isolasi. Berita acara berantai HMAC. Sidik jari SHA-256 **dicocokkan ulang sebelum pemulihan**; bila tidak cocok, pemulihan dikunci. |
-| **Kecepatan OODA** — bertindak lebih cepat dari lawan | Peringatan dini sebelum serangan; bukti + isolasi ≈1,2 detik dari keputusan |
-| **AI tepat guna** — deteksi tanpa _signature_ | _Isolation Forest_ lokal menilai lalu lintas dalam milidetik, menjelaskan alasannya, dan hanya menaikkan status; keputusan memutus tetap di tangan Operator (_human-in-the-loop_). Dikunci 10 uji khusus AI. |
+| **Kecepatan OODA** — bertindak lebih cepat dari lawan | Peringatan dini sebelum serangan; bukti tersegel lalu perintah isolasi setelah jeda terprogram 1,2 detik dari keputusan |
+| **AI tepat guna** — deteksi tanpa _signature_ | _Isolation Forest_ lokal menilai pola tiap aset dalam milidetik, menjelaskan alasannya, dan hanya menaikkan status (di purwarupa: atas data latihan); keputusan memutus tetap di tangan Operator (_human-in-the-loop_). Dikunci 10 uji khusus AI. |
 | **Pertanggungjawaban komando** | Setiap keputusan (siapa, apa, kapan, alasan) tercatat di dua buku HMAC. LAPSIT terkirim otomatis ke pimpinan. |
 | **Pemisahan wewenang** | Peran **Pengamat** (melihat) dan **Operator** (bertindak). Akun Operator hanya lewat kode undangan administrator, juga bila dibuat dari dasbor; akun bisa dinonaktifkan dan dikunci sementara setelah lima sandi salah. |
-| **Posko yang dijaga berlapis** | Alat yang memegang tombol isolasi harus paling terlindungi. Kata sandi disimpan dengan PBKDF2-SHA256 (200.000 putaran), sesi memakai token acak yang kedaluwarsa, _login_ dibatasi 5 percobaan per menit, kiriman dibatasi 16 KB, dan antarmuka dikunci kebijakan keamanan konten (_Content Security Policy_, CSP). Dikunci uji keamanan; rincian dan batasnya di Dokumentasi Teknis §2.7. |
+| **Posko yang dijaga berlapis** | Alat yang memegang tombol isolasi harus paling terlindungi. Kata sandi disimpan dengan PBKDF2-SHA256 (600.000 putaran sejak v6; hash lama diaduk ulang saat login), sesi memakai token acak yang kedaluwarsa, _login_ dibatasi 5 percobaan per menit, kiriman dibatasi 16 KB, dan antarmuka dikunci kebijakan keamanan konten (_Content Security Policy_, CSP). Dikunci uji keamanan; rincian dan batasnya di Dokumentasi Teknis §2.7. |
 | **Selaras NIST CSF 2.0** | Fitur dipetakan ke enam fungsi _Cybersecurity Framework_ (CSF) 2.0 (tabel di bawah). Pemetaan mandiri oleh tim, bukan sertifikasi. |
-| **Sinergi IT/OT** | Aset rumah sakit (SIMRS) dan aset kendali (**pengendali genset**, Modbus/TCP _port_ 502) berada dalam satu inventaris dan satu layar. Kabar ancaman protokol industri langsung dikorelasikan, dan skenario **Sabotase OT** memutus jalur kantor → zona kendali ≈1,2 detik sejak keputusan Operator (bukti diamankan di awal jeda). Dikunci 6 uji khusus OT. |
+| **Sinergi IT/OT** | Aset rumah sakit (SIMRS) dan aset kendali (**pengendali genset**, Modbus/TCP _port_ 502) berada dalam satu inventaris dan satu layar. Kabar ancaman protokol industri langsung dikorelasikan, dan skenario **Sabotase OT** memutus jalur kantor → zona kendali setelah jeda terprogram 1,2 detik sejak keputusan Operator (bukti diamankan di awal jeda; perintah ke sakelar: simulasi). Dikunci 6 uji khusus OT. |
 | **Bahasa satuan** | Seluruh label (jabatan penerima laporan, nama satuan) diatur dari **satu kamus istilah**, tanpa mengubah logika |
 
 **Pemetaan ke NIST _Cybersecurity Framework_ (CSF) 2.0.** Kerangka ini lazim dipakai untuk menilai kelengkapan program keamanan siber. Keenam fungsinya sudah diisi fitur yang berjalan; rincian per kategori beserta uji yang membuktikannya ada di Dokumentasi Teknis §2.6.
 
 | Fungsi CSF 2.0 | Sudah berjalan di Nusantara Shield | Masih peta jalan |
 | --- | --- | --- |
-| **_Govern_** (tata kelola) | Dua peran dan dua kunci konfirmasi; Nilai Kesiapan Siber A–E untuk Dansat | — |
-| **_Identify_** (kenali) | Inventaris aset IT dan OT; korelasi kabar ancaman × aset; peluang serangan per aset | Inventaris dari sistem satuan yang sebenarnya |
-| **_Protect_** (lindungi) | Perketat (simulasi pengerasan); kepatuhan pencadangan < 24 jam dan uji pulih; akses posko berlapis | Pengerasan langsung di perangkat nyata |
-| **_Detect_** (deteksi) | AI lokal (_Isolation Forest_); aturan deteksi _login_ gagal berulang dan pemindaian _port_, dan aturan OT (atas peristiwa sintetis maupun **log asli yang diimpor Operator**); radar anomali; triase peringatan | Sensor nyata; peristiwa identitas dari Active Directory (perubahan hak akses, akun baru) |
-| **_Respond_** (tanggapi) | Bukti dulu → isolasi ≈1,2 detik → LAPSIT; isolasi darurat beralasan; MTTC tercatat | Pengiriman LAPSIT berjenjang otomatis ke Sansidam dan Kartika CSIRT; respons bertingkat menurut kritikalitas aset |
+| **_Govern_** (tata kelola) | Dua peran dan dua kunci konfirmasi; LAPSIT dan hasil Drill untuk Dansat | — |
+| **_Identify_** (kenali) | Inventaris aset IT dan OT; korelasi kabar ancaman × aset; tingkat risiko heuristik per aset | Inventaris dari sistem satuan yang sebenarnya |
+| **_Protect_** (lindungi) | Perketat: paket pengerasan nyata (nftables, SSH; dilaporkan aset, kedaluwarsa 7 hari); Brankas Bukti terenkripsi; kepatuhan pencadangan < 24 jam dan uji pulih; akses posko berlapis | Penerapan lewat API gerbang/_firewall_; skrip Windows diuji di Windows sungguhan |
+| **_Detect_** (deteksi) | AI lokal (_Isolation Forest_); aturan deteksi _login_ gagal berulang dan pemindaian _port_, dan aturan OT (atas peristiwa sintetis maupun **log asli yang diimpor Operator**); triase peringatan | Sensor nyata; peristiwa identitas dari Active Directory (perubahan hak akses, akun baru) |
+| **_Respond_** (tanggapi) | Bukti dulu → isolasi (jeda terprogram 1,2 detik) → LAPSIT; isolasi darurat beralasan; MTTC tercatat | Pengiriman LAPSIT berjenjang otomatis ke Sansidam dan Kartika CSIRT; respons bertingkat menurut kritikalitas aset |
 | **_Recover_** (pulihkan) | Pemulihan terkunci sampai sidik jari bukti cocok ulang | — |
 
 <div class="ilustrasi" id="ilustrasi-ooda" style="max-width:62%;margin-left:auto;margin-right:auto">
@@ -332,19 +282,19 @@ Seluruh keunggulan berikut **sudah berjalan** di purwarupa dan dapat didemonstra
   <circle cx="360.0" cy="114.0" r="42" fill="none" stroke="#10b981" stroke-opacity=".28" stroke-width="5"/><circle cx="360.0" cy="114.0" r="36" fill="#0b1a33" stroke="#10b981" stroke-width="2.4"/><circle cx="360.0" cy="114.0" r="15" fill="none" stroke="#10b981" stroke-width="1.6"/><circle cx="360.0" cy="114.0" r="8" fill="none" stroke="#10b981" stroke-width="1.2" stroke-opacity=".7"/><path d="M342.0 114.0H378.0M360.0 96.0V132.0" stroke="#10b981" stroke-width="1" stroke-opacity=".55"/><path d="M360.0 114.0L371.0 104.0" stroke="#10b981" stroke-width="2" stroke-linecap="round"/><circle cx="366.0" cy="121.0" r="2.6" fill="#dc2626"/><circle cx="478.0" cy="232.0" r="42" fill="none" stroke="#60a5fa" stroke-opacity=".28" stroke-width="5"/><circle cx="478.0" cy="232.0" r="36" fill="#0b1a33" stroke="#60a5fa" stroke-width="2.4"/><line x1="467.0" y1="224.0" x2="489.0" y2="224.0" stroke="#60a5fa" stroke-width="1.6"/><line x1="489.0" y1="224.0" x2="478.0" y2="243.0" stroke="#60a5fa" stroke-width="1.6"/><line x1="478.0" y1="243.0" x2="467.0" y2="224.0" stroke="#60a5fa" stroke-width="1.6"/><circle cx="467.0" cy="224.0" r="4.5" fill="#13284a" stroke="#60a5fa" stroke-width="1.8"/><circle cx="489.0" cy="224.0" r="4.5" fill="#13284a" stroke="#60a5fa" stroke-width="1.8"/><circle cx="478.0" cy="243.0" r="4.5" fill="#13284a" stroke="#60a5fa" stroke-width="1.8"/><circle cx="478.0" cy="230.0" r="2.4" fill="#f59e0b"/><circle cx="360.0" cy="350.0" r="42" fill="none" stroke="#f5c451" stroke-opacity=".28" stroke-width="5"/><circle cx="360.0" cy="350.0" r="36" fill="#0b1a33" stroke="#f5c451" stroke-width="2.4"/><circle cx="360.0" cy="350.0" r="14" fill="none" stroke="#f5c451" stroke-opacity=".3" stroke-width="3"/><path d="M360.0 336.0A14 14 0 1 1 346.0 350.0" fill="none" stroke="#f5c451" stroke-width="3" stroke-linecap="round"/><text x="360.0" y="354.0" font-size="10" font-weight="700" fill="#f5c451" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">0,6</text><circle cx="242.0" cy="232.0" r="42" fill="none" stroke="#dc2626" stroke-opacity=".28" stroke-width="5"/><circle cx="242.0" cy="232.0" r="36" fill="#0b1a33" stroke="#dc2626" stroke-width="2.4"/><path d="M242.0 215.0L255.0 221.0V232.0C255.0 241.0 249.0 246.0 242.0 249.0C235.0 246.0 229.0 241.0 229.0 232.0V221.0Z" fill="none" stroke="#dc2626" stroke-width="1.8"/><rect x="236.0" y="230.0" width="12" height="9" rx="1.5" fill="#dc2626"/><path d="M238.5 230.0V227.0A3.5 3.5 0 0 1 245.5 227.0V230.0" fill="none" stroke="#dc2626" stroke-width="1.6"/>
   <path d="M398 114.0H522M398 350.0H522" stroke="#64748b" stroke-opacity=".6" stroke-dasharray="2 3"/>
   <text x="530" y="100" font-size="15" fill="#10b981" text-anchor="start" font-weight="700">01 · AMATI</text>
-  <text x="530" y="120" font-size="11.5" fill="#cbd5e1" text-anchor="start">Sensor jaringan, radio CTI/</text>
-  <text x="530" y="135" font-size="11.5" fill="#cbd5e1" text-anchor="start">OSINT, dan radar anomali</text>
+  <text x="530" y="120" font-size="11.5" fill="#cbd5e1" text-anchor="start">Log asli yang diimpor, kabar</text>
+  <text x="530" y="135" font-size="11.5" fill="#cbd5e1" text-anchor="start">CTI, dan topologi aset</text>
   <text x="530" y="150" font-size="11.5" fill="#cbd5e1" text-anchor="start">dalam satu layar.</text>
   <text x="530" y="214" font-size="15" fill="#60a5fa" text-anchor="start" font-weight="700">02 · ORIENTASI</text>
   <text x="530" y="234" font-size="11.5" fill="#cbd5e1" text-anchor="start">Korelasi ancaman × aset satuan:</text>
-  <text x="530" y="249" font-size="11.5" fill="#cbd5e1" text-anchor="start">peluang serangan per aset.</text>
-  <text x="530" y="264" font-size="11.5" fill="#cbd5e1" text-anchor="start">≥50% → aset naik WASPADA.</text>
+  <text x="530" y="249" font-size="11.5" fill="#cbd5e1" text-anchor="start">tingkat risiko per aset.</text>
+  <text x="530" y="264" font-size="11.5" fill="#cbd5e1" text-anchor="start">Tinggi → aset naik WASPADA.</text>
   <text x="530" y="336" font-size="15" fill="#f5c451" text-anchor="start" font-weight="700">03 · PUTUSKAN</text>
   <text x="530" y="356" font-size="11.5" fill="#cbd5e1" text-anchor="start"><tspan font-style="italic">Playbook</tspan> praotorisasi. Operator</text>
   <text x="530" y="371" font-size="11.5" fill="#cbd5e1" text-anchor="start">menahan tombol 0,6 detik.</text>
   <text x="190" y="214" font-size="15" fill="#dc2626" text-anchor="end" font-weight="700">04 · BERTINDAK</text>
   <text x="190" y="234" font-size="11.5" fill="#cbd5e1" text-anchor="end">Amankan bukti (SHA-256)</text>
-  <text x="190" y="249" font-size="11.5" fill="#cbd5e1" text-anchor="end">→ isolasi ≈1,2 detik</text>
+  <text x="190" y="249" font-size="11.5" fill="#cbd5e1" text-anchor="end">→ isolasi (jeda 1,2 dtk)</text>
   <text x="190" y="264" font-size="11.5" fill="#cbd5e1" text-anchor="end">→ LAPSIT otomatis.</text>
 </svg>
 <p class="keterangan"><em>Siklus OODA Nusantara Shield. Mesin mengamati dan mengorientasikan; <strong>manusia memutuskan</strong>; server bertindak dalam urutan yang dikunci.</em></p>
@@ -391,24 +341,24 @@ Seluruh keunggulan berikut **sudah berjalan** di purwarupa dan dapat didemonstra
 
 ### 5.1 Kedaulatan Sistem dan Mode Hybrid/Luring
 
-> **"Berjalan luring penuh" merujuk pada Aplikasi Inti (Nusantara Shield Core v5.4.4)**, yaitu purwarupa yang diserahkan dan didemonstrasikan dalam lomba ini.
+> **"Berjalan luring penuh" merujuk pada Aplikasi Inti (Nusantara Shield Core v6.0.0)**, yaitu purwarupa yang diserahkan dan didemonstrasikan dalam lomba ini.
 
 - **Tidak membutuhkan awan atau _server_ luar untuk beroperasi.** Seluruh pemrosesan berjalan di _server_ atau laptop milik satuan (*on-premise*): layanan web, penyimpanan akun dan data (berkas lokal), sidik jari SHA-256 barang bukti, log audit HMAC, tombol isolasi, LAPSIT, dan AI deteksi anomali. Kode _server_ tidak memuat satu pun pemanggilan ke alamat luar.
 - **Tanpa ketergantungan eksternal di layar.** Antarmuka tidak memanggil skrip CDN, Google Fonts, atau sumber daring apa pun. Bila internet diputus, dasbor dan _playbook_ respons insiden tetap berjalan penuh. Bahkan bila kabel LAN dicabut, _server_ dan dasbor di laptop yang sama tetap bekerja.
 - **Pemasangan tanpa internet sama sekali.** Paket pasang luring berisi kode dan seluruh pustaka, dilengkapi daftar sidik jari SHA-256. Di posko, sidik jari dicocokkan dengan berita acara serah terima paket; satu berkas saja berbeda, pemasangan dihentikan. Paket dibawa lewat media yang sudah diperiksa, sehingga siap untuk jaringan *air-gapped*.
 - **Mode Hybrid (rancangan lanjutan, belum ada di purwarupa).** Satu-satunya data yang direncanakan melintasi batas jaringan adalah **umpan indikator ancaman resmi** (BSSN/MISP). Umpan masuk satu arah lewat gerbang yang dikendalikan satuan, atau diimpor sebagai berkas lewat media yang diperiksa. Aplikasi inti tetap luring. Pada purwarupa, umpan CTI memakai data latihan sintetis.
-- **Batas purwarupa.** Pengambilan bukti dan pemutusan jaringan **disimulasikan** atas aset latihan. Yang berjalan nyata: penguncian urutan di _server_, perhitungan sidik jari SHA-256, buku berantai HMAC, LAPSIT, korelasi CTI, dan penilaian AI lokal (atas ciri lalu lintas sintetis).
+- **Batas purwarupa.** Isi bukti templat dan pemutusan jaringan **disimulasikan** atas aset latihan. Yang berjalan nyata: penguncian urutan di _server_, Brankas Bukti terenkripsi ke kunci satuan atasan, penyegelan log impor sebagai bukti asli, paket pengerasan Linux yang diuji sungguhan, sidik jari SHA-256, buku berantai HMAC, LAPSIT, korelasi CTI, dan penilaian AI lokal (atas ciri lalu lintas sintetis).
 - **Dua jenis AI, dengan status yang berbeda:**
     - **(a) Mesin Deteksi Anomali — sudah beroperasi penuh di purwarupa.** Model _machine learning_ ringan (_Isolation Forest_, scikit-learn) dilatih dan dijalankan 100% luring di _backend_, lalu memberi skor anomali lalu lintas IT dan OT setiap detik. Ini **_local inference_**: tidak ada unduhan model, tidak ada pemanggilan Application Programming Interface (API) luar, dan setelah pemasangan tidak butuh internet sama sekali. Karena itu ia siap untuk **penerapan _air-gapped_**: paket pustakanya cukup dibawa lewat media yang diperiksa. Ciri lalu lintasnya di purwarupa masih sintetis.
-    - **(b) Mesin Asisten Narasi — peta jalan, belum ada di purwarupa.** Model bahasa lokal (_Local LLM_) **Llama 3 8B lewat Ollama** untuk menyusun draf LAPSIT. Rencananya juga _local inference_: model dihitung di _server_ satuan, dan untuk satuan _air-gapped_ berkas modelnya diunduh sekali lalu dibawa lewat media yang diperiksa. Model berat ini sengaja **tidak** dimasukkan ke _server_ inti agar beban CPU tetap hemat.
+    - **(b) Mesin Asisten Narasi — peta jalan, belum ada di purwarupa.** Model bahasa lokal (_Local LLM_) berlisensi yang mengizinkan penggunaan pertahanan, misalnya **Qwen2.5-7B-Instruct (Apache 2.0) lewat Ollama**, untuk menyusun draf LAPSIT. Llama 3 sengaja tidak dipilih: kebijakan pemakaiannya melarang penggunaan militer dan peperangan. Rencananya juga _local inference_: model dihitung di _server_ satuan, dan untuk satuan _air-gapped_ berkas modelnya diunduh sekali lalu dibawa lewat media yang diperiksa. Model berat ini sengaja **tidak** dimasukkan ke _server_ inti agar beban CPU tetap hemat.
     - Dalam kedua jenis, AI hanya menyarankan dan menaikkan status; memutus jaringan tetap keputusan Operator.
 - **AI sebagai alat pengembang.** Selain itu, asisten AI dipakai untuk membantu menulis kode dan dokumentasi, sebagaimana diizinkan panitia (lihat 6.2).
 
 ### 5.2 Kesiapan Penerapan
 
-- **Ringan:** satu laptop atau _server_ kecil; satu proses Python. Untuk 300 layar serentak, CPU _server_ ≈1,5% saat siaga dan ≈1,7% saat serangan, dengan memori ≈207 MB termasuk pustaka AI (scikit-learn dan numpy), jauh di bawah 512 MB; diukur ulang 26 Okt 2026 dengan `tools/ukur_beban.py` (Linux 2 inti, 300 siaran SSE sungguhan). AI menambah kerja _server_ hanya ≈0,05 milidetik per detik karena model baru dijalankan saat keadaan lalu lintas berubah.
-- **Teruji:** 502 uji otomatis mengunci setiap aturan, termasuk ambang deteksi yang tertulis di dokumen ini, dan dapat dijalankan ulang oleh siapa pun dalam kurang dari satu menit (≈30 detik di Mac, ≈60 detik di Linux ruang kerja awan).
-- **Cakupan OT saat ini:** purwarupa memantau **pengendali genset rumah sakit** (Modbus/TCP, _port_ 502) di **zona kendali** topologi. Kabar ancaman Modbus menaikkannya ke **WASPADA (≈66%)** sebelum ada serangan. Pada skenario **Sabotase OT**, bukti diamankan, lalu jalur kantor → zona kendali diputus lewat _webhook_ (simulasi) ke sakelar terkelola ≈1,2 detik kemudian; genset tetap menyala dengan kendali lokal. Pemulihan jalur kendali terkunci sampai sidik jari bukti cocok.
+- **Ringan:** satu laptop atau _server_ kecil; satu proses Python. Untuk 300 layar serentak, CPU _server_ ≈1,2% saat siaga dan ≈1,4% saat serangan, dengan memori ≈220 MB termasuk pustaka AI (scikit-learn dan numpy), jauh di bawah 512 MB; diukur ulang 16 Nov 2026 pada v6.0.0 dengan `tools/ukur_beban.py` (Linux 2 inti, 300 siaran SSE sungguhan). AI menambah kerja _server_ hanya ≈0,05 milidetik per detik karena model baru dijalankan saat keadaan lalu lintas berubah.
+- **Teruji:** 567 uji otomatis mengunci setiap aturan, termasuk ambang deteksi yang tertulis di dokumen ini, dan dapat dijalankan ulang oleh siapa pun dalam kurang dari satu menit (≈30 detik di Mac, ≈60 detik di Linux ruang kerja awan).
+- **Cakupan OT saat ini:** purwarupa memantau **pengendali genset rumah sakit** (Modbus/TCP, _port_ 502) di **zona kendali** topologi. Kabar ancaman Modbus menaikkannya ke **WASPADA** (tingkat tinggi) sebelum ada serangan. Pada skenario **Sabotase OT**, bukti diamankan, lalu jalur kantor → zona kendali diputus lewat _webhook_ (simulasi) ke sakelar terkelola setelah jeda terprogram 1,2 detik; genset tetap menyala dengan kendali lokal. Pemulihan jalur kendali terkunci sampai sidik jari bukti cocok.
 - **Langkah lanjutan** (semuanya sumber terbuka dan dapat berjalan _air-gapped_ atau _on-premise_). Urutan terdekat: konektor lokal baca-saja (API Wazuh, Suricata `eve.json` terus-menerus, _syslog_), lalu Paket Intelijen Bertanda Tangan, lalu perintah sungguhan ke sakelar terkelola (Dokumentasi Teknis §4.5):
     - telemetri nyata dari sensor dan SIEM satuan (Wazuh, Suricata, Zeek) serta sensor protokol industri Modbus/DNP3;
     - sambungan _webhook_ terautentikasi ke sakelar terkelola sungguhan;
@@ -417,7 +367,7 @@ Seluruh keunggulan berikut **sudah berjalan** di purwarupa dan dapat didemonstra
     - **respons bertingkat menurut kritikalitas aset**: aset vital (SIMRS, pengendali genset, _server_ inti) tetap memakai dua kunci; _endpoint_ kantor berisiko rendah dapat diisolasi otomatis berdasarkan _playbook_ praotorisasi yang ditetapkan Kasi Siber, tetap dengan bukti diamankan lebih dulu dan tercatat di LAPSIT;
     - saat tersambung ke perangkat nyata: brankas kredensial, hak minimum per _playbook_, _playbook_ bertanda tangan digital, dan persetujuan dua orang untuk mengubah _playbook_;
     - akuisisi bukti nyata (misalnya Velociraptor), dan penerusan kasus ke _case management_ (TheHive) beserta label MITRE ATT&CK yang sudah ada;
-    - AI: ciri lalu lintas nyata dari sensor satuan untuk Mesin Deteksi Anomali, dan Mesin Asisten Narasi (Llama 3 8B lewat Ollama) untuk draf LAPSIT, dengan _human-in-the-loop_;
+    - AI: ciri lalu lintas nyata dari sensor satuan untuk Mesin Deteksi Anomali, dan Mesin Asisten Narasi (LLM lokal berlisensi Apache 2.0) untuk draf LAPSIT, dengan _human-in-the-loop_;
     - paket pemasangan luring siap pakai, SSO instansi dengan verifikasi dua langkah, dan operasi multiproses.
 
 ### 5.3 Konsep Penempatan dan Pengguna (Usulan)
@@ -430,7 +380,7 @@ Nusantara Shield dirancang dipasang **di posko siber atau _Security Operations C
 | **Komando Daerah Militer (Kodam)** | Sandi dan Siber Kodam (Sansidam), melalui Tim Penangkalan Siber | Pendamping dan cadangan Operator; meneruskan laporan ke pusat. |
 | **Pusat** (lapis operasional) | Satuan pelaksana penangkalan Pussiberad dan Kartika CSIRT | Menerima LAPSIT dan berita acara bukti; menganalisis bukti; menyebarkan kabar ancaman ke satuan. |
 
-- **SOC dan ruang komando:** SOC memakai seluruh dasbor setiap hari. Saat krisis, ruang komando cukup menampilkan Executive Overview, Peta Global, dan LAPSIT dengan akun Pengamat.
+- **SOC dan ruang komando:** SOC memakai seluruh dasbor setiap hari. Saat krisis, ruang komando cukup menampilkan Ringkasan Posko, topologi, dan LAPSIT dengan akun Pengamat.
 - **Kebutuhan minimum per satuan:** satu _server_ khusus (_mini-PC_, _desktop_, atau laptop yang dikhususkan; 2 inti, 512 MB memori bebas), jaringan internal, minimal dua akun Operator dan satu akun Pengamat. Operator dan Pengamat membuka dasbor dari komputer masing-masing lewat peramban.
 - **Penempatan di jaringan (rancangan, Dokumentasi Teknis §4.5):** _server_ di ruang posko tersambung ke **jaringan kantor** (menerima log dan melayani dasbor) dan **jaringan manajemen** (perintah ke sakelar terkelola), tanpa _routing_ di antaranya dan tanpa kabel ke internet. Zona kendali genset hanya **dibaca**: Suricata pada port cermin mengirim hasil deteksinya satu arah, dan _server_ tidak pernah mengirim perintah ke pengendali genset. Saat terjadi serangan, yang diputus adalah **jalur** kantor → zona kendali di sakelar; genset tetap menyala dengan kendali lokal.
 - **Batas peran:** Nusantara Shield hanya untuk jaringan dan aset milik TNI AD. Insiden pada instansi sipil, BUMN, atau pemerintah daerah ditangani BSSN, Komdigi, dan Polri; TNI baru turun bila yang diserang aset militer atau ancamannya sudah setingkat pertahanan negara. Kasus PDNS 2024 dipakai sebagai **pelajaran** tentang tanda bahaya yang terlambat ditindak, bukan sebagai wilayah tugas sistem ini.
@@ -438,11 +388,11 @@ Nusantara Shield dirancang dipasang **di posko siber atau _Security Operations C
 
 Pembedaan ini sengaja dibuat tegas agar juri dapat menilai apa yang benar-benar didemonstrasikan.
 
-| Sudah berjalan di purwarupa v5.4.4 | Belum dibangun (peta jalan: Mode Hybrid dan eskalasi) |
+| Sudah berjalan di purwarupa v6.0.0 | Belum dibangun (peta jalan: Mode Hybrid dan eskalasi) |
 | --- | --- |
 | Operasi luring penuh di satu satuan/rumah sakit (*on-premise*) | **(1) Pengiriman LAPSIT otomatis berjenjang** ke Sandi dan Siber Kodam (Sansidam) dan Kartika CSIRT (Pussiberad) |
 | Dua peran: Pengamat dan Operator | **(2) Akses dan tampilan lintas satuan** untuk pemantauan serentak di Mabes |
-| Isolasi dengan tombol yang ditahan 0,6 detik, dijaga _server_ | Mesin Asisten Narasi: LLM lokal Llama 3 8B lewat Ollama untuk draf LAPSIT |
+| Isolasi dengan tombol yang ditahan 0,6 detik, dijaga _server_ | Mesin Asisten Narasi: LLM lokal berlisensi Apache 2.0 (misalnya Qwen2.5-7B-Instruct) untuk draf LAPSIT |
 | Rantai bukti HMAC-SHA256 | Umpan indikator resmi (BSSN/MISP) lewat gerbang satu arah |
 | Korelasi CTI dan Mesin Deteksi Anomali (_Isolation Forest_, luring) | Aliran langsung dari sensor (Wazuh, Suricata, Zeek; kini lewat impor berkas keluarannya) dan sakelar terkelola sungguhan |
 | Simulasi OT genset (Modbus, _port_ 502) | Peristiwa identitas nyata dari Active Directory (perubahan hak akses, akun baru) |
@@ -455,10 +405,26 @@ Pembedaan ini sengaja dibuat tegas agar juri dapat menilai apa yang benar-benar 
 | **Buka Insiden dari temuan log asli**: aset, kronologi, label ATT&CK, dan SHA-256 berkas diambil dari temuan; doktrin bukti → putus sama (v5.4.2) | |
 | **Tahan tombol dijaga _server_**: token sekali pakai, semua jalur pemutus ditolak tanpa tahan 0,6 / 1,5 detik (v5.4.2) | |
 | **Latihan terpisah dari operasi**: Reset demo dan mesin waktu ditolak selama insiden atau temuan log asli belum ditangani; `NS_LATIHAN=0` mematikan alat latihan (v5.4.4) | |
+| **Brankas Bukti terenkripsi** ke kunci publik satuan atasan, tulis-sekali, dan log impor disegel sebagai bukti asli (v5.5.0); mode produksi menolak bukti tanpa kunci satuan atasan (v6) | Persistensi insiden aktif ke disk |
+| **Coba Jalan Pintas**: lima pelanggaran doktrin dicoba di lab sekali pakai dengan kode penegak yang sama; penolakannya asli, posko tidak berubah. **Pembagian hak akses** diturunkan dari rute _server_ (v6) | |
+| **Pelaporan ke CSIRT di LAPSIT**: isi wajib Pasal 15 ayat (4) dan tenggat 1 x 24 jam Peraturan BSSN 1/2024; kontak pelapor dari konfigurasi, tidak dikarang (v6) | Pengiriman laporan ke TTIS sektoral lewat kanal resmi |
+| **Diuji pada log publik** (Loghub OpenSSH, 2.000 baris): 5 dari 5 alamat yang mencapai ambang ditemukan, 0 berlebih; dua celah pengurai ditemukan dan ditutup (v6) | Uji pada log Windows dan log satuan sungguhan (pilot) |
+| **Pengerasan nyata per aset**: paket nftables/SSH dengan batal otomatis; bobot turun hanya setelah laporan periksa TERLAPOR, laporan kedaluwarsa 7 hari; pengendali OT tidak pernah diubah (v5.5.0, v6) | Pemeriksaan dari luar aset; skrip Windows diuji di Windows sungguhan; penerapan lewat API gerbang |
 | **Tindak lanjut yang disarankan di LAPSIT**: SEGERA, HARI INI, RUTIN, masing-masing dengan dasar datanya; aturan tetap, bukan AI; saran, bukan perintah (v5.4.3) | |
-| Linimasa 60 menit (data latihan), pita anomali AI per aset, KPI Waktu respons (MTTC) dan Insiden sejak posko aktif | |
-| Nilai Kesiapan Siber A–E (dua sub-skor: Kerawanan dan Insiden) dan triase peringatan: Selesai ditangani atau Positif Palsu (_False Positive_), beralasan dan tercatat di Buku Rantai Bukti | |
+| KPI Waktu respons (MTTC) dan Insiden sejak posko aktif, dari kejadian nyata | AI lokal membaca ciri dari log yang diimpor |
+| **Catatan jeda log** (tingkat pengembangan): log yang ramai lalu diam lama ditandai untuk dicocokkan; bukan temuan, tidak menaikkan WASPADA (v6) | Peringatan sumber log diam dari sensor langsung |
+| Triase peringatan: Selesai ditangani atau Positif Palsu (_False Positive_), beralasan dan tercatat di Buku Rantai Bukti | |
 | **Drill Kesiapan** untuk Operator: log sintetis lewat aturan deteksi yang sama, pertanyaan per fase penanganan insiden, nilai 0–100 dari jejak tercatat (dua skenario: cadangan dilepas lewat auth.log; perintah asing ke genset lewat Suricata `eve.json`) | **_Tabletop exercise_ untuk pimpinan** (Dansat, Kepala RS): *inject* bertahap, doktrin sebagai rubrik; skenario drill lain (*phishing*, perubahan halaman situs satuan) |
+
+### 5.4.1 Tiga Tingkat: Siap Sekarang, Pilot, Pengembangan
+
+Peta jalan disusun sebagai tiga tingkat yang bisa dipilih pimpinan, bukan satu daftar janji. Tingkat pengembangan sudah punya **purwarupa awal** untuk butir yang ditandai, sehingga bisa dilihat berjalan, bukan hanya dibaca.
+
+| Tingkat | Isi | Status |
+| --- | --- | --- |
+| **v6 · Siap sekarang**: pasang di posko satuan | Paket luring bertanda tangan Ed25519; impor log asli (auth.log, firewall, Wazuh, Suricata); bukti tersegel ke kunci satuan atasan sebelum memutus; LAPSIT dengan pemeriksaan isi wajib Peraturan BSSN 1/2024; Coba Jalan Pintas dan Drill untuk latihan | BERJALAN |
+| **Pilot · 32 hari**: uji di satu satuan | Hari 0: pasang dan periksa tanda tangan paket. Hari 1: latihan Operator dan Pengamat dengan Naskah Demo dan Drill. Hari 2–31: baca log satuan sungguhan lewat impor berkas, pemutusan tetap manual lewat prosedur satuan, metrik diambil dari log audit (jumlah temuan, MTTC, triase Positif Palsu). Hari 32: evaluasi bersama satuan atasan, keputusan perluasan | RENCANA, siap dijalankan dengan v6 |
+| **v7 · Pengembangan**: lebih luas, tetap luring | Catatan jeda log (**purwarupa awal ada**); uji pengurai pada log publik (**alat ada**: `tools/uji_log_publik.py`); sensor syslog langsung; keadaan insiden bertahan saat _server_ dimulai ulang; pemutus nyata lewat API sakelar terkelola; Asisten Narasi dengan LLM lokal berlisensi yang mengizinkan penggunaan pertahanan | PETA JALAN (sebagian purwarupa awal) |
 
 ### 5.5 Peta Jalan Penguatan dari Studi Banding Arsitektur
 
@@ -483,7 +449,7 @@ Pada 10 November 2026, purwarupa ditinjau ulang dari sudut pandang Dewan Juri. C
 | **Akun umpan** | Akun yang tidak pernah dipakai siapa pun. Setiap upaya _login_ ke akun itu adalah tanda pasti ada yang menjelajah, dengan alarm keliru mendekati nol. |
 | **Aturan dua orang di _server_** | Tindakan pemutus aset vital disetujui dua Operator berbeda. Tahan tombolnya sudah dijaga _server_ sejak v5.4.2; yang belum adalah persetujuan orang kedua (lihat juga §5.5). |
 | **Paket intelijen bertanda tangan** | Pembaruan indikator dan ambang aturan lewat media fisik yang diverifikasi Ed25519 (lihat §5.5). |
-| **Peta kesiapan lintas satuan** | Nilai Kesiapan Siber dan hasil Drill tiap satuan dihimpun berkala lewat berkas bertanda tangan, sehingga pimpinan melihat satuan mana yang perlu latihan ulang. |
+| **Peta kesiapan lintas satuan** | Hasil Drill dan kepatuhan pencadangan tiap satuan dihimpun berkala lewat berkas bertanda tangan, sehingga pimpinan melihat satuan mana yang perlu latihan ulang. |
 | **Pengelolaan akun** | Menonaktifkan akun dan mencabut sesi akun lain dari dasbor; kini akun hanya bisa dibuat dan diganti sandinya. |
 
 ---
@@ -520,9 +486,11 @@ Kode Nusantara Shield dilisensikan di bawah **GNU General Public License v3.0** 
 ### 6.4 Rujukan Kerangka
 
 - Purbo, O. W., dan Lumy, G. D. (2025). _Cyber Warfare & Pertahanan Siber Indonesia_. Kerangka OODA, tiga lapis komando siber, _incident response_ militer, dan _After-Action Review_.
+- Peraturan Badan Siber dan Sandi Negara Nomor 1 Tahun 2024 tentang Pengelolaan Insiden Siber: Pasal 15 ayat (4) (isi laporan: kontak pelapor, deskripsi, kronologi, dampak), Pasal 15 ayat (5) (laporan insiden pada IIV paling lambat 1 x 24 jam ke Tim Tanggap Insiden Siber sektoral, tembusan nasional), dan Pasal 18 ayat (6) huruf b (mengumpulkan dan memelihara bukti insiden), dasar bagian Pelaporan ke CSIRT di LAPSIT dan doktrin "bukti dulu, baru putus". Naskah: peraturan.go.id.
 - Peraturan Presiden Nomor 82 Tahun 2022 tentang Pelindungan Infrastruktur Informasi Vital: Pasal 4 (sektor kesehatan dan pertahanan) dan Pasal 15 (simulasi tanggap Insiden Siber), dasar Drill Kesiapan.
 - Satuan Siber TNI. _Visi dan Misi_. satsiber-tni.mil.id/visi-dan-misi-20181230531, diakses 9 November 2026.
-- National Institute of Standards and Technology (NIST) SP 800-61, panduan penanganan insiden keamanan komputer: fase deteksi dan analisis serta penahanan, pembersihan, dan pemulihan dipakai sebagai susunan pertanyaan Drill Kesiapan.
+- National Institute of Standards and Technology (NIST) SP 800-61 Rev. 2 (2012), panduan penanganan insiden keamanan komputer: fase deteksi dan analisis serta penahanan, pembersihan, dan pemulihan dipakai sebagai susunan pertanyaan Drill Kesiapan. Revisi 3 (2025) memetakan penanganan insiden ke fungsi CSF 2.0, selaras dengan pemetaan fitur di Dokumentasi Teknis §2.6.
+- Loghub (logpai/loghub): kumpulan log sistem untuk riset, dipakai untuk menguji pengurai dan aturan deteksi pada log SSH asli (`tools/uji_log_publik.py`); berkasnya tidak disertakan di repositori.
 - National Institute of Standards and Technology (NIST) SP 800-82, panduan keamanan sistem kendali industri (OT).
 - International Organization for Standardization/International Electrotechnical Commission (ISO/IEC) 27037:2012, pedoman identifikasi, pengumpulan, akuisisi, dan pelestarian bukti digital. Alur "bukti dulu, baru putus" dan buku berantai HMAC disusun **mengikuti prinsipnya**; purwarupa belum diaudit terhadap standar ini.
 - Wolsing, K., Wagner, E., Saillard, A., dan Henze, M. (2022). _IPAL: Breaking up Silos of Protocol-dependent and Domain-specific Industrial Intrusion Detection Systems_. RAID 2022. Rujukan format pesan OT lintas protokol (§5.5, peta jalan).
@@ -539,26 +507,27 @@ Bagian ini memudahkan Dewan Juri memeriksa klaim kami sendiri: setiap kriteria R
 
 | Kriteria (bobot) | Bukti di Nusantara Shield | Cara memeriksa |
 | --- | --- | --- |
-| **Relevansi dan Manfaat** (25%) | Menjaga aset IT dan OT rumah sakit TNI AD dalam satu layar; alat lapis taktis (CDOC satuan) dengan LAPSIT untuk Dansat; usulan alur laporan ke Sansidam dan Kartika CSIRT (§5.3); label satuan diatur dari satu kamus istilah | §2 dan §5.3 dokumen ini; Dokumentasi Teknis §3 (SOP respons insiden) |
-| **Inovasi Teknis** (25%) | "Bukti dulu, baru putus" dikunci _server_ (isolasi tanpa bukti ditolak 409); rantai HMAC-SHA256 untuk log audit dan Buku Rantai Bukti; dua kunci (mesin hanya menaikkan WASPADA, manusia memutus); AI _Isolation Forest_ luring yang menjelaskan alasannya; korelasi kabar ancaman × aset sebelum serangan; aturan OT deterministik (jalur IT ke OT tanpa izin, perintah tulis Modbus di luar jendela pemeliharaan) yang hanya menaikkan WASPADA; label MITRE ATT&CK; isolasi OT dengan memutus **jalur**, bukan mematikan genset; siaran ralat (_delta_) yang menekan beban _server_ | Uji `test_rantai_bukti` (36), `test_ai` (10), `test_ot` (6), `test_deteksi` (24), `test_ot_mitre_lapsit` (23); Dokumentasi Teknis §2.3–2.8 |
-| **Fungsionalitas Purwarupa** (25%) | Aplikasi berjalan penuh dari satu perintah; 4 skenario latihan dan latihan deteksi di dasbor; **impor log asli** (auth.log OpenSSH, log firewall, CSV) dinilai aturan yang sama; **Drill Kesiapan** bernilai untuk Operator; 517 uji otomatis lulus; paket luring dipasang dan diuji tanpa internet di Mac dan di Ubuntu 24.04 (paket bertanda tangan). **Batas yang kami akui:** telemetri langsung dan kabar ancaman masih sintetis (log asli baru masuk lewat impor berkas, belum sensor terus-menerus), dan perintah ke sakelar jaringan masih simulasi | `./run_tests.sh`; halaman rilis v5.1.2 beserta sidik jari paket; video demo |
-| **Kelayakan Implementasi** (15%) | Satu proses Python di laptop atau _server_ kecil; ≈1,5% CPU untuk 300 layar; berjalan dan dipasang tanpa internet dengan sidik jari SHA-256, dan untuk Ubuntu 24.04 dengan paket bertanda tangan Ed25519 serta layanan systemd yang dikeraskan; peran Operator dan Pengamat; peta jalan ke sensor sumber terbuka (Wazuh, Suricata, Zeek) dan MISP | §5 dokumen ini; Dokumentasi Teknis §4.4 (pemasangan luring) |
+| **Relevansi dan Manfaat** (25%) | Doktrin "bukti dulu, baru putus" menegakkan kewajiban Peraturan BSSN 1/2024 Pasal 18 ayat (6) huruf b, dan LAPSIT memeriksa isi wajib serta tenggat 1 x 24 jam Pasal 15; menjaga aset IT dan OT rumah sakit TNI AD dalam satu layar; alat lapis taktis (CDOC satuan) dengan LAPSIT untuk Dansat; usulan alur laporan ke Sansidam dan Kartika CSIRT (§5.3); label satuan diatur dari satu kamus istilah | §2 dan §5.3 dokumen ini; Dokumentasi Teknis §3 (SOP respons insiden) |
+| **Inovasi Teknis** (25%) | "Bukti dulu, baru putus" dikunci _server_ (isolasi tanpa bukti ditolak 409); rantai HMAC-SHA256 untuk log audit dan Buku Rantai Bukti; dua kunci (mesin hanya menaikkan WASPADA, manusia memutus); AI _Isolation Forest_ luring yang menjelaskan alasannya; korelasi kabar ancaman × aset sebelum serangan; aturan OT deterministik (jalur IT ke OT tanpa izin, perintah tulis Modbus di luar jendela pemeliharaan) yang hanya menaikkan WASPADA; label MITRE ATT&CK; isolasi OT dengan memutus **jalur**, bukan mematikan genset; siaran ralat (_delta_) yang menekan beban _server_; **Coba Jalan Pintas** yang membuktikan penolakan dengan kode penegak asli di lab sekali pakai | Uji `test_rantai_bukti` (36), `test_ai` (10), `test_ot` (6), `test_deteksi` (24), `test_ot_mitre_lapsit` (23); Dokumentasi Teknis §2.3–2.8 |
+| **Fungsionalitas Purwarupa** (25%) | Aplikasi berjalan penuh dari satu perintah; 4 skenario latihan dan latihan deteksi di dasbor; **impor log asli** (auth.log OpenSSH, log firewall, CSV) dinilai aturan yang sama; **Drill Kesiapan** bernilai untuk Operator; pengurai dan aturan diuji pada 2.000 baris log SSH publik (5 dari 5 alamat, 0 berlebih); 567 uji otomatis (561 tanpa *root*, 6 uji pengerasan nyata butuh *root* Linux); paket luring dipasang dan diuji tanpa internet di Mac dan di Ubuntu 24.04 (paket bertanda tangan). **Batas yang kami akui:** telemetri langsung dan kabar ancaman masih sintetis (log asli baru masuk lewat impor berkas, belum sensor terus-menerus), dan perintah ke sakelar jaringan masih simulasi | `./run_tests.sh`; halaman rilis v5.1.2 beserta sidik jari paket; video demo |
+| **Kelayakan Implementasi** (15%) | Satu proses Python di laptop atau _server_ kecil; 1,2% CPU satu inti untuk 300 layar (16 Nov 2026); berjalan dan dipasang tanpa internet dengan sidik jari SHA-256, dan untuk Ubuntu 24.04 dengan paket bertanda tangan Ed25519 serta layanan systemd yang dikeraskan; peran Operator dan Pengamat; peta jalan ke sensor sumber terbuka (Wazuh, Suricata, Zeek) dan MISP | §5 dokumen ini; Dokumentasi Teknis §4.4 (pemasangan luring) |
 | **Kualitas Dokumentasi** (10%) | Proposal ini, Dokumentasi Teknis, Panduan Belajar (PDF), dek presentasi, poster A4, README, CHANGELOG per perubahan, dan deklarasi serta atribusi (§6) | Folder `docs/` dan `presentation/` di repositori |
 
 ### 7.2 Asal Setiap Angka
 
 | Angka | Artinya | Sumber | Catatan |
 | --- | --- | --- | --- |
-| **≈66% → ≈20%** | Peluang serangan pengendali genset setelah kabar celah Modbus, sebelum dan sesudah Perketat | Rumus korelasi di `app/telemetri.py` (0,80 × 0,75 × 1,1 ≈ 66%); dikunci `test_ot` (60–70%, lalu di bawah 30%) | Kabar ancaman dan bobotnya data latihan sintetis |
-| **≈1,2 detik** | **Satu definisi untuk semua dokumen:** dari Operator selesai menahan tombol sampai jalur pertama diputus. Bukti diamankan di awal jeda itu | Konstanta `JEDA_RUNBOOK = 1.2` di `app/telemetri.py`; urutannya dikunci `test_ot` dan `test_rantai_bukti` | Waktu alur di purwarupa. Pengambilan bukti tersimulasi (seketika) dan pemutusan ke sakelar masih simulasi. Di produksi, total waktu = lama pengambilan bukti + 1,2 detik (Dokumentasi Teknis §3.2) |
+| **tinggi → rendah** | Tingkat risiko pengendali genset setelah kabar celah Modbus, sebelum dan sesudah Perketat TERLAPOR | Bobot heuristik di `app/telemetri.py` (0,80 × 0,75 × 1,1 ≈ 0,66 → "tinggi"); dikunci `test_ot` | **Heuristik, bukan peluang terukur.** Kabar ancaman dan bobotnya data latihan sintetis; sejak v6 dasbor menampilkan kata, bukan persen |
+| **1,2 detik (jeda terprogram)** | **Satu definisi untuk semua dokumen:** jeda yang **diatur di kode** dari Operator selesai menahan tombol sampai perintah putus pertama. Bukti diamankan di awal jeda itu. **Bukan hasil pengukuran pemutusan** | Konstanta `JEDA_RUNBOOK = 1.2` di `app/telemetri.py`; urutannya dikunci `test_ot` dan `test_rantai_bukti` | Waktu alur di purwarupa. Pengambilan bukti tersimulasi (seketika) dan pemutusan ke sakelar masih simulasi. Di produksi, total waktu = lama pengambilan bukti + 1,2 detik (Dokumentasi Teknis §3.2) |
 | **0,6 detik** | Lama tombol isolasi harus ditahan Operator | `static/app.js` (tahan 600 ms) | Mencegah klik tak sengaja |
 | **8 kali / 60 detik**, **≤120 detik**, **15 kombinasi / 10 detik** | Ambang _login_ gagal berulang, _login_ tembus, dan pemindaian _port_ | `app/deteksi.py`; dikunci `test_deteksi::test_ambang_terbuka_sesuai_dokumentasi` | Dihitung atas peristiwa sintetis |
 | **22.00–02.00**, **600 detik** | Jendela pemeliharaan perintah tulis Modbus, dan jendela rantai IT → OT | `app/deteksi.py`; dikunci `test_ot_mitre_lapsit` (jendela diuji per jam) | Jam pada peristiwa Modbus juga sintetis |
-| **≈1,5% siaga · ≈1,7% serangan**, **≈207 MB**, **0,28–0,40 MB/s** | CPU, memori, dan lalu lintas _server_ untuk 300 layar | `tools/ukur_beban.py`, 26 Okt 2026, Linux 2 inti, 300 siaran SSE sungguhan; Dokumentasi Teknis §2.3 | Bisa diulang siapa pun dengan alat yang sama |
+| **≈1,2% siaga · ≈1,4% serangan**, **≈220 MB**, **0,09–0,16 MB/s** | CPU, memori, dan lalu lintas _server_ untuk 300 layar | `tools/ukur_beban.py`, 16 Nov 2026 (v6.0.0), Linux 2 inti, 300 siaran SSE sungguhan; Dokumentasi Teknis §2.3 | Bisa diulang siapa pun dengan alat yang sama |
 | **−80% (8,4 → 1,7 MB/s)** | Efek optimasi siaran ralat | Uji beban 15–17 Okt 2026; Dokumentasi Teknis §2.3 | Riwayat optimasi dengan mesin dan alat ukur awal yang tidak disertakan di repositori; tidak dibandingkan langsung dengan angka versi akhir |
 | **≈10 milidetik** | Waktu AI menilai 9 aset | `skor_ms` di `app/ai_anomali.py`; dikunci `test_ai` (di bawah 100 ms) | Ukuran di mesin pengembang; uji sengaja memberi batas longgar |
-| **517 uji** | Perilaku yang dikunci uji otomatis | `./run_tests.sh`; 517 lulus pada 15 Nov 2026 (Linux ≈60 detik) | Rilis v5.2.0 (334 uji saat itu) juga lulus semua setelah paket Ubuntu 24.04 bertanda tangan dipasang sebagai root dengan jaringan diputus |
-| **200.000 putaran**, **5 percobaan/menit**, **16 KB** | PBKDF2-SHA256 untuk kata sandi, batas _login_, batas kiriman | `app/keamanan.py`; dikunci `test_keamanan` (`test_tebak_sandi_dibatasi`, uji batas kiriman) | — |
+| **567 uji** | Perilaku yang dikunci uji otomatis | `./run_tests.sh`; 567 lulus pada 16 Nov 2026 (Linux sebagai root ≈95 detik; tanpa root 561 lulus, 6 uji pengerasan nyata dilewati) | Rilis v5.2.0 (334 uji saat itu) juga lulus semua setelah paket Ubuntu 24.04 bertanda tangan dipasang sebagai root dengan jaringan diputus |
+| **5 dari 5**, **0 berlebih**, **532 kegagalan** | Aturan *login* gagal (8 dalam 60 detik) pada 2.000 baris log SSH publik Loghub: alamat yang mencapai ambang menurut penghitung acuan dan yang ditemukan mesin | `tools/uji_log_publik.py`, 16 Nov 2026; README §6 | Mengukur ketepatan penerapan aturan pada format dunia nyata, bukan label serangan (Loghub tidak berlabel) |
+| **600.000 putaran**, **5 percobaan/menit**, **16 KB** | PBKDF2-SHA256 untuk kata sandi, batas _login_, batas kiriman | `app/keamanan.py`; dikunci `test_keamanan` (`test_tebak_sandi_dibatasi`, uji batas kiriman) | — |
 
 ## Lampiran: Kamus Istilah
 
@@ -582,7 +551,7 @@ Kamus ini untuk pembaca yang tidak berlatar militer atau teknis. Istilah diurutk
 | **_Tabletop exercise_** (TTX) | Latihan diskusi skenario | Latihan untuk pimpinan: yang diuji keputusan saat insiden, bukan kemampuan teknis. Masuk peta jalan. |
 | **_Webhook_** | Panggilan otomatis | Pesan otomatis dari satu sistem ke sistem lain, misalnya perintah ke sakelar jaringan. |
 | **AAR** | _After-Action Review_ (tinjauan pascatindakan) | Rapat evaluasi setelah insiden: apa yang terjadi, apa penyebabnya, dan apa yang diperbaiki. |
-| **Action Center** | Pusat tindakan | Panel di dasbor tempat Operator melihat insiden dan menekan tombol isolasi. |
+| **Pusat Keputusan** | Pusat tindakan (dahulu *Action Center*) | Panel di dasbor tempat Operator melihat insiden dan menekan tombol isolasi. |
 | **AI lokal** | Kecerdasan buatan yang berjalan di komputer sendiri | Model yang dilatih dan dihitung di _server_ satuan, tanpa mengirim data ke internet. |
 | **Alamat IP** | Alamat _Internet Protocol_ | Nomor unik setiap perangkat di jaringan, seperti nomor rumah. |
 | **API** | _Application Programming Interface_ | "Loket" tempat layar dan _server_ saling meminta data. |
@@ -615,10 +584,9 @@ Kamus ini untuk pembaca yang tidak berlatar militer atau teknis. Istilah diurutk
 | **Isolation Forest** | Nama algoritma _machine learning_ | Cara mesin menemukan data yang aneh: data yang tidak wajar paling cepat "terpisah" dari kelompoknya. |
 | **IT** | _Information Technology_ (teknologi informasi) | Komputer kantor, _server_, dan jaringannya. |
 | **Kesdam** | Kesehatan Daerah Militer | Badan pelaksana kesehatan di tingkat Kodam, membawahi rumah sakit jajaran. |
-| **Kesiapan Siber (nilai)** | Rapor A–E kesiapan layanan dan posko | Gabungan dua sub-skor 0–100, Kerawanan dan Insiden; yang dipakai adalah yang lebih rendah. |
 | **Kodam** | Komando Daerah Militer | Komando TNI AD tingkat wilayah (provinsi). |
 | **LAPSIT** | Laporan Situasi | Laporan resmi singkat tentang insiden: apa, di mana, kapan, dan tindakan yang diambil. |
-| **LLM** | _Large Language Model_ (model bahasa besar) | AI penyusun teks, misalnya Llama 3 8B. Di proyek ini masih rencana. |
+| **LLM** | _Large Language Model_ (model bahasa besar) | AI penyusun teks, misalnya Qwen2.5-7B-Instruct. Di proyek ini masih rencana. |
 | **Log audit** | Catatan jejak | Daftar siapa melakukan apa dan kapan di dalam sistem. |
 | **Luring** | Di luar jaringan (_offline_) | Berjalan tanpa sambungan internet. |
 | **Mabes** | Markas Besar | Markas pusat, misalnya Mabes TNI atau Mabesad (Markas Besar TNI AD). |
@@ -634,7 +602,7 @@ Kamus ini untuk pembaca yang tidak berlatar militer atau teknis. Istilah diurutk
 | **PBKDF2** | _Password-Based Key Derivation Function 2_ | Cara menyimpan kata sandi dengan hitungan berulang, sehingga sulit ditebak bila berkasnya bocor. |
 | **PDNS** | Pusat Data Nasional Sementara | Pusat data pemerintah yang lumpuh diserang _ransomware_ pada Juni 2024. |
 | **Pemindaian _port_** | _Port scan_ | Satu alamat mencoba banyak "pintu" perangkat dalam waktu singkat untuk mencari layanan yang terbuka; sering menjadi tanda awal serangan. |
-| **Perketat** | Pengerasan (_hardening_) | Tombol untuk mengurangi celah sebuah aset sebelum diserang. |
+| **Perketat** | Pengerasan (_hardening_) | Tombol yang menerbitkan paket pengerasan untuk sebuah aset sebelum diserang; bobot paparan turun setelah aset melaporkan paket terpasang (TERLAPOR, berlaku 7 hari). |
 | **Perpres** | Peraturan Presiden | Perpres 82/2022 mewajibkan simulasi tanggap insiden siber bagi Penyelenggara IIV (Pasal 15). |
 | **Purwarupa** | _Prototype_ | Versi percobaan untuk membuktikan gagasan, belum dipakai di lapangan. |
 | **Pussiberad** | Pusat Siber Angkatan Darat | Satuan pusat TNI AD yang menangani pertahanan siber; penyelenggara lomba. |

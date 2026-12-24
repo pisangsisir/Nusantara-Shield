@@ -17,14 +17,13 @@
    4. Bila siaran gagal, beralih ke POLLING (GET /api/telemetri tiap 2 detik)
       sambil terus mencoba menyambung ulang.
    v3 menambah:
-   5. Panel CTI (ticker, prediksi per aset) — angka peluang dihitung SERVER.
+   5. Panel Peringatan Dini (tingkat per aset) — tingkat dihitung SERVER.
    6. Tombol SOAR (1-click mitigation) — POST /api/soar/jalankan; hasilnya
       (kabel putus, beban turun) kembali lewat siaran seperti biasa.
-   7. Sakelar Makro (peta global, peta.js) / Mikro (topologi): dua tampilan
-      dari SATU potret server, jadi selalu sinkron.
+   7. Topologi: satu-satunya gambaran jaringan, dari potret server yang sama (v6: peta global dibuang).
    Fase 1 (pasca-audit):
    8. Label diambil dari GET /api/istilah (app/istilah.py) — tidak ada istilah tertanam di sini.
-   9. Action Center punya DUA pintu: ⚡ ISOLASI (tahan 600 ms, hanya pemutus) dan pintu PEMULIHAN
+   9. Pusat Keputusan punya DUA pintu: ⚡ ISOLASI (tahan 600 ms, hanya pemutus) dan pintu PEMULIHAN
       (terkunci sampai server menyatakan syarat_pulih terpenuhi). Laporan otomatis muncul
       lewat siaran setelah semua tindakan pemutus benar-benar selesai.
    Catatan keamanan: semua teks dari server dipasang dengan textContent
@@ -39,10 +38,8 @@ const S = {
   layanan: [], batasJam: 24, insidenSebelumnya: null,
   koneksi: "mati",
   siaran: { ctrl: null, gagal: 0, timerUlang: null, timerPolling: null, segarkan: false },
-  audit: [], auditTerlihat: new Set(), riwayatCari: [],
+  audit: [], auditTerlihat: new Set(),
   timerJam: null, lacikLayananId: null, fokusSebelumLaci: null,
-  mode: "mikro", kunciTicker: "",
-  panggilanBerjalan: new Set(),                        // v5.1: panggilan cepat yang sedang "berdering"
   istilah: {},                                          // Fase 1: kamus label dari server
   idDasar: null, menungguPotret: false,                 // Fase 3: rantai tambalan (nomor dasar terakhir)
   irTerlihat: null,                                     // nomor laporan yang sudah diumumkan (toast)
@@ -378,21 +375,12 @@ function gambarBagian(kena) {
   const k = S.keadaan, ada = (...x) => x.some((b) => kena.has(b));
   S.versi = k.versi; S.layanan = k.layanan; S.batasJam = k.batas_jam_backup;
   if (ada("postur", "kpi", "waktu", "versi")) gambarPostur(k.postur, k.kpi, k.waktu);
-  if (ada("kesiapan") && k.kesiapan) gambarKesiapan(k.kesiapan);
+  if (ada("triase") && k.triase) gambarRingkasTriase(k.triase);
   if (ada("topologi")) gambarTopologi(k.topologi);
-  if (ada("radar")) {
-    Radar.aturTitik(k.radar.titik);
-    const ms = Radar.aturPutaran(k.radar.putaran_ms);
-    $("#radar-putaran").textContent = `1 putaran / ${(ms / 1000).toFixed(1)} dtk · ${k.radar.titik.length} titik`;
-  }
-  if (ada("lalu_lintas")) gambarLaluLintas(k.lalu_lintas);
-  if (ada("linimasa") && k.linimasa) gambarLinimasa(k.linimasa);
-  if (ada("peta")) gambarPeta(k.peta);
   if (ada("cti")) gambarCTI(k.cti);
   if (ada("peringatan") && k.peringatan) gambarPeringatan(k.peringatan);
   if (ada("ir")) umumkanLaporanBaru(k.ir || []);
   if (ada("layanan")) beritahuInsidenBaru();
-  if (ada("topologi", "peta")) perbaruiNotifSakelar();
   if (ada("layanan", "soar", "komando", "batas_jam_backup", "playbook_ringkas", "forensik")) {
     denganFokus(() => {
       if (ada("layanan", "batas_jam_backup")) { gambarTriase(); gambarPilihanSimulasi(); gambarBackup(); }
@@ -426,14 +414,14 @@ function beritahuInsidenBaru() {
       if (!S.insidenSebelumnya.has(id)) {
         const l = S.layanan.find((x) => x.id === id);
         toast(`Insiden latihan dimulai: ${l.insiden.judul} di ${l.nama}.`, "peringatan");
-        $(".rel-keputusan")?.scrollTo({ top: 0 });     // posko 24 jam: insiden baru → rel kembali ke Action Center
+        $(".rel-keputusan")?.scrollTo({ top: 0 });     // posko 24 jam: insiden baru → rel kembali ke Pusat Keputusan
       }
     }
   }
   S.insidenSebelumnya = kini;
 }
 
-// ---------------------------------------------------------------- Executive Overview
+// ---------------------------------------------------------------- Ringkasan Posko
 const TEKS_POSTUR = { aman: "AMAN", waspada: "WASPADA", kritis: "KRITIS" };
 function gambarPostur(postur, kpi, waktu) {
   const t = postur.tingkat;
@@ -457,21 +445,9 @@ function gambarPostur(postur, kpi, waktu) {
   document.title = kpi.insiden_aktif ? `(${kpi.insiden_aktif}) Insiden · ${T("produk")}` : `${T("nama_versi")} — ${T("produk")}`;
 }
 
-/** Nilai kesiapan siber: huruf posko + dua sub-skor + huruf per layanan. Rumus di server (telemetri.py). */
-function gambarKesiapan(k) {
-  $("#kesiapan").dataset.huruf = k.huruf;
-  $("#kesiapan-huruf").textContent = k.huruf;
-  $("#kesiapan-k").textContent = k.kerawanan;
-  $("#kesiapan-i").textContent = k.insiden;
-  $("#kesiapan").title = `${T("kesiapan")} ${k.huruf} (${k.nilai}/100) = nilai terendah dari Kerawanan ${k.kerawanan} dan Insiden ${k.insiden}.`
-    + (k.batas ? `\n${k.batas}.` : "") + "\nA ≥ 90 · B ≥ 75 · C ≥ 60 · D ≥ 40 · E < 40";
-  $("#kesiapan-layanan").replaceChildren(...k.per_layanan.map((l) => el("span", {
-    kelas: "chip-huruf", "data-huruf": l.huruf,
-    title: `${l.singkat}: ${l.huruf} (${l.nilai}) · Kerawanan ${l.kerawanan} · Insiden ${l.insiden}`
-      + (l.rincian.peringatan_terbuka ? ` · ${l.rincian.peringatan_terbuka} peringatan terbuka` : "")
-      + (l.rincian.backup_bermasalah ? " · cadangan bermasalah" : "") + (l.rincian.temuan ? " · temuan konfigurasi" : ""),
-    teks: l.huruf })));
-  const t = k.triase, p = $("#ringkas-triase");
+/** Ringkasan triase: berapa peringatan yang ditutup Operator dan alasan terakhirnya. */
+function gambarRingkasTriase(t) {
+  const p = $("#ringkas-triase");
   S.minAlasanTutup = t.min_alasan;
   const total = t.jumlah.selesai + t.jumlah.false_positive;
   p.hidden = !total;
@@ -541,7 +517,7 @@ function gambarTopologi(topologi) {
     if (s.status === "isolasi" && ref.status && ref.status !== "isolasi") ref.kilat = Date.now() + 1800;
     ref.status = s.status;
     const kilatSimpul = ref.kilat > Date.now();
-    ref.g.setAttribute("class", `simpul ${s.status}${SOROT.has(s.id) ? " sorot" : ""}${s.layanan ? " bisa-klik" : ""}${kilatSimpul ? " baru-isolasi" : ""}`);
+    ref.g.setAttribute("class", `simpul ${s.status}${s.layanan ? " bisa-klik" : ""}${kilatSimpul ? " baru-isolasi" : ""}`);
     if (kilatSimpul) setTimeout(() => ref.g.classList.remove("baru-isolasi"), ref.kilat - Date.now());
     if (s.layanan) {
       ref.g.setAttribute("tabindex", "0"); ref.g.setAttribute("role", "button");
@@ -585,80 +561,10 @@ function gambarTopologi(topologi) {
   }
 }
 
-// ---------------------------------------------------------------- CSS Gauge
-function gambarLaluLintas(ll) {
-  const g = $("#gauge");
-  g.style.setProperty("--load", ll.beban);                    // ← satu-satunya "tuas" untuk CSS
-  g.style.setProperty("--batas-waspada", ll.ambang.waspada);
-  g.style.setProperty("--batas-kritis", ll.ambang.kritis);
-  g.dataset.zona = ll.zona;
-  g.setAttribute("aria-valuenow", Math.round(ll.beban));
-  $("#g-nilai").textContent = Math.round(ll.beban);
-  $("#g-zona").textContent = { aman: "Aman", waspada: "Waspada", kritis: "Kritis" }[ll.zona];
-  $("#g-zona-ket").textContent = `0–${ll.ambang.waspada} aman · ${ll.ambang.waspada}–${ll.ambang.kritis} waspada · ${ll.ambang.kritis}–100 kritis`;
-  $("#g-mbps").textContent = `${ll.mbps} Mbps`;
-  $("#g-pps").textContent = ll.pps.toLocaleString("id-ID");
-  $("#g-puncak").textContent = `${ll.puncak}%`;
-  // Kabel di peta ikut: makin padat → titik arus makin cepat
-  $("#topo").style.setProperty("--flow-dur", `${Math.max(0.45, 2.6 - ll.beban / 45).toFixed(2)}s`);
-
-  // Batang paling kanan linimasa = menit yang sedang berjalan (ikut bergerak tiap detik)
-  const b = LINI.batang[60];
-  if (b && ll.berjalan) {
-    b.style.setProperty("--h", ll.berjalan.rata);
-    b.className = `berjalan ${zonaBeban(ll.berjalan.rata, ll.ambang)}`;
-    b.title = `Menit berjalan (${ll.berjalan.detik} dtk) · rata-rata ${Math.round(ll.berjalan.rata)}%`;
-  }
-}
-
-// ---------------------------------------------------------------- Linimasa 60 menit + pita anomali AI
-const LINI = { batang: [] };
-const zonaBeban = (v, a) => (v >= a.kritis ? "kritis" : v >= a.waspada ? "waspada" : "");
 const jamMenit = (iso) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false });
 function lamaDetik(d) {
   if (d < 60) return `${d} dtk`;
   return `${Math.floor(d / 60)} mnt ${String(d % 60).padStart(2, "0")} dtk`;
-}
-function gambarLinimasa(lm) {
-  const wadah = $("#linimasa-batang"), n = lm.menit.length + 1;     // 60 menit + menit berjalan
-  wadah.style.setProperty("--ambang-w", lm.ambang.waspada);         // garis ambang di latar = ambang server
-  wadah.style.setProperty("--ambang-k", lm.ambang.kritis);
-  while (LINI.batang.length < n) { const b = el("span"); wadah.append(b); LINI.batang.push(b); }
-  lm.menit.forEach((m, i) => {
-    const b = LINI.batang[i];
-    b.style.setProperty("--h", m.rata);
-    b.className = [m.asal, zonaBeban(m.rata, lm.ambang), m.insiden ? "insiden" : ""].filter(Boolean).join(" ");
-    b.title = `${jamMenit(m.akhir)} · rata-rata ${Math.round(m.rata)}% · puncak ${Math.round(m.puncak)}%`
-      + (m.asal === "latihan" ? " · data latihan sebelum posko dibuka" : "")
-      + (m.insiden ? " · ada insiden" : "") + (Object.keys(m.ai).length ? ` · AI: ${Object.keys(m.ai).length} aset tidak wajar` : "");
-  });
-  const latihan = lm.menit.filter((m) => m.asal === "latihan").length;
-  const ket = $("#linimasa-ket");
-  ket.hidden = !latihan;
-  ket.textContent = latihan ? `${latihan} menit pertama (batang redup) adalah data latihan bangkitan sebelum posko dibuka pukul ${jamMenit(lm.posko_sejak)}; batang terang adalah beban posko per menit.` : "";
-
-  LINI.data = lm;
-  const ul = $("#pita-ai");
-  if (!lm.pita.length) { ul.replaceChildren(el("li", { kelas: "kosong-kecil", teks: "Belum ada anomali AI dalam 60 menit terakhir." })); return; }
-  // Yang masih berlangsung lebih dulu, lalu yang paling baru. Ringkas = 3 pita, agar tinggi panel tidak melonjak.
-  const urut = [...lm.pita].sort((a, b) => (b.berlangsung - a.berlangsung) || (b.sampai - a.sampai) || (b.dari - a.dari));
-  const tampil = LINI.semua ? urut : urut.slice(0, 3), sisa = urut.length - tampil.length;
-  const tombolSisa = urut.length > 3 ? [el("li", {}, el("button", {
-    type: "button", kelas: "tautan kecil pita-lagi", "aria-expanded": String(!!LINI.semua),
-    teks: LINI.semua ? "Ringkas" : `+${sisa} aset lainnya`, onclick: () => { LINI.semua = !LINI.semua; gambarLinimasa(LINI.data); },
-  }))] : [];
-  ul.replaceChildren(...tampil.map((p) => {
-    const jalur = el("span", { kelas: "pita-jalur", "aria-hidden": "true" }, el("i"));
-    jalur.style.setProperty("--a", (p.dari / n) * 100);
-    jalur.style.setProperty("--b", ((p.sampai + 1) / n) * 100);
-    const menit = p.sampai - p.dari + 1;
-    return el("li", {}, el("button", {
-      type: "button", kelas: `pita${p.berlangsung ? " berlangsung" : ""}`,
-      title: `${p.nama}: ${p.alasan}. Klik untuk melihat di topologi.`, onclick: () => lihatDiTopologi([p.aset]),
-    }, el("span", { kelas: "pita-nama" }, el("b", { teks: p.nama }),
-          el("small", { teks: p.berlangsung ? "berlangsung" : `${menit} mnt` })),
-       jalur, el("span", { kelas: "pita-alasan", teks: p.alasan })));
-  }), ...tombolSisa);
 }
 
 // ---------------------------------------------------------------- Log peringatan jaringan
@@ -670,7 +576,7 @@ function tambahPeristiwa(daftar) {
     S.seqTampil = p.seq;
     ul.prepend(el("li", {},
       el("time", { datetime: p.waktu, teks: jamLokal(p.waktu) }),
-      el("span", { kelas: `chip ${p.tingkat} ${p.jenis || ""}`, teks: p.rel_menit != null ? relatif(p.rel_menit) : p.jenis === "cti" ? "CTI" : p.jenis === "ai" ? "AI" : p.jenis === "soar" ? "SOAR" : p.jenis === "ir" ? T("laporan_singkat") : p.jenis === "bukti" ? "BUKTI" : p.jenis === "komando" ? "CALL" : p.jenis === "deteksi" ? "DETEKSI" : LABEL_TINGKAT[p.tingkat] || p.tingkat }),
+      el("span", { kelas: `chip ${p.tingkat} ${p.jenis || ""}`, teks: p.rel_menit != null ? relatif(p.rel_menit) : p.jenis === "cti" ? "CTI" : p.jenis === "ai" ? "AI" : p.jenis === "soar" ? "SOAR" : p.jenis === "ir" ? T("laporan_singkat") : p.jenis === "bukti" ? "BUKTI" : p.jenis === "deteksi" ? "DETEKSI" : LABEL_TINGKAT[p.tingkat] || p.tingkat }),
       el("span", { teks: p.pesan })));
   }
   while (ul.children.length > 40) ul.lastChild.remove();
@@ -688,7 +594,7 @@ function gambarTriase() {
 }
 
 // ==========================================================================
-// v5.1: LACI MINIMALIS — hanya Nama aset, Status, PIC teknis cabang, panggilan cepat.
+// LACI MINIMALIS — nama aset, status, kontak PIC teknis cabang.
 // Analogi: kartu nama di samping sakelar listrik. Saat genting, operator tidak
 // butuh riwayat gedung; ia butuh tahu "siapa yang harus diberi tahu" — satu tombol.
 // ==========================================================================
@@ -718,7 +624,7 @@ function gambarLaci() {
   const l = S.layanan.find((x) => x.id === S.lacikLayananId);
   const k = S.keadaan?.komando?.[S.lacikLayananId];
   if (!l || !k) return tutupLaci();
-  const pic = k.pic, sibukPanggil = S.panggilanBerjalan.has(l.id);
+  const pic = k.pic;
   const terisolasi = Boolean(k.ir);
   $("#laci-judul").textContent = l.nama;
   $("#laci").dataset.status = l.status;
@@ -726,32 +632,15 @@ function gambarLaci() {
     // 1. Status — satu kata besar
     el("div", { kelas: `status-besar ${terisolasi ? "isolasi" : l.status}`, role: "status" },
       ikon(terisolasi ? "potong" : l.status), el("b", { teks: terisolasi ? "TERISOLASI" : LABEL_STATUS_ASET[l.status] })),
-    // 2. PIC teknis cabang
+    // 2. PIC teknis cabang — kontak koordinasi (dihubungi di luar aplikasi; aplikasi tidak menelepon siapa pun)
     el("div", { kelas: "kartu-pic" },
       el("span", { kelas: "avatar-pic", "aria-hidden": "true", teks: inisial(pic.nama) }),
       el("div", {},
         el("div", { kelas: "pic-nama" }, pic.nama, el("span", { kelas: "fiktif", teks: "fiktif" })),
-        el("div", { kelas: "pic-jabatan", teks: `${pic.jabatan} · ${pic.cabang}` }))),
-    // 3. Panggilan cepat — koordinasi, bukan izin
-    el("button", { type: "button", kelas: `tombol-quick${l.insiden ? " genting" : ""}${sibukPanggil ? " menghubungkan" : ""}`,
-      "data-ubah": "", "data-kunci": `quick-${l.id}`, "data-terkunci": sibukPanggil ? true : null,
-      "aria-label": `Hubungi ${pic.jabatan} ${pic.cabang}`, onclick: () => panggilCabang(l.id) },
-      sibukPanggil ? "📞 MENGHUBUNGKAN…" : T("tombol_hubungi")));
+        el("div", { kelas: "pic-jabatan", teks: `${pic.jabatan} · ${pic.cabang}` }),
+        el("div", { kelas: "pic-kanal redup kecil", teks: `Kanal koordinasi: ${pic.kanal}` }))),
+    l.insiden && terisolasi ? el("p", { kelas: "catatan-pic kecil", teks: "Minta PIC tidak menyalakan ulang aset yang sedang diisolasi sampai bukti dicocokkan dan pemulihan dibuka." }) : null);
   terapkanPeran();
-}
-
-/** QUICK CALL (simulasi): beri tahu admin cabang agar tidak me-restart server yang diisolasi. */
-async function panggilCabang(lid) {
-  if (S.panggilanBerjalan.has(lid)) return;
-  const pic = S.keadaan.komando[lid].pic;
-  S.panggilanBerjalan.add(lid);
-  if (S.lacikLayananId === lid) denganFokus(gambarLaci);
-  toast(`📞 Menghubungi ${pic.jabatan} · ${pic.cabang}… (simulasi)`, "panggilan");
-  await new Promise((r) => setTimeout(r, 1200));                // "nada sambung" simulasi
-  const j = await coba(() => api("/api/komando/panggil", { metode: "POST", data: { layanan_id: lid } }));
-  S.panggilanBerjalan.delete(lid);
-  if (j) { toast(`✅ ${j.nama} (${j.jabatan}) dihubungi: ${j.pesan}.`, "sukses"); setelahAksi(); }
-  if (S.lacikLayananId === lid) denganFokus(gambarLaci);
 }
 
 // ---------------------------------------------------------------- Simulasi & playbook
@@ -773,7 +662,7 @@ async function picuLatihan(skenario, tombol) {
 }
 
 // ==========================================================================
-// v5.1: ACTION CENTER — satu titik keputusan per insiden.
+// v5.1: PUSAT KEPUTUSAN — satu titik keputusan per insiden.
 // Teks panjang playbook diringkas jadi lencana 1–2 kata (teks lengkap di tooltip).
 // ==========================================================================
 const SKENARIO_PENDEK = { ransomware: "RANSOMWARE", ddos: "DDoS", backup_dimatikan: "CADANGAN MATI", sabotase_ot: "SABOTASE OT",
@@ -821,12 +710,19 @@ function gambarPlaybook() {
     // 🔒 Fase 4 — baris status bukti: nomor berita acara + sidik jari SHA-256 (lengkap di tooltip)
     const barisBukti = bukti
       ? el("div", { kelas: `status-bukti ${bukti.cocok ? "aman" : "rusak"}`, role: "status",
-          title: [...bukti.barang.map((x) => `${x.nama} (${x.ukuran}) SHA-256 ${x.sha256}`),
-                  `Gabungan: ${bukti.sha256}`, `Berita acara: ${bukti.hash_buku}`, `Petugas: ${bukti.petugas} · ${bukti.metode}`].join("\n") },
+          title: [...bukti.barang.map((x) => `${x.asli ? "ASLI" : "SIMULASI"} · ${x.nama} (${x.ukuran}) SHA-256 ${x.sha256}`),
+                  `Gabungan: ${bukti.sha256}`, `Berita acara: ${bukti.hash_buku}`, `Petugas: ${bukti.petugas} · ${bukti.metode}`,
+                  bukti.brankas ? `Brankas Bukti (${bukti.brankas.mode}): terenkripsi ${bukti.brankas.algoritme} ke kunci ` +
+                    `${bukti.brankas.asal_kunci === "atasan" ? "satuan atasan" : bukti.brankas.asal_kunci === "demo" ? "DEMO" : "SEMENTARA"} ` +
+                    `${bukti.brankas.kunci_penerima.slice(0, 16)}…; server tidak bisa membukanya` : ""].filter(Boolean).join("\n") },
           el("b", { teks: bukti.cocok ? `🔒 ${bukti.nomor}` : `⚠ ${bukti.nomor}` }),
           el("span", { teks: bukti.cocok
-            ? `SHA-256 ${bukti.sha256.slice(0, 12)}… · ${bukti.barang.length} berkas${bukti.susulan ? " · susulan" : ""}`
-            : `SIDIK JARI TIDAK COCOK · ${bukti.periksa}` }))
+            ? `SHA-256 ${bukti.sha256.slice(0, 12)}… · ${bukti.barang.length} berkas (${bukti.barang.filter((x) => x.asli).length} asli)` +
+              ` · terenkripsi${bukti.susulan ? " · susulan" : ""}`
+            : `SIDIK JARI TIDAK COCOK · ${bukti.periksa}` }),
+          bukti.cocok ? el("button", { type: "button", kelas: "tombol kecil", "data-ubah": "", "data-kunci": `serah-${bukti.nomor}`,
+            title: "Unduh paket serah terima untuk satuan atasan: amplop terenkripsi + berita acara (tanpa isi asli)",
+            onclick: (e) => serahkanBukti(bukti.nomor, e.currentTarget) }, "Serahkan") : null)
       : drt
         ? el("div", { kelas: "status-bukti darurat", role: "status", title: `Alasan: ${drt.alasan}\nPetugas: ${drt.petugas}\nBerita acara: ${drt.hash_buku}` },
             el("b", { teks: "⚠ DARURAT" }), el("span", { teks: `diputus tanpa bukti oleh ${drt.petugas} · alasan tercatat` }))
@@ -976,7 +872,6 @@ async function siapkanTahan(janji) {
 async function eksekusiIsolasi(lid, tombol, janji) {
   const token = await siapkanTahan(janji);
   if (!token) return;
-  if (S.mode !== "mikro") aturMode("mikro");                   // tampilkan topologi agar pemutusan terlihat
   let j = null;
   try {
     j = await sibuk(tombol, () => api("/api/soar/jalankan",
@@ -1004,7 +899,6 @@ async function eksekusiDarurat(lid, tombol, janji) {
   const token = await siapkanTahan(janji);
   if (!token) return;
   const alasan = (S.alasanDarurat[lid] || "").trim();
-  if (S.mode !== "mikro") aturMode("mikro");
   const j = await coba(() => sibuk(tombol, () => api("/api/soar/darurat",
     { metode: "POST", data: { layanan_id: lid, alasan, tahan: token } })));
   if (!j) return;
@@ -1045,63 +939,62 @@ async function pulihkan(id, tombol) {
 function terapkanPeran() {
   const boleh = bolehUbah();
   $("#tab-akun").hidden = !boleh;                         // Fase 5: dasbor akun hanya untuk operator
-  if (!boleh && !$("#panel-akun").hidden) pilihTab("indikator");
+  if (!boleh && !$("#panel-akun").hidden) pilihTab("drill");
   const adaBebas = S.layanan.some((l) => !l.insiden);
   $$("[data-ubah]").forEach((b) => {
     b.disabled = !boleh || b.hasAttribute("data-terkunci") || (b.classList.contains("opsi-skenario") && !adaBebas);
   });
   $("#sim-layanan").disabled = !boleh;
   $$(".catatan-peran").forEach((p) => { p.hidden = boleh; });
+  // Mode Operasi (NS_LATIHAN=0): alat yang hanya bermakna untuk data latihan disembunyikan, bukan sekadar dinonaktifkan
+  const operasi = S.keadaan?.latihan === false;
+  $$("[data-latihan]").forEach((x) => { x.hidden = operasi; });
 }
 
 // ==========================================================================
 // v3: THREAT INTELLIGENCE (CTI) — radio satpam & prediksi
 // ==========================================================================
-function aturRisiko(ref, prob) {
-  const tampil = prob != null && prob >= 30;
-  ref.risiko.textContent = tampil ? `risiko ${prob}%` : "";
-  ref.risiko.setAttribute("class", `risiko${prob >= 75 ? " tinggi" : ""}`);
+function aturRisiko(ref, tingkat) {
+  const tampil = tingkat && tingkat !== "rendah";
+  ref.risiko.textContent = tampil ? `risiko ${tingkat}` : "";
+  ref.risiko.setAttribute("class", `risiko${tingkat === "sangat tinggi" ? " tinggi" : ""}`);
 }
 
 let kunciPrediksi = "";
 function gambarCTI(cti) {
-  // Lencana "risiko %" di topologi ikut diperbarui tiap detik (berita memudar)
-  const prob = new Map(cti.prediksi.map((p) => [p.id, p.persen]));
+  // Lencana tingkat risiko (heuristik) di topologi ikut diperbarui tiap detik (berita memudar)
+  const prob = new Map(cti.prediksi.map((p) => [p.id, p.tingkat]));
   for (const [id, ref] of Object.entries(TOPO.simpul)) aturRisiko(ref, prob.get(id));
-  $("#cti-berikut").textContent = `${cti.berita.length} berita aktif · berikutnya ≈${cti.berikut_detik} dtk`;
+  $("#cti-berikut").textContent = `${cti.prediksi.filter((p) => p.proaktif).length} aset WASPADA`;
 
   if (cti.ai) {
     const a = cti.ai;
-    $("#status-ai").textContent = `AI lokal · ${a.model} · ${a.pohon} pohon · ${a.fitur} ciri · luring · `
-      + `nilai 9 aset ${koma(a.skor_ms, 1)} ms · ${a.aset_anomali ? `${a.aset_anomali} aset tidak wajar` : "semua lalu lintas wajar"}`;
+    $("#status-ai").textContent = `AI lokal (${a.model}, luring) · DATA LATIHAN: menilai pola sintetis, belum membaca log asli · `
+      + `${a.aset_anomali ? `${a.aset_anomali} aset tidak wajar` : "semua pola wajar"}`;
     $("#status-ai").classList.toggle("waspada", a.aset_anomali > 0);
   }
-  const ambang = Math.round(cti.ambang_proaktif * 100);
-  const kunci = JSON.stringify(cti.prediksi.map((p) => [p.id, p.persen, p.diperketat, p.ai && p.ai.skor, (p.deteksi || []).map((d) => d.alasan)])) + S.peran;
+  const kunci = JSON.stringify(cti.prediksi.map((p) => [p.id, p.tingkat, p.diperketat, p.ai && p.ai.skor, (p.deteksi || []).map((d) => d.alasan),
+    p.pengerasan && [p.pengerasan.nomor, p.pengerasan.status]])) + S.peran + (S.keadaan?.latihan !== false);
   if (kunci !== kunciPrediksi) {                    // gambar ulang hanya bila angkanya berubah
     kunciPrediksi = kunci;
     denganFokus(() => {
       const ul = $("#daftar-prediksi");
       if (!cti.prediksi.length) {
-        ul.replaceChildren(el("li", { kelas: "kosong-kecil", teks: "Belum ada berita yang cocok dengan aset kita. Semua aset pada risiko dasar." }));
+        ul.replaceChildren(el("li", { kelas: "kosong-kecil", teks: "Belum ada temuan log, kabar CTI, atau anomali AI yang menyangkut aset kita." }));
         return;
       }
       ul.replaceChildren(...cti.prediksi.map((p) => {
-        const bar = el("div", { kelas: "bar-peluang", "data-tingkat": p.tingkat, title: `garis tegak = ambang waspada ${ambang}%` }, el("i"));
-        bar.style.setProperty("--p", p.persen);
-        bar.style.setProperty("--ambang", ambang);
         return el("li", { kelas: p.proaktif ? "waspada" : null },
           el("div", { kelas: "aset" }, p.nama, el("small", { teks: `${p.ip}:${p.port} · sumber ${p.sumber.join(", ")}` }),
-            p.ai ? el("small", { kelas: "alasan-ai", teks: `AI lokal · skor ${koma(p.ai.skor, 2)} · ${p.ai.alasan}` }) : null,
+            p.ai ? el("small", { kelas: "alasan-ai", teks: `AI lokal (data latihan) · skor ${koma(p.ai.skor, 2)} · ${p.ai.alasan}` }) : null,
             ...(p.deteksi || []).map((d) => el("small", { kelas: `alasan-det ${d.keparahan}`, teks: `${d.nama} · ${d.alasan}` }))),
-          el("div", { kelas: `persen ${p.tingkat.replace(" ", "-")}`, teks: `${p.persen}%` }),
-          bar,
+          el("div", { kelas: `persen ${p.tingkat.replace(" ", "-")}`, title: "Tingkat heuristik dari bobot terbuka (app/telemetri.py), bukan peluang terukur",
+            teks: p.tingkat.toUpperCase() }),
           el("div", { kelas: "baris-bawah" },
-            el("span", { kelas: p.diperketat ? "diperketat" : "",
-              teks: p.diperketat ? "✓ diperketat (paparan −70%)" : p.proaktif ? `peluang ${p.tingkat} → dinaikkan ke WASPADA` : `peluang ${p.tingkat} → dipantau` }),
+            el("span", { kelas: p.diperketat ? "diperketat" : p.pengerasan ? "pengerasan" : "", title: judulPengerasan(p.pengerasan),
+              teks: teksPengerasan(p) }),
             el("span", { kelas: "tombol-baris" },
-              p.diperketat ? null : el("button", { type: "button", kelas: "tombol kecil", "data-ubah": "", "data-kunci": `perketat-${p.id}`,
-                title: "SOAR proaktif: tutup akses dari luar & pasang pembaruan sebelum diserang", onclick: (e) => perketatAset(p.id, e.currentTarget) }, ikon("kunci"), "Perketat"),
+              ...tombolPengerasan(p),
               p.proaktif ? el("button", { type: "button", kelas: "tombol kecil halus", "data-ubah": "", "data-kunci": `tutup-${p.id}`,
                 title: "Triase: tutup peringatan ini dengan alasan tertulis (tercatat permanen)", onclick: () => bukaTutup(p) }, T("tombol_tutup_peringatan")) : null)));
       }));
@@ -1116,23 +1009,9 @@ function gambarCTI(cti) {
     return el("article", { kelas: `berita${cocok ? "" : " abaikan"}` },
       el("div", { kelas: "kepala-berita" }, el("span", { teks: `${b.id} · ${b.sumber}` }), el("span", { teks: `${b.sisa_detik} dtk` })),
       el("p", { kelas: "judul-berita", teks: b.judul }),
-      el("div", { kelas: "korelasi-berita", teks: cocok ? `Cocok: ${b.korelasi.map((k) => `${k.nama} ${k.persen}%`).join(" · ")}` : `Tidak relevan: port ${b.port.join(", ")} tidak ada di inventaris` }),
+      el("div", { kelas: "korelasi-berita", teks: cocok ? `Cocok: ${b.korelasi.map((k) => `${k.nama} (${k.tingkat})`).join(" · ")}` : `Tidak relevan: port ${b.port.join(", ")} tidak ada di inventaris` }),
       ttl);
-  }) : [el("div", { kelas: "kosong-kecil", teks: "Radio sedang hening." })]));
-  if (cti.riwayat) gambarTicker(cti.riwayat);
-}
-
-function gambarTicker(riwayat) {
-  const kunci = riwayat.map((r) => r.id + r.terbit).join("|");
-  if (!riwayat.length || kunci === S.kunciTicker) return;   // jangan ulang animasi tanpa berita baru
-  S.kunciTicker = kunci;
-  const item = (r, salinan) => el("span", { kelas: "ticker-item", "aria-hidden": salinan ? "true" : null },
-    el("b", { teks: `[${r.id}]` }), `${r.judul} · ${r.sumber}`,
-    el("span", { kelas: `korelasi${r.korelasi.length ? "" : " abaikan"}`,
-      teks: r.korelasi.length ? `→ ${r.korelasi.map((k) => `${k.nama} ${k.persen}%`).join(", ")}` : "→ tidak relevan" }));
-  const isi = $("#ticker-isi");
-  isi.replaceChildren(...riwayat.map((r) => item(r, false)), ...riwayat.map((r) => item(r, true)));  // digandakan: putaran mulus
-  isi.style.setProperty("--durasi-ticker", `${Math.max(30, riwayat.length * 14)}s`);
+  }) : [el("div", { kelas: "kosong-kecil", teks: "Belum ada kabar latihan." })]));
 }
 
 /** Angka desimal gaya Indonesia: 0.674 → "0,67". */
@@ -1141,7 +1020,7 @@ const koma = (x, d) => Number(x).toFixed(d).replace(".", ",");
 async function latihanAI(tombol, aset_id) {
   const j = await coba(() => sibuk(tombol, () => api("/api/ai/latihan", { metode: "POST", data: { aset_id } })));
   if (!j) return;
-  toast(j.anomali ? `AI lokal: lalu lintas tidak wajar (skor ${koma(j.skor, 2)}) — ${j.alasan}. Peluang serangan ${j.persen}%.`
+  toast(j.anomali ? `AI lokal: lalu lintas tidak wajar (skor ${koma(j.skor, 2)}) — ${j.alasan}. Data latihan, bukan lalu lintas asli.`
     : "AI lokal: pola latihan masih dinilai wajar.", j.anomali ? "peringatan" : "info");
   setelahAksi();
 }
@@ -1165,7 +1044,8 @@ async function imporLog(berkas) {
   const j = await coba(() => sibuk(tombol, () => api("/api/deteksi/impor", { metode: "POST", data: { nama: berkas.name, isi } })));
   if (!j) return;
   const naik = j.waspada.length ? ` ${j.waspada.join(", ")} naik ke WASPADA.` : "";
-  toast(`Impor “${j.berkas}” (${j.format}): ${j.dikenali} dari ${j.baris} baris dikenali → ${j.temuan.length} temuan.${naik}`,
+  const jeda = (j.jeda || []).length ? ` Catatan: log diam ${j.jeda[0].menit} menit di dalam berkas (bisa wajar, bisa log dihapus; lihat log).` : "";
+  toast(`Impor “${j.berkas}” (${j.format}): ${j.dikenali} dari ${j.baris} baris dikenali → ${j.temuan.length} temuan.${naik}${jeda}`,
     j.temuan.length ? "peringatan" : "info");
   setelahAksi();
 }
@@ -1212,11 +1092,11 @@ async function bukaInsidenDariTemuan(x, tombol) {
   const ya = await konfirmasi("Buka insiden dari temuan log asli?",
     `${x.id} · ${x.judul}. Insiden dibuka di ${u.layanan} dengan playbook "${u.judul}". `
     + `Aset terdampak: ${u.aset_nama.join(", ")}. Belum ada yang diputus: ${T("langkah_bukti")} dulu, lalu tahan tombol `
-    + "Eksekusi Isolasi di Action Center.", "Buka Insiden");
+    + "Eksekusi Isolasi di Pusat Keputusan.", "Buka Insiden");
   if (!ya) return;
   const j = await coba(() => sibuk(tombol, () => api("/api/insiden/dari-temuan", { metode: "POST", data: { temuan_id: x.id } })));
   if (!j) return;
-  toast(`Insiden dibuka di ${j.nama} dari temuan ${x.id}. Lanjutkan di Action Center.`, "peringatan");
+  toast(`Insiden dibuka di ${j.nama} dari temuan ${x.id}. Lanjutkan di Pusat Keputusan.`, "peringatan");
   setelahAksi();
 }
 
@@ -1224,7 +1104,7 @@ async function siarkanBerita(tombol, beritaId) {
   const data = beritaId ? { berita_id: beritaId } : {};
   const j = await coba(() => sibuk(tombol, () => api("/api/cti/siarkan", { metode: "POST", data })));
   if (!j) return;
-  toast(`Radio CTI: ${j.id} disiarkan${j.korelasi.length ? ` — cocok dengan ${j.korelasi.map((k) => k.nama).join(", ")}` : " — tidak relevan bagi aset kita"}.`,
+  toast(`Kabar CTI latihan: ${j.id} disiarkan${j.korelasi.length ? ` — cocok dengan ${j.korelasi.map((k) => k.nama).join(", ")}` : " — tidak relevan bagi aset kita"}.`,
     j.korelasi.length ? "peringatan" : "info");
   setelahAksi();
 }
@@ -1232,9 +1112,81 @@ async function siarkanBerita(tombol, beritaId) {
 // ==========================================================================
 // v3: SOAR — tombol tindakan cepat (1-click mitigation)
 // ==========================================================================
+// Pengerasan nyata (app/pengerasan.py): Perketat menerbitkan PAKET; bobot paparan baru dikurangi setelah laporan
+// periksa dari aset itu TERLAPOR (laporan mandiri aset, berlaku 7 hari). Simulasi hanya untuk latihan, berlabel.
+function teksPengerasan(p) {
+  const k = p.pengerasan;
+  if (k?.status === "TERLAPOR") return `✓ TERLAPOR TERPASANG ${k.nomor}${k.host ? ` · ${k.host}` : ""} · berlaku s.d. ${jamTanggal(k.berlaku_sampai)}`;
+  if (k?.status === "TERLAPOR_SIMULASI") return `✓ diperketat ${k.nomor} (SIMULASI)`;
+  if (k?.status === "KEDALUWARSA") return `Paket ${k.nomor} KEDALUWARSA · jalankan periksa ulang di aset`;
+  if (k?.status === "DIRENCANAKAN") return `Paket ${k.nomor} DIRENCANAKAN · menunggu laporan periksa`;
+  if (k?.status === "GAGAL") return `Paket ${k.nomor} GAGAL: ${k.cek.filter((c) => c.lulus === false).length} cek belum lulus`;
+  return p.proaktif ? `tingkat ${p.tingkat} → dinaikkan ke WASPADA` : `tingkat ${p.tingkat} → dipantau`;
+}
+const jamTanggal = (iso) => (iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" }) : "–");
+function judulPengerasan(k) {
+  if (!k) return null;
+  return [`${k.nomor} · ${k.platform}${k.diuji_nyata ? "" : " (skrip BELUM DIUJI di Windows sungguhan)"} · SHA-256 paket ${k.sha256_paket}`,
+    k.diunggah_oleh ? `Laporan diunggah ${k.diunggah_oleh}, ${jamTanggal(k.diterima)}. Laporan mandiri dari aset, bukan bukti kriptografis.` : null,
+    ...k.cek.map((c) => `${c.lulus === true ? "✔" : c.lulus === false ? "✖" : "○"} ${c.ket}`)].filter(Boolean).join("\n");
+}
+function tombolPengerasan(p) {
+  const k = p.pengerasan, b = (kunci, teks, judul, aksi, halus = true) => el("button", { type: "button",
+    kelas: `tombol kecil${halus ? " halus" : ""}`, "data-ubah": "", "data-kunci": `${kunci}-${p.id}`, title: judul,
+    onclick: (e) => aksi(e.currentTarget) }, teks);
+  if (!k || k.status === "DIBATALKAN") {
+    return [el("button", { type: "button", kelas: "tombol kecil", "data-ubah": "", "data-kunci": `perketat-${p.id}`,
+      title: "Terbitkan paket pengerasan untuk aset ini. Bobot paparan dikurangi setelah laporan periksa dari aset TERLAPOR.",
+      onclick: (e) => perketatAset(p.id, e.currentTarget) }, ikon("kunci"), "Perketat")];
+  }
+  if (k.status === "DIRENCANAKAN" || k.status === "GAGAL" || k.status === "KEDALUWARSA") {
+    return [b("unduh-paket", "Unduh paket", "Skrip terapkan/konfirmasi/periksa/batalkan + SHA256SUMS", (t) => unduhPaket(k.nomor, t), false),
+      b("unggah-lap", "Unggah laporan", "Keluaran periksa.sh / periksa.ps1 / periksa-jalur.sh", (t) => unggahLaporan(k.nomor, t)),
+      S.keadaan?.latihan !== false && k.status === "DIRENCANAKAN"
+        ? b("simulasi-paket", "Simulasikan", "Alat latihan: aset contoh tidak ada di dunia nyata", (t) => simulasiPaket(k.nomor, t)) : null];
+  }
+  return [b("batal-paket", "Dibatalkan admin", "Catat bahwa admin aset menjalankan batalkan: paparan kembali seperti semula",
+    (t) => batalPaket(k.nomor, t))];
+}
 async function perketatAset(aset_id, tombol) {
   const j = await coba(() => sibuk(tombol, () => api("/api/soar/perketat", { metode: "POST", data: { aset_id } })));
-  if (j) { toast("Pengerasan diterapkan. Peluang serangan aset ini turun."); setelahAksi(); }
+  if (j) { toast(`Paket ${j.paket.nomor} diterbitkan. Unduh, terapkan di aset, lalu unggah laporan periksa.`); setelahAksi(); }
+}
+async function unduhPaket(nomor, tombol) {
+  const r = await coba(() => sibuk(tombol, () => api(`/api/pengerasan/${encodeURIComponent(nomor)}/unduh`, { mentah: true })));
+  if (!r) return;
+  const cocok = /filename="([^"]+)"/.exec(r.headers.get("Content-Disposition") || "");
+  const a = el("a", { href: URL.createObjectURL(await r.blob()), download: cocok ? cocok[1] : `${nomor}.zip` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Paket diunduh. Baca BACA-SAYA.txt: batal otomatis 5 menit bila tidak dikonfirmasi.");
+  muatAudit();
+}
+function unggahLaporan(nomor, tombol) {
+  const masukan = el("input", { type: "file", accept: ".json,application/json" });
+  masukan.addEventListener("change", async () => {
+    const berkas = masukan.files[0];
+    if (!berkas) return;
+    if (berkas.size > 64 * 1024) { toast("Laporan terlalu besar.", "galat"); return; }
+    const laporan = await berkas.text();
+    const j = await coba(() => sibuk(tombol, () => api(`/api/pengerasan/${encodeURIComponent(nomor)}/laporan`,
+      { metode: "POST", data: { laporan } })));
+    if (!j) return;
+    toast(j.status === "TERLAPOR" ? `Pengerasan ${nomor} TERLAPOR. Paparan aset turun.`
+      : `Laporan ${nomor}: ${j.cek.filter((c) => c.lulus === false).map((c) => c.ket).join("; ")}`, j.status === "TERLAPOR" ? "sukses" : "galat");
+    setelahAksi(); muatAudit();
+  });
+  masukan.click();
+}
+async function simulasiPaket(nomor, tombol) {
+  const j = await coba(() => sibuk(tombol, () => api(`/api/pengerasan/${encodeURIComponent(nomor)}/simulasi`, { metode: "POST" })));
+  if (j) { toast(`Paket ${nomor} ditandai TERLAPOR (SIMULASI).`); setelahAksi(); }
+}
+async function batalPaket(nomor, tombol) {
+  const ok = await konfirmasi("Pengerasan dibatalkan?", `Catat bahwa admin aset sudah menjalankan batalkan untuk paket ${nomor}. Paparan aset kembali seperti semula.`, "Catat");
+  if (!ok) return;
+  const j = await coba(() => sibuk(tombol, () => api(`/api/pengerasan/${encodeURIComponent(nomor)}/batal`, { metode: "POST" })));
+  if (j) { toast(`Paket ${nomor} dicatat DIBATALKAN.`); setelahAksi(); muatAudit(); }
 }
 
 // ==========================================================================
@@ -1243,7 +1195,7 @@ async function perketatAset(aset_id, tombol) {
 function bukaTutup(p) {
   S.tutupAset = p.id;
   $("#tutup-aset").textContent = p.nama;
-  $("#tutup-info").textContent = `${p.ip}:${p.port} · peluang ${p.persen}% · sumber ${p.sumber.join(", ")}. `
+  $("#tutup-info").textContent = `${p.ip}:${p.port} · tingkat ${p.tingkat} (heuristik) · sumber ${p.sumber.join(", ")}. `
     + "Sumber-sumber ini tidak lagi menaikkan aset ke WASPADA; berita dan penilaian AI tetap tercatat. Bukti baru membuka peringatan lagi.";
   $("#form-tutup").reset();
   hitungAlasanTutup();
@@ -1266,115 +1218,6 @@ async function kirimTutup(e) {
   $("#dialog-tutup").close();
   toast(`Peringatan ${j.nama} ditutup sebagai ${j.label}. Tercatat di ${T("buku_bukti")}.`, "sukses");
   setelahAksi();
-}
-
-// ==========================================================================
-// v3: PETA ANCAMAN GLOBAL (Makro) ⇄ TOPOLOGI INTERNAL (Mikro)
-// ==========================================================================
-function gambarPeta(peta) {
-  Peta.atur(peta);
-  const m = $("#peta-markas"), [x, y] = Peta.proyeksi(peta.markas.lat, peta.markas.lon);
-  m.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-  m.dataset.status = peta.markas.status === "isolasi" ? "normal" : peta.markas.status;
-  const hitung = (f) => peta.serangan.filter(f).length;
-  const aktif = hitung((s) => s.jenis === "insiden" && s.status !== "diblokir");
-  const ditahan = hitung((s) => s.status === "diblokir");
-  const peringatan = hitung((s) => s.jenis === "cti" && s.status !== "abaikan");
-  m.dataset.perisai = ditahan ? "1" : "0";
-  $("#peta-hud").replaceChildren(
-    el("span", { kelas: aktif ? "kritis" : "", teks: `${aktif} serangan aktif` }),
-    el("span", { kelas: ditahan ? "diblokir" : "", teks: `${ditahan} ditahan perisai` }),
-    el("span", { kelas: peringatan ? "waspada" : "", teks: `${peringatan} peringatan CTI` }),
-    el("span", { kelas: peta.markas.gerbang, teks: `gerbang: ${peta.markas.gerbang}` }));
-
-  const dampak = peta.dampak.slice(0, 6);
-  $("#peta-dampak").replaceChildren(el("span", { teks: "Dampak di markas:" }),
-    ...(dampak.length ? dampak.map((d) => el("span", { kelas: `chip-dampak ${d.status}`, title: d.catatan, teks: `${d.nama} · ${d.status.toUpperCase()}` }))
-      : [el("span", { teks: "tidak ada aset terdampak" })]),
-    dampak.length ? el("button", { type: "button", kelas: "tombol kecil", onclick: () => lihatDiTopologi(dampak.map((d) => d.id)) }, "Lihat di Topologi Internal →") : null);
-
-  const luar = aktif + ditahan + peringatan;
-  $("#topo-kaki").replaceChildren(...(luar ? [
-    el("span", { teks: `↗ ${luar} trayektori ancaman dari luar sedang dipantau.` }),
-    el("button", { type: "button", kelas: "tautan kecil", teks: "Lihat asal serangan di Peta Global", onclick: () => aturMode("makro") })] : []));
-}
-
-/** Dari peta global langsung ke denah: aset terdampak disorot berkedip. */
-const SOROT = new Set();
-function lihatDiTopologi(ids) {
-  aturMode("mikro");
-  ids.forEach((id) => { SOROT.add(id); TOPO.simpul[id]?.g.classList.add("sorot"); });
-  setTimeout(() => { ids.forEach((id) => { SOROT.delete(id); TOPO.simpul[id]?.g.classList.remove("sorot"); }); }, 3200);
-}
-
-function aturMode(mode, simpan = true) {
-  S.mode = mode;
-  $("#tampilan-makro").hidden = mode !== "makro";
-  $("#tampilan-mikro").hidden = mode !== "mikro";
-  $$(".sakelar").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
-  Peta.tampil(mode === "makro" && !$("#aplikasi").hidden);   // animasi peta hanya saat terlihat
-  if (simpan) { try { localStorage.setItem("ns51-mode", mode); } catch { /* abaikan */ } }
-  perbaruiNotifSakelar();
-}
-
-/** Titik merah di sakelar: "ada yang genting di tampilan sebelah". */
-function perbaruiNotifSakelar() {
-  const k = S.keadaan;
-  if (!k) return;
-  const mikroGenting = k.topologi.simpul.some((s) => s.status === "kritis");
-  const makroAktif = k.peta.serangan.some((s) => s.status === "kritis" || s.status === "waspada");
-  $("#mode-mikro .titik-notif").hidden = !(S.mode === "makro" && mikroGenting);
-  $("#mode-makro .titik-notif").hidden = !(S.mode === "mikro" && makroAktif);
-}
-
-// ---------------------------------------------------------------- Alat: cek indikator
-const POLA = {
-  hash: /^(?:[0-9a-f]{32}|[0-9a-f]{40}|[0-9a-f]{64})$/i,
-  domain: /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i,
-  ipv4: /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/,
-  ipv6: /^[0-9a-f:]+$/i,
-};
-function tebakJenis(v) {
-  if (!v) return null;
-  if (POLA.ipv4.test(v) || (v.includes(":") && POLA.ipv6.test(v))) return "Alamat IP";
-  if (POLA.hash.test(v)) return { 32: "Hash MD5", 40: "Hash SHA-1", 64: "Hash SHA-256" }[v.length];
-  if (POLA.domain.test(v)) return "Nama domain";
-  return "";
-}
-function saatMengetik() {
-  const v = $("#cari-nilai").value.trim(), j = tebakJenis(v);
-  $("#jenis-tebakan").textContent = j === null ? " " : j ? `Terdeteksi sebagai: ${j}` : "Format belum dikenali (IP, domain, atau hash).";
-  $("#cari-nilai").removeAttribute("aria-invalid");
-}
-async function cari(ev) {
-  ev.preventDefault();
-  const input = $("#cari-nilai"), v = input.value.trim();
-  if (!tebakJenis(v)) { input.setAttribute("aria-invalid", "true"); toast("Masukkan IP, domain, atau hash yang valid.", "peringatan"); input.focus(); return; }
-  const j = await coba(() => sibuk(ev.submitter, () => api("/api/indikator/cari", { metode: "POST", data: { nilai: v } })));
-  if (!j) return;
-  const ind = j.indikator, uji = ind && ind.tingkat === "uji";
-  const kelas = !j.cocok ? "aman" : uji ? "uji" : "cocok";
-  const judul = !j.cocok ? "Tidak ada di daftar ancaman" : uji ? "Cocok: berkas uji (tidak berbahaya)" : "Cocok dengan indikator ancaman!";
-  $("#hasil-cari").replaceChildren(el("div", { kelas: `kotak-hasil ${kelas}` },
-    el("h4", {}, ikon(j.cocok ? (uji ? "kuning" : "merah") : "hijau"), judul),
-    j.cocok
-      ? el("dl", {},
-          el("dt", { teks: "ID" }), el("dd", { teks: ind.id }),
-          el("dt", { teks: "Keterangan" }), el("dd", { teks: ind.label }),
-          el("dt", { teks: "Tingkat" }), el("dd", { teks: ind.tingkat }),
-          el("dt", { teks: "Jenis" }), el("dd", { teks: j.jenis }))
-      : el("p", { kelas: "kecil", teks: "Tidak cocok dengan daftar contoh. Ini bukan jaminan aman: daftar hanya memuat ancaman yang sudah dikenal." }),
-    j.cocok && !uji ? el("p", { kelas: "kecil", teks: "Saran: blokir di firewall, periksa log akses 7 hari terakhir, laporkan ke Tim Tanggap Insiden Siber." }) : null));
-  S.riwayatCari.unshift({ nilai: v, kelas });
-  S.riwayatCari = S.riwayatCari.slice(0, 8);
-  gambarRiwayat();
-}
-function gambarRiwayat() {
-  const ol = $("#riwayat-cari");
-  if (!S.riwayatCari.length) { ol.replaceChildren(el("li", { kelas: "kosong", teks: "Belum ada pengecekan." })); return; }
-  ol.replaceChildren(...S.riwayatCari.map((r) => el("li", {},
-    el("button", { type: "button", kelas: "tautan mono", teks: r.nilai, title: "Cek lagi", onclick: () => { $("#cari-nilai").value = r.nilai; saatMengetik(); $("#form-cari").requestSubmit(); } }),
-    lencana(r.kelas === "aman" ? "hijau" : r.kelas === "uji" ? "kuning" : "merah"))));
 }
 
 // ---------------------------------------------------------------- Alat: kepatuhan pencadangan
@@ -1450,6 +1293,17 @@ async function eksporLapsit(ev) {
   toast("LAPSIT PDF berhasil dibuat.");
   muatAudit();
 }
+// Paket serah terima Brankas Bukti (amplop terenkripsi; dibuka di satuan atasan dengan tools/brankas.py).
+async function serahkanBukti(nomor, tombol) {
+  const r = await coba(() => sibuk(tombol, () => api(`/api/bukti/${encodeURIComponent(nomor)}/serahkan`, { metode: "POST", mentah: true })));
+  if (!r) return;
+  const blob = await r.blob();
+  const a = el("a", { href: URL.createObjectURL(blob), download: `BUKTI-${nomor}.zip` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(`Paket bukti ${nomor} dibuat: hanya satuan atasan yang bisa membukanya.`);
+  muatAudit();
+}
 /** Saksi Berjenjang Luring: rantai titik periksa untuk satuan atasan (tools/saksi.py di komputer satuan atasan). */
 async function eksporSaksi(ev) {
   const r = await coba(() => sibuk(ev.currentTarget, () => api("/api/saksi", { metode: "POST", mentah: true })));
@@ -1497,7 +1351,7 @@ function gambarDrill() {
       isi.push(el("div", { kelas: "kartu drill-katalog" },
         el("div", {}, el("p", { kelas: "label-kecil", teks: `Skenario drill · ${namaLayanan(d.layanan_id)} · log ${d.format}` }),
           el("h3", { teks: d.judul }), el("p", { kelas: "redup kecil", teks: d.ringkas }),
-          sibukLayanan ? el("p", { kelas: "kecil drill-peringatan", teks: `${namaLayanan(d.layanan_id)} masih dalam insiden: pulihkan dulu dari Action Center, lalu mulai drill.` }) : null),
+          sibukLayanan ? el("p", { kelas: "kecil drill-peringatan", teks: `${namaLayanan(d.layanan_id)} masih dalam insiden: pulihkan dulu dari Pusat Keputusan, lalu mulai drill.` }) : null),
         el("button", { type: "button", kelas: "tombol utama", "data-ubah": "", "data-kunci": `drill-mulai-${d.kode}`,
           "data-terkunci": sibukLayanan ? true : null, teks: "Mulai drill", onclick: (e) => mulaiDrill(d, e.currentTarget) })));
     }
@@ -1539,7 +1393,7 @@ function kartuDrillAktif(a) {
       el("div", { kelas: "drill-stopwatch", "aria-label": "Waktu sejak drill dimulai" }, ikon("jam"), el("b", { id: "drill-stopwatch", teks: "0:00" }))),
     el("ol", { kelas: "drill-langkah" },
       el("li", { teks: "Baca log di bawah: apa yang terjadi, kapan, dan dari mana?" }),
-      el("li", {}, "Tangani insiden ", el("b", { teks: namaLayanan(a.layanan_id) }), " di ", el("b", { teks: "Action Center" }),
+      el("li", {}, "Tangani insiden ", el("b", { teks: namaLayanan(a.layanan_id) }), " di ", el("b", { teks: "Pusat Keputusan" }),
         ". Tombol isolasi mengamankan bukti lebih dulu; stopwatch penahanan sudah berjalan."),
       el("li", { teks: "Jawab satu pertanyaan per fase. Jawaban tidak bisa diubah." }),
       el("li", { teks: "Tekan Selesai & hitung nilai." })),
@@ -1619,11 +1473,52 @@ async function selesaiDrill(a, tombol) {
   setelahAksi();
 }
 
+// ---------------------------------------------------------------- v6 Coba Jalan Pintas
+// Lab sekali pakai di server (app/jalan_pintas.py): alasan penolakan adalah teks asli kode penegak. Kolom kiri
+// adalah gambaran alat tanpa kunci urutan, dan diberi label demikian.
+async function muatJalanPintas() {
+  const daftar = $("#jalan-daftar");
+  if (!daftar.childElementCount) {
+    const p = await coba(() => api("/api/jalan-pintas"));
+    for (const x of p || []) {
+      daftar.append(el("button", { type: "button", kelas: "tombol halus jalan-pilih", title: x.penyusup,
+        onclick: (e) => cobaJalanPintas(x.id, e.currentTarget) }, x.judul));
+    }
+  }
+  const hak = await coba(() => api("/api/hak-peran"));
+  if (!hak) return;
+  const tanda = (b) => el("span", { kelas: b ? "lencana hijau" : "lencana redup-lencana", teks: b ? "boleh" : "tidak" });
+  $("#isi-hak-peran").replaceChildren(...hak.map((b) => el("tr", {},
+    el("td", { teks: b.tindakan }), el("td", {}, tanda(b.pengamat)), el("td", {}, tanda(b.operator)),
+    el("td", {}, el("code", { kelas: "kecil", teks: b.rute })))));
+}
+async function cobaJalanPintas(id, tombol) {
+  tombol.disabled = true;
+  const d = await coba(() => api("/api/jalan-pintas", { metode: "POST", data: { percobaan: id } }));
+  tombol.disabled = false;
+  if (!d) return;
+  const tolak = d.dengan.hasil === "DITOLAK";
+  const kolom = (kelas, judul, status, ...isi) => el("div", { kelas: `jalan-kolom ${kelas}` },
+    el("p", { kelas: "label-kecil", teks: judul }), el("p", { kelas: "jalan-status", teks: status }), ...isi);
+  const hasil = $("#jalan-hasil");
+  hasil.replaceChildren(
+    el("p", {}, el("b", { teks: d.judul }), " · ", el("span", { kelas: "redup", teks: d.penyusup })),
+    el("div", { kelas: "jalan-banding" },
+      kolom("tanpa", "Tanpa Nusantara Shield", "BERHASIL", el("p", { teks: d.tanpa.akibat }),
+        el("p", { kelas: "redup kecil", teks: `(${d.tanpa.sifat})` })),
+      kolom(tolak ? "dengan" : "lolos", "Dengan Nusantara Shield", d.dengan.hasil,
+        el("p", { teks: d.dengan.alasan }), el("p", { kelas: "redup kecil", teks: d.dengan.keadaan_akhir }),
+        el("p", { kelas: "kecil" }, "Ditegakkan di ", el("code", { teks: d.dengan.ditegakkan_di })),
+        el("p", { kelas: "kecil" }, "Dikunci uji ", el("code", { teks: d.dengan.uji })))),
+    el("p", { kelas: "redup kecil", teks: d.catatan }));
+  hasil.hidden = false;
+}
+
 // ---------------------------------------------------------------- tab alat operator
-const TAB = ["indikator", "drill", "backup", "audit", "akun"];
+const TAB = ["drill", "backup", "audit", "jalan", "naskah", "akun"];
 const tabTersedia = () => TAB.filter((t) => !$(`#tab-${t}`).hidden);   // tab Akun tersembunyi untuk pengamat
 function pilihTab(nama, fokus = false) {
-  if ($(`#tab-${nama}`).hidden) nama = "indikator";
+  if ($(`#tab-${nama}`).hidden) nama = "drill";
   for (const t of TAB) {
     const tombol = $(`#tab-${t}`), aktif = t === nama;
     tombol.setAttribute("aria-selected", String(aktif));
@@ -1633,6 +1528,7 @@ function pilihTab(nama, fokus = false) {
   }
   if (nama === "audit") muatAudit();
   if (nama === "drill") muatDrill();
+  if (nama === "jalan") muatJalanPintas();
   aturPemantauAkun(nama === "akun");
 }
 function navigasiTab(ev) {
@@ -1817,9 +1713,8 @@ function bukaAplikasi() {
   $("#avatar-sesi").textContent = S.akun.slice(0, 1);
   S.insidenSebelumnya = null; S.seqTampil = 0; S.versi = -1; S.irTerlihat = null; S.idDasar = null; S.menungguPotret = false;
   $("#log-jaringan").replaceChildren();
-  pilihTab("indikator");
-  S.kunciTicker = ""; kunciPrediksi = "";
-  aturMode(S.mode, false);
+  pilihTab("drill");
+  kunciPrediksi = "";
   terapkanPeran();
   bukaSiaran();                       // ← mulai berlangganan siaran dari server
   clearInterval(S.timerJam);
@@ -1829,7 +1724,6 @@ function bukaAplikasi() {
 function keluarLokal(pesan) {
   tutupSiaran();
   aturPemantauAkun(false);
-  Peta.tampil(false);
   S.token = S.akun = S.peran = null;
   clearInterval(S.timerJam);
   clearInterval(S.timerDrill);
@@ -1868,16 +1762,6 @@ document.addEventListener("DOMContentLoaded", () => {
     e.currentTarget.textContent = ringkas ? "Semua" : "Ringkas";
   });
 
-  Radar.init($("#radar"), $("#radar-kotak"), $("#radar-tip"));
-  $("#tombol-jeda").addEventListener("click", (e) => {
-    const jalan = Radar.alih();
-    e.currentTarget.setAttribute("aria-pressed", String(!jalan));
-    e.currentTarget.textContent = jalan ? "Jeda radar" : "Lanjutkan radar";
-  });
-
-  Peta.init($("#peta-kanvas"), $("#peta-kotak"));
-  try { const m = localStorage.getItem("ns51-mode"); if (m === "makro" || m === "mikro") S.mode = m; } catch { /* abaikan */ }
-  $$(".sakelar").forEach((b) => b.addEventListener("click", () => aturMode(b.dataset.mode)));
   $("#tombol-siarkan").addEventListener("click", (e) => siarkanBerita(e.currentTarget));
   // Fase 6: latihan IT/OT yang bisa diulang — siarkan kabar ancaman Modbus (aset OT genset)
   $("#tombol-siarkan-ot").addEventListener("click", (e) => siarkanBerita(e.currentTarget, "CTI-109"));
@@ -1913,10 +1797,6 @@ document.addEventListener("DOMContentLoaded", () => {
     $(`#tab-${t}`).addEventListener("click", () => pilihTab(t));
     $(`#tab-${t}`).addEventListener("keydown", navigasiTab);
   }
-  $("#form-cari").addEventListener("submit", cari);
-  $("#cari-nilai").addEventListener("input", saatMengetik);
-  $$(".isi-contoh").forEach((b) => b.addEventListener("click", () => { $("#cari-nilai").value = b.textContent; saatMengetik(); $("#form-cari").requestSubmit(); }));
-  gambarRiwayat();
   $$(".majukan").forEach((b) => b.addEventListener("click", majukanWaktu));
   $("#tombol-verifikasi").addEventListener("click", verifikasi);
   $("#tombol-lapsit").addEventListener("click", eksporLapsit);

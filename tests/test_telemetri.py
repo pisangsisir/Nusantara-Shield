@@ -69,9 +69,8 @@ def test_potret_awal(klien):
     assert k["postur"]["tingkat"] == "waspada"          # 2 layanan kuning + port RDP terbuka
     assert k["kpi"]["layanan_sehat"] == 4 and k["kpi"]["host_terpantau"] == 9   # 8 IT + 1 OT (Fase 6)
     assert not any(s["id"] == "ancaman" for s in k["topologi"]["simpul"])
-    assert len(k["radar"]["titik"]) == 9 and k["radar"]["putaran_ms"] == 3200   # + genset (OT)
-    assert k["lalu_lintas"]["ambang"] == {"waspada": 60, "kritis": 85}
-    assert all(0 <= t["sudut"] <= 6.2832 for t in k["radar"]["titik"])
+    assert sum(1 for s in k["topologi"]["simpul"] if s["port"]) == 9   # + genset (OT)
+    assert "radar" not in k and "lalu_lintas" not in k                 # v6: angka beban rekaan dibuang
 
 
 def test_ddos_menggerakkan_semua_panel(klien):
@@ -81,11 +80,7 @@ def test_ddos_menggerakkan_semua_panel(klien):
     majukan(30)
     k = potret(klien, h)
     assert k["versi"] > versi_awal
-    assert k["lalu_lintas"]["beban"] >= 85 and k["lalu_lintas"]["zona"] == "kritis"
-    assert k["postur"]["tingkat"] == "kritis" and k["radar"]["putaran_ms"] == 2200
-    ips = {t["ip"]: t for t in k["radar"]["titik"]}
-    assert ips["198.51.100.23"]["status"] == "kritis"
-    assert sum(1 for t in k["radar"]["titik"] if t["nama"] == "Sumber trafik banjir") == 16
+    assert k["postur"]["tingkat"] == "kritis"
     simpul = {s["id"]: s["status"] for s in k["topologi"]["simpul"]}
     assert simpul["fw"] == "kritis" and simpul["ancaman"] == "kritis"
     # kronologi gejala diteteskan bertahap, lengkap dengan jarak waktu T-…
@@ -104,7 +99,7 @@ def test_peristiwa_diteteskan_bertahap(klien):
     assert hitung() == 5
 
 
-def test_langkah_playbook_mengubah_peta_dan_radar(klien):
+def test_langkah_playbook_mengubah_topologi(klien):
     _, h = masuk(klien)
     klien.post("/api/simulasi", headers=h, json={"layanan_id": "imigrasi", "skenario": "ransomware"})
     k = potret(klien, h)
