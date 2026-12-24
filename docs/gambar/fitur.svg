@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 430" width="1280" height="430" role="img" aria-labelledby="jdl ket">
 <title id="jdl">Fitur Nusantara Shield</title>
-<desc id="ket">Enam fitur: tiga lapis deteksi, bukti disegel sebelum jalur diputus, keputusan di tangan Operator, jejak berantai HMAC dan Ed25519, LAPSIT PDF otomatis, dan operasi luring. Juga: Drill Kesiapan, impor log asli, MITRE ATT&amp;CK, peta global dan radar, Perketat, dan Saksi Berjenjang.</desc>
+<desc id="ket">Enam fitur: tiga lapis deteksi, bukti disegel sebelum jalur diputus, keputusan di tangan Operator, jejak berantai HMAC dan Ed25519, LAPSIT PDF otomatis, dan operasi luring. Juga: Drill Kesiapan, impor log asli, MITRE ATT&amp;CK, Brankas Bukti, paket Perketat, Coba Jalan Pintas, dan Saksi Berjenjang.</desc>
 <style>
 .sans{font-family:Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}
@@ -102,31 +102,36 @@
   </g>
   <text x="28" y="360" class="mono" font-size="11" font-weight="700" letter-spacing="2.4" fill="#71717a">DAN LEBIH DALAM</text>
   <g transform="translate(24,370)">
-    <rect width="204" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
+    <rect width="132" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
     <circle cx="18" cy="16" r="4.2" fill="#3EF0A1"/>
-    <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">DRILL KESIAPAN 0–100</text>
+    <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">DRILL 0–100</text>
   </g>
-  <g transform="translate(238,370)">
+  <g transform="translate(166,370)">
     <rect width="156" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
     <circle cx="18" cy="16" r="4.2" fill="#F2C14E"/>
     <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">IMPOR LOG ASLI</text>
   </g>
-  <g transform="translate(404,370)">
+  <g transform="translate(332,370)">
     <rect width="140" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
     <circle cx="18" cy="16" r="4.2" fill="#A78BFA"/>
     <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">MITRE ATT&amp;CK</text>
   </g>
-  <g transform="translate(554,370)">
-    <rect width="196" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
+  <g transform="translate(482,370)">
+    <rect width="148" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
     <circle cx="18" cy="16" r="4.2" fill="#38BDF8"/>
-    <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">PETA GLOBAL + RADAR</text>
+    <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">BRANKAS BUKTI</text>
   </g>
-  <g transform="translate(760,370)">
-    <rect width="108" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
+  <g transform="translate(640,370)">
+    <rect width="156" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
     <circle cx="18" cy="16" r="4.2" fill="#FB923C"/>
-    <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">PERKETAT</text>
+    <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">PAKET PERKETAT</text>
   </g>
-  <g transform="translate(878,370)">
+  <g transform="translate(806,370)">
+    <rect width="180" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
+    <circle cx="18" cy="16" r="4.2" fill="#EF4444"/>
+    <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">COBA JALAN PINTAS</text>
+  </g>
+  <g transform="translate(996,370)">
     <rect width="172" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
     <circle cx="18" cy="16" r="4.2" fill="#60A5FA"/>
     <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">SAKSI BERJENJANG</text>

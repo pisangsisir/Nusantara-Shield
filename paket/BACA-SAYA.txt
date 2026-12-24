@@ -29,6 +29,12 @@ CATATAN
 - Peringatan Windows dan macOS muncul karena berkas belum ditandatangani sertifikat pengembang berbayar,
   bukan karena ada yang salah. Berkas ini dibangun otomatis oleh GitHub Actions dari kode sumber publik;
   sidik jari SHA-256 tiap berkas ada di SHA256SUMS-aplikasi.txt pada halaman rilis.
+- Mulai v6, SHA256SUMS-aplikasi.txt juga ditandatangani kunci rilis Ed25519 (SHA256SUMS-aplikasi.txt.sig) di
+  komputer pembuat rilis, bukan di GitHub. Periksa dengan kunci publik dari repo (kunci/kunci-publik-rilis.pem):
+    openssl pkeyutl -verify -pubin -inkey kunci-publik-rilis.pem -rawin \
+        -in SHA256SUMS-aplikasi.txt -sigfile SHA256SUMS-aplikasi.txt.sig
+    sha256sum -c --ignore-missing SHA256SUMS-aplikasi.txt
+  Sidik jari kunci rilis: 00a223f10fe2848df6b5a1fcd016857dd0cfdb8506d9a96efbcb9bb006e5240a
 - Posko operasi memakai paket pasang luring bertanda tangan Ed25519 (README bagian 1), bukan aplikasi demo ini.
 
 Kode sumber dan petunjuk lengkap: https://github.com/pisangsisir/Nusantara-Shield

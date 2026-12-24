@@ -8,15 +8,17 @@ Analogi olah TKP: sebelum garis polisi dipasang dan sebelum TKP dibersihkan, pet
 (1) memotret dan mengantongi barang bukti, (2) menyegel kantongnya dengan nomor segel, dan
 (3) mencatat di BERITA ACARA siapa yang mengambil, kapan, dan nomor segelnya.
 Di sistem ini:
-  - "kantong bukti"  = salinan berkas di BRANKAS (simulasi: isi acak, tidak ada data sungguhan);
+  - "kantong bukti"  = amplop terenkripsi di BRANKAS BUKTI (app/brankas.py): hanya satuan atasan yang bisa
+                       membukanya, dan setiap amplop disegel sidik jarinya;
   - "nomor segel"    = sidik jari SHA-256 tiap berkas + sidik jari gabungan (manifest);
   - "berita acara"   = BUKU RANTAI BUKTI: buku tambah-saja yang tiap halamannya memuat sidik jari
                        HMAC halaman sebelumnya (kelas yang sama dengan log audit).
 Sebelum layanan dipulihkan (yang akan MENGHAPUS jejak penyerang), isi brankas dihitung ulang
 sidik jarinya dan dicocokkan dengan berita acara. Tidak cocok = pemulihan dikunci.
 
-SIMULASI: tidak ada memori atau log sungguhan yang disalin. Isi "berkas" dibangkitkan acak agar
-sidik jarinya unik dan bisa diverifikasi; ukuran berkas hanya label.
+Yang sungguhan: enkripsi, penyimpanan tulis-sekali, sidik jari, dan penguncian pemulihan. Yang masih SIMULASI:
+isi barang bukti templat (512 bita acak, ditandai "SIMULASI"; ukurannya hanya perkiraan di lapangan). Berkas log
+yang diimpor Operator disegel APA ADANYA sebagai barang bukti asli.
 """
 
 from __future__ import annotations
@@ -28,9 +30,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .audit import LogAudit
+from .brankas import Brankas, GagalBrankas, dari_lingkungan, sidik_manifest
 from .penomoran import PencacahIR
 
-# Barang bukti per skenario: (nama berkas, keterangan, ukuran tampilan). Semua SIMULASI.
+# Barang bukti per skenario: (nama berkas, keterangan, ukuran perkiraan di lapangan). Isinya SIMULASI (512 bita
+# acak); ukuran di kolom ketiga hanya perkiraan untuk berkas sungguhan dan ditampilkan sebagai "perkiraan".
+# v5.5: berkas log yang diimpor Operator ikut disegel APA ADANYA sebagai barang bukti asli.
 ARTEFAK: dict[str, list[tuple[str, str, str]]] = {
     "ransomware": [
         ("memori_server_berkas.raw", "Salinan memori (RAM) server berbagi berkas", "8 GB"),
@@ -84,6 +89,10 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _ukuran(n: int) -> str:
+    return f"{n} bita" if n < 1024 else f"{n / 1024:.1f} KB" if n < 1024 * 1024 else f"{n / 1048576:.1f} MB"
+
+
 def _manifest(barang: list[dict]) -> str:
     """Sidik jari gabungan: urutan nama berkas tetap, jadi satu angka mewakili seluruh kantong."""
     return _sha256("\n".join(f"{b['nama']}:{b['sha256']}" for b in sorted(barang, key=lambda b: b["nama"])).encode())
@@ -99,29 +108,46 @@ def _berkas_nomor() -> Path | None:
 
 
 class RantaiBukti:
-    def __init__(self, buku: LogAudit, pencacah: PencacahIR) -> None:
+    def __init__(self, buku: LogAudit, pencacah: PencacahIR, brankas: Brankas | None = None) -> None:
         self.buku = buku
         self._pencacah = pencacah
-        self._brankas: dict[str, dict[str, bytes]] = {}   # nomor bukti -> {nama berkas: isi}
+        self.brankas: Brankas = brankas if brankas is not None else dari_lingkungan()
         self._cache_utuh: tuple[int, dict] | None = None
 
     # -- pengambilan ---------------------------------------------------------------
     def amankan(self, *, layanan_id: str, insiden_id: str, skenario: str, petugas: str,
-                metode: str, susulan: bool = False, sumber_temuan: dict | None = None) -> dict:
-        """Salin barang bukti ke brankas, hitung SHA-256, catat berita acara. Mengembalikan entri buku."""
+                metode: str, susulan: bool = False, sumber_temuan: dict | None = None,
+                log_asli: tuple[str, bytes] | None = None) -> dict:
+        """Segel barang bukti ke Brankas Bukti (terenkripsi ke kunci satuan atasan), hitung SHA-256 isi dan amplop,
+        catat berita acara. log_asli = (nama berkas, isi) log yang diimpor Operator: disegel apa adanya."""
         nomor, uid = self._pencacah.berikutnya("BB")
-        isi: dict[str, bytes] = {}
-        barang = []
+        for _ in range(50):                      # berkas nomor hilang tetapi brankas lama masih ada: lompati nomor
+            if not self.brankas.sudah_ada(nomor):
+                break
+            nomor, uid = self._pencacah.berikutnya("BB")
+        isi = []
         for nama, ket, ukuran in (ARTEFAK_TEMUAN.get(skenario, ARTEFAK["intrusi_log"]) if sumber_temuan
                                   else ARTEFAK[skenario]):
             data = f"SIMULASI|{nomor}|{layanan_id}|{nama}|".encode() + secrets.token_bytes(512)
-            isi[nama] = data
-            barang.append({"nama": nama, "ket": ket, "ukuran": ukuran, "sha256": _sha256(data)})
-        self._brankas[nomor] = isi
+            isi.append((nama, f"{ket} (SIMULASI)", f"perkiraan {ukuran} di lapangan", data))
+        if log_asli:
+            nama_asli = "log_impor_asli_" + "".join(c if c.isalnum() or c in "._-" else "_" for c in log_asli[0])[:60]
+            isi.append((nama_asli, f"Berkas log yang diimpor Operator, persis seperti diterima (ASLI)",
+                        _ukuran(len(log_asli[1])), log_asli[1]))
+        try:
+            barang = self.brankas.simpan(nomor, isi)
+        except GagalBrankas as e:
+            raise ValueError(f"Brankas Bukti menolak penyimpanan: {e}") from e
+        for b, (_n, _k, _u, data) in zip(barang, isi):
+            b["asli"] = not data.startswith(b"SIMULASI|")
+        st = self.brankas.status()
         return self.buku.catat(petugas, BUKTI_DIAMANKAN, {
             "nomor": nomor, "uuid": uid, "insiden_id": insiden_id, "layanan": layanan_id, "skenario": skenario,
             "metode": metode, "susulan": susulan, "barang": barang, "sha256": _manifest(barang),
-            "lokasi": f"brankas-bukti/{nomor} (simulasi, hanya-baca)",
+            "sha256_segel": sidik_manifest(barang),
+            "brankas": {"mode": st["mode"], "kunci_penerima": st["sidik_kunci"], "asal_kunci": st["asal_kunci"],
+                        "algoritme": st["algoritme"]},
+            "lokasi": f"brankas-bukti/{nomor} ({st['mode']}, terenkripsi, hanya-baca)",
             "diambil": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         } | ({"sumber_temuan": sumber_temuan} if sumber_temuan else {}))
 
@@ -130,34 +156,36 @@ class RantaiBukti:
         return self.buku.catat(petugas, aksi, detail)
 
     # -- verifikasi -----------------------------------------------------------------
-    def periksa(self, nomor: str) -> tuple[bool, str]:
-        """Pemeriksaan cepat (dipakai tiap detak untuk tampilan): halaman berita acara masih utuh,
-        dan isi brankas menghasilkan sidik jari yang SAMA dengan yang tercatat."""
+    def periksa(self, nomor: str, cepat: bool = True) -> tuple[bool, str]:
+        """Halaman berita acara masih utuh, dan setiap amplop di Brankas Bukti menghasilkan sidik jari yang SAMA
+        dengan yang tercatat. Tidak perlu membuka amplop (server memang tidak bisa membukanya).
+        cepat=True untuk tampilan (cache selama berkas tidak berubah); pemulihan memakai cepat=False."""
         catatan = self.buku.cari(BUKTI_DIAMANKAN, nomor=nomor)
         if len(catatan) != 1:
             return False, f"berita acara {nomor} tidak ditemukan"
         e = catatan[0]
         if not self.buku.entri_utuh(e):
             return False, f"halaman berita acara {nomor} telah diubah"
-        isi = self._brankas.get(nomor)
-        if isi is None:
-            return False, f"salinan bukti {nomor} tidak ada di brankas"
-        for b in e["detail"]["barang"]:
-            data = isi.get(b["nama"])
-            if data is None:
-                return False, f"berkas {b['nama']} hilang dari brankas"
-            if _sha256(data) != b["sha256"]:
-                return False, f"sidik jari {b['nama']} berubah"
-        if _manifest(e["detail"]["barang"]) != e["detail"]["sha256"]:
+        barang = e["detail"]["barang"]
+        if _manifest(barang) != e["detail"]["sha256"]:
             return False, "sidik jari gabungan tidak cocok"
-        return True, f"SHA-256 {e['detail']['sha256'][:12]}… cocok"
+        if sidik_manifest(barang) != e["detail"].get("sha256_segel"):
+            return False, "sidik jari segel gabungan tidak cocok"
+        cocok, pesan = self.brankas.periksa(nomor, barang, cepat=cepat)
+        if not cocok:
+            return False, pesan
+        return True, f"SHA-256 {e['detail']['sha256'][:12]}… cocok, amplop utuh"
 
     def verifikasi_penuh(self, nomor: str) -> tuple[bool, str]:
-        """Sebelum pemulihan: periksa barang bukti DAN seluruh rantai buku dari halaman pertama."""
+        """Sebelum pemulihan: periksa seluruh rantai buku dari halaman pertama DAN hitung ulang setiap amplop."""
         rantai = self.buku.verifikasi()
         if not rantai["utuh"]:
             return False, f"buku rantai bukti rusak ({rantai['pesan']})"
-        return self.periksa(nomor)
+        return self.periksa(nomor, cepat=False)
+
+    def berita_acara(self, nomor: str) -> dict | None:
+        catatan = self.buku.cari(BUKTI_DIAMANKAN, nomor=nomor)
+        return catatan[0] if len(catatan) == 1 else None
 
     def status_buku(self) -> dict:
         """Ringkasan untuk tampilan; verifikasi rantai di-cache selama jumlah halaman tidak berubah."""
@@ -172,10 +200,8 @@ class RantaiBukti:
 
     # -- khusus pengujian -------------------------------------------------------------
     def _uji_rusak_brankas(self, nomor: str, nama: str) -> None:
-        """Hanya untuk pengujian otomatis: sengaja mengubah satu byte salinan bukti."""
-        data = bytearray(self._brankas[nomor][nama])
-        data[-1] ^= 0xFF
-        self._brankas[nomor][nama] = bytes(data)
+        """Hanya untuk pengujian otomatis: sengaja mengubah satu bita amplop bukti."""
+        self.brankas._uji_rusak(nomor, nama)
 
 
 RANTAI = RantaiBukti(LogAudit("NS_BUKTI_FILE", "data/rantai_bukti.jsonl", "buku rantai bukti"),

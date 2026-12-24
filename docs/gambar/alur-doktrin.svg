@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 372" width="1280" height="372" role="img" aria-labelledby="jdl ket">
 <title id="jdl">Satu insiden, enam langkah</title>
-<desc id="ket">Doktrin Nusantara Shield: Alarm, Bukti disegel lebih dulu, Keputusan Operator dengan tombol ditahan 0,6 detik, Isolasi jalur sekitar 1,2 detik dengan genset tetap menyala, LAPSIT otomatis, lalu Pemulihan yang terkunci sampai SHA-256 bukti cocok ulang. Mesin mempercepat, manusia memutuskan. Pemutusan tanpa bukti ditolak 409.</desc>
+<desc id="ket">Doktrin Nusantara Shield: Alarm, Bukti disegel lebih dulu, Keputusan Operator dengan tombol ditahan 0,6 detik, Isolasi jalur setelah jeda terprogram 1,2 detik dengan genset tetap menyala, LAPSIT otomatis, lalu Pemulihan yang terkunci sampai SHA-256 bukti cocok ulang. Mesin mempercepat, manusia memutuskan. Pemutusan tanpa bukti ditolak 409.</desc>
 <style>
 .sans{font-family:Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}
@@ -88,7 +88,7 @@
     <text x="30" y="41.5" text-anchor="middle" class="sans" font-size="15" font-weight="800" fill="#0b0f17">4</text>
     <g transform="translate(130,21)" style="color:#EF4444" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 15 H10.5 M19.5 15 H27.5"/><path d="M12.5 8.5 L17.5 21.5"/></g>
     <text x="16" y="86" class="sans" font-size="18" font-weight="700" fill="#f4f4f5">Isolasi</text>
-    <text x="16" y="108" class="sans" font-size="13" fill="#a1a1aa">Jalur diputus</text><text x="16" y="126" class="sans" font-size="13" fill="#a1a1aa">≈1,2 dtk. Genset</text><text x="16" y="144" class="sans" font-size="13" fill="#a1a1aa">tetap menyala.</text>
+    <text x="16" y="108" class="sans" font-size="13" fill="#a1a1aa">Jeda 1,2 dtk, jalur</text><text x="16" y="126" class="sans" font-size="13" fill="#a1a1aa">diputus. Genset</text><text x="16" y="144" class="sans" font-size="13" fill="#a1a1aa">tetap menyala.</text>
   </g>
   <g transform="translate(861,100)">
     <g clip-path="url(#sel)">

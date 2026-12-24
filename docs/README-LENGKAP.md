@@ -1,18 +1,18 @@
-# Nusantara Shield v5.4.4
+# Nusantara Shield v6.0.0
 
 > [!NOTE]
-> **README lengkap.** Salinan README yang dikumpulkan untuk penjurian (v5.4.4), dipindahkan ke `docs/`. Isinya tidak diubah; hanya tautan relatif yang disesuaikan dengan lokasi baru. Ringkasan bergambar ada di [README](../README.md). Penyebutan "README §1" dan "README bagian 1" di peluncur dan paket pasang menunjuk bagian [1. Cara menjalankan](#1-cara-menjalankan) berkas ini.
+> **README lengkap (v6.0.0).** Versi panjang README, dipindahkan ke `docs/`. Isinya tidak diubah; hanya tautan relatif yang disesuaikan dengan lokasi baru. Salinan yang dikumpulkan untuk penjurian (v5.4.4) tetap utuh di tag `v5.4.4`. Ringkasan bergambar ada di [README](../README.md). Penyebutan "README §1" dan "README bagian 1" di peluncur dan paket pasang menunjuk bagian [1. Cara menjalankan](#1-cara-menjalankan) berkas ini.
 
 <p align="center"><img src="logo/banner.png" width="100%" alt="Nusantara Shield: perisai berisi Merah Putih, radar dua cincin, peta Nusantara, dan titik ancaman yang terkunci di cincin luar. Mendeteksi, mencegah, membantu merespons. Kartika Cyber Hackathon 2026, Kategori 02 Penangkalan."></p>
 
-> **Perisai pertahanan (_Defensive Shield_) luring yang mendeteksi, mencegah, dan membantu merespons serangan siber: memperingatkan lebih dulu, memutus dalam 1,2 detik, dan tidak pernah menghapus barang bukti.**
+> **Perisai pertahanan (_Defensive Shield_) luring yang mendeteksi, mencegah, dan membantu merespons serangan siber: memperingatkan lebih dulu, menyegel bukti sebelum memutus, dan tidak pernah menghapus barang bukti.**
 
 Dasbor pusat operasi keamanan siber (SOC) **defensif** untuk Kartika Cyber Hackathon 2026, kategori 02 Penangkalan (*Defensive Shield*).
-**Mendeteksi** (aturan deteksi, AI lokal, kabar ancaman) · **mencegah** (WASPADA dan Perketat) · **membantu merespons**
+**Mendeteksi** (aturan deteksi, AI lokal, kabar ancaman) · **mencegah** (WASPADA dan paket pengerasan **Perketat** yang dilaporkan dari aset) · **membantu merespons**
 (bukti → isolasi → LAPSIT, otomatis setelah satu keputusan Operator; perintah ke perangkat masih simulasi).
-*Server* FastAPI + browser Vanilla JS/Canvas, siaran langsung (SSE), dan jejak audit berantai HMAC.
+*Server* FastAPI + browser Vanilla JS, siaran langsung (SSE), dan jejak audit berantai HMAC.
 
-Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bukti tersegel, jalur terputus, dan LAPSIT terbit, dan otaknya (aturan deteksi, AI lokal, korelasi kabar ancaman) berjalan di *server* satuan sendiri, sehingga tidak ikut lumpuh saat koneksi internasional terganggu. Setiap klaim dikunci **517 uji** yang bisa dijalankan ulang siapa pun; angka di dasbor bukan animasi, dan asal setiap angka serta peta lima kriteria penilaian ada di [Proposal §7](01-Proposal-Solusi-Nusantara-Shield.md#7-peta-kriteria-penilaian-dan-asal-angka).
+Banyak sistem pertahanan berhenti di alarm. Nusantara Shield berlanjut sampai bukti tersegel, jalur terputus, dan LAPSIT terbit, dan otaknya (aturan deteksi, AI lokal, korelasi kabar ancaman) berjalan di *server* satuan sendiri, sehingga tidak ikut lumpuh saat koneksi internasional terganggu. Setiap klaim dikunci **567 uji** yang bisa dijalankan ulang siapa pun; sejak v6 dasbor tidak lagi memuat angka rekaan (beban jaringan, peta asal serangan, radar, nilai huruf), dan asal setiap angka serta peta lima kriteria penilaian ada di [Proposal §7](01-Proposal-Solusi-Nusantara-Shield.md#7-peta-kriteria-penilaian-dan-asal-angka).
 
 - **Isolasi tidak pernah otomatis.** Isolasi otomatis terdengar cepat, sampai ia memutus segmen OT karena alarm keliru. Di sini isolasi selalu didahului bukti tersegel dan keputusan Operator; yang diputus jalurnya, genset tetap menyala.
 - **"Tanpa awan" berlaku sampai ke demonya.** Aplikasi dipasang dari paket bersidik jari tanpa internet, lalu seluruh uji dijalankan di mesin itu juga.
@@ -46,7 +46,7 @@ Jendela terminal terbuka sebagai tanda *server* menyala, lalu peramban membuka h
 ```
 app/            kode server: FastAPI, dapur situasi, rantai bukti, LAPSIT, AI lokal
 static/         dasbor (HTML, CSS, JavaScript polos; tanpa pustaka luar atau CDN)
-tests/          517 uji otomatis (pytest), dijalankan dengan ./run_tests.sh
+tests/          567 uji otomatis (pytest), dijalankan dengan ./run_tests.sh
 paket/          aplikasi siap-klik (pintu masuk, resep PyInstaller, uji asap); dibangun .github/workflows/paket-aplikasi.yml
 tools/          alat bantu: pengemasan rilis, paket pasang luring, paket Ubuntu bertanda tangan, verifikasi audit tanpa server
 installer/      pasang.sh, layanan systemd, dan pembungkus verifikasi audit untuk Ubuntu 24.04
@@ -54,7 +54,7 @@ kunci/          kunci PUBLIK rilis (kunci privat tidak pernah ada di repo)
 docs/           Proposal, Dokumentasi Teknis, Panduan Belajar (PDF), Batasan dan Bukti Uji, contoh LAPSIT dan log, diagram alur, logo
 presentation/   dek presentasi: index.html (satu berkas mandiri, bisa dibuka luring)
 LICENSE         GNU GPL v3.0 (GPL-3.0-only)
-CHANGELOG.md    riwayat versi v1.0 (15 Okt 2026) sampai v5.4.4 (15 Nov 2026)
+CHANGELOG.md    riwayat versi v1.0 (15 Okt 2026) sampai v6.0.0 (16 Nov 2026)
 ```
 
 > **Folder proyek dipindah lalu muncul `cannot execute: No such file or directory` atau `No module named 'numpy'`?**
@@ -100,7 +100,7 @@ Peluncur membuat `.venv`, memasang perlengkapan bila belum ada (sekali, butuh in
 
 ```bash
 # 1. Masuk ke folder proyek
-cd nusantara-shield-v5.4.4
+cd nusantara-shield-v6.0.0
 
 # 2. Buat ruang kerja Python milik Anda sendiri (sekali saja)
 python3 -m venv .venv
@@ -116,7 +116,7 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log --no
 ### Windows (PowerShell)
 
 ```powershell
-cd nusantara-shield-v5.4.4
+cd nusantara-shield-v6.0.0
 python -m venv .venv
 .venv\Scripts\Activate.ps1          # CMD: .venv\Scripts\activate.bat
 pip install -r requirements.txt
@@ -150,6 +150,71 @@ Setiap entri dihitung ulang: nomor urut, mata rantai (`hash_sebelumnya`), dan HM
 disebut letaknya (misalnya "Sidik jari entri #2 tidak cocok"). `--cocokkan` memastikan sidik jari yang tercetak
 di LAPSIT ada di rantai, sehingga log yang dipotong di ujungnya juga ketahuan. Kode keluar: 0 utuh, 1 rusak
 atau tidak cocok, 2 tidak bisa memeriksa. Kunci tidak diterima sebagai argumen dan tidak pernah dicetak.
+
+### Apa yang berubah di v6.0.0: lebih ramping, lebih jujur
+
+Hasil audit internal 16 November 2026 (sudut pandang CTO dan auditor forensik):
+- **Dibuang dari dasbor**: Peta Global Makro (asal serangan fiktif), Radar Anomali, meteran Beban Jaringan (angka
+  *throughput* dan paket/detik diturunkan dari angka acak), Radio CTI berjalan, *Quick Call* (simulasi yang hanya
+  mencatat), Cek indikator (6 indikator contoh), dan nilai huruf kesiapan (bobot buatan sendiri). Yang tersisa:
+  Ringkasan Posko + topologi, Pusat Keputusan, Peringatan Dini, papan aset, log, latihan, dan alat Operator.
+- **Diberi label jujur**: peringatan dini memakai **tingkat** (rendah, sedang, tinggi, sangat tinggi) dari bobot
+  heuristik terbuka, bukan persen; AI lokal ditandai **DATA LATIHAN** karena belum membaca log asli; status
+  pengerasan **TERLAPOR** (laporan mandiri dari aset), bukan "terverifikasi".
+- **Keamanan**: mode produksi menolak menyegel bukti tanpa kunci publik satuan atasan (tidak ada lagi kunci privat
+  sementara di *server*); laporan pengerasan dicatat pengunggahnya dan **kedaluwarsa setelah 7 hari**; satu alamat
+  satu paket aktif; paket pengerasan bertahan saat *server* dinyalakan ulang; PBKDF2 600.000 putaran (hash lama
+  diaduk ulang otomatis); mode produksi menolak HTTP polos dari jaringan; CI memaku Action ke SHA dan pustaka ke
+  SHA-256 (`persyaratan-ci.txt`).
+- **Terukur lebih ringan**: 300 layar memakan 1,2% CPU satu inti saat tenang dan 1,37% saat serangan, lalu lintas
+  siaran turun dari 0,27 ke 0,09 MB/detik (diukur 16 Nov 2026, alat dan mesin yang sama untuk v5.5 dan v6; §6).
+- Mode Latihan dan Mode Operasi: dengan `NS_LATIHAN=0`, tombol latihan (skenario, kabar CTI sintetis, latihan AI)
+  disembunyikan, bukan sekadar dinonaktifkan.
+- **Dasar hukum doktrin**: Peraturan BSSN Nomor 1 Tahun 2024 tentang Pengelolaan Insiden Siber, Pasal 18 ayat (6) huruf
+  b, mewajibkan Tim Tanggap Insiden Siber mengumpulkan dan memelihara bukti insiden. "Bukti dulu, baru putus" adalah
+  cara menaati pasal itu di saat paling genting. LAPSIT kini memuat bagian **Pelaporan ke CSIRT** yang memeriksa isi
+  wajib Pasal 15 ayat (4) (kontak pelapor, deskripsi, kronologi, dampak) dan tenggat 1 x 24 jam Pasal 15 ayat (5).
+  Kontak pelapor diambil dari `NS_KONTAK_PELAPOR`, tidak pernah dikarang.
+- **Coba Jalan Pintas** (tab di Alat Operator): lima percobaan melanggar doktrin (putus sebelum bukti, memulihkan
+  setelah isolasi darurat, mengubah satu bita bukti, Pengamat memutus, menyunting log audit) dijalankan di **lab sekali
+  pakai** dengan kode penegak yang sama dengan posko. Hasilnya dua kolom: gambaran tanpa sistem dan penolakan asli
+  dari kode. Keadaan posko dan log audit tidak berubah. Di tab yang sama, **Pembagian hak akses** diturunkan dari
+  rute *server* itu sendiri.
+- **Naskah Demo** (tab, hanya Mode Latihan): urutan demo lima menit dalam tiga babak, setiap langkah dengan
+  *Harapan* lebih dulu.
+- **Diuji pada log publik**: `tools/uji_log_publik.py` menjalankan pengurai dan aturan deteksi pada 2.000 baris log SSH
+  asli dari Loghub. Uji ini menemukan dua celah pengurai yang kini ditutup (nama pengguna berspasi yang juga bisa
+  dipakai memalsukan alamat sumber, dan baris ringkasan rsyslog "message repeated"). Hasilnya di §6.
+- **Catatan jeda log** (tingkat pengembangan): log yang ramai lalu diam lama ditandai sebagai catatan untuk dicocokkan
+  dengan log di aset (bisa wajar, bisa log dihapus). Bukan temuan dan tidak menaikkan WASPADA.
+
+### Brankas Bukti dan pengerasan nyata (v5.5.0, diperketat di v6)
+
+**Brankas Bukti.** Setiap barang bukti disegel dalam amplop X25519 + AES-256-GCM untuk **kunci publik satuan
+atasan**. *Server* posko bisa menyimpan dan menyerahkan bukti, tetapi tidak bisa membukanya; isi asli tidak pernah
+ditulis ke disk. Pemulihan menghitung ulang sidik jari setiap amplop dari disk, jadi satu bita berubah, amplop ditukar,
+atau berkas hilang langsung mengunci pemulihan. Berkas log yang diimpor Operator ikut disegel apa adanya sebagai
+**bukti asli**.
+
+```bash
+# Di satuan atasan (sekali saja): kunci privat terenkripsi kata sandi tetap di sana
+python3 tools/brankas.py buat-kunci                 # → kunci-publik-atasan.pem + sidik jari untuk berita acara
+# Di posko: sudo sh pasang.sh --kunci-atasan kunci-publik-atasan.pem   (atau NS_KUNCI_ATASAN=...)
+# v6: mode produksi MENOLAK menyegel bukti tanpa kunci ini; tidak ada kunci privat sementara di server.
+# Tombol Serahkan di dasbor → BUKTI-BB-2026-001.zip; di satuan atasan:
+python3 tools/brankas.py periksa BUKTI-BB-2026-001.zip          # tanpa kunci: amplop utuh?
+python3 tools/brankas.py buka BUKTI-BB-2026-001.zip --keluar hasil/
+```
+
+**Perketat = paket pengerasan nyata.** Tombol **Perketat** menerbitkan paket untuk aset itu. Admin aset menjalankan
+`sudo bash terapkan.sh` (nftables di tabel `inet nusantara_shield`; untuk SSH juga `PermitRootLogin no` dan
+`MaxAuthTries 3`, diuji `sshd -t`), memastikan layanan normal, lalu `sudo bash konfirmasi.sh`. Tanpa konfirmasi,
+semua perubahan **batal otomatis dalam 5 menit**. `sudo bash periksa.sh > laporan.json` diunggah di dasbor; bobot
+paparan aset baru dikurangi setelah laporan itu **TERLAPOR**. Laporan ini laporan mandiri dari aset (kode paketnya ada
+di `periksa.sh`), jadi pengunggahnya dicatat dan laporannya **kedaluwarsa setelah 7 hari** (`NS_PERKETAT_MASA_HARI`);
+sesudah itu bobot paparan kembali sampai admin menjalankan periksa ulang. Pengendali OT tidak pernah diubah: paketnya hanya berisi
+usulan aturan gerbang dan pemeriksa jalur. Skrip Windows (SMB, RDP) ditandai belum diuji di Windows sungguhan.
+Sumber yang diizinkan diatur dengan `NS_PERKETAT_SUMBER` (bawaan jaringan privat RFC 1918).
 
 ### Latihan terpisah dari operasi, dan log yang tahan listrik padam (v5.4.4)
 
@@ -217,7 +282,7 @@ menerima rekap juga menangkap bila jenjang bawah menulis ulang Buku Saksinya sen
 ### Mengemas zip untuk juri / repositori
 
 ```bash
-python tools/kemas_rilis.py            # → dist/nusantara-shield-v5.4.4.zip (versi dari app/versi.py)
+python tools/kemas_rilis.py            # → dist/nusantara-shield-v6.0.0.zip (versi dari app/versi.py)
 python tools/kemas_rilis.py --periksa  # hanya menampilkan daftar berkas
 ```
 
@@ -233,7 +298,7 @@ Untuk posko yang sama sekali tidak tersambung internet, kode dan seluruh pustaka
 python tools/kemas_luring.py --platform win_amd64 --python 3.12           # posko Windows 64-bit
 python tools/kemas_luring.py --platform macosx_14_0_arm64 --python 3.12   # posko Mac Apple Silicon
 python tools/kemas_luring.py                                              # posko sama dengan komputer ini
-#    → dist/nusantara-shield-v5.4.4-luring-<platform>.zip + dua sidik jari untuk berita acara
+#    → dist/nusantara-shield-v6.0.0-luring-<platform>.zip + dua sidik jari untuk berita acara
 
 # 2) Di posko tanpa internet: ekstrak zip, masuk ke foldernya, lalu
 python pasang_luring.py --periksa-saja    # cocokkan sidik jari SHA256SUMS dengan berita acara
@@ -258,13 +323,13 @@ sidik jari kunci (berita acara) → SHA256SUMS.sig (Ed25519) → SHA256SUMS → 
 python3 tools/kunci_rilis.py buat
 # Setiap rilis (pohon kerja git harus bersih):
 python3 tools/kemas_installer.py susun                         # payload + manifest + SHA256SUMS
-python3 tools/kunci_rilis.py tandatangani dist/nusantara-shield-5.4.4-ubuntu24.04-amd64/SHA256SUMS
-python3 tools/kemas_installer.py bungkus dist/nusantara-shield-5.4.4-ubuntu24.04-amd64
-#   → dist/nusantara-shield-5.4.4-ubuntu24.04-amd64.tar + SIDIK-JARI-PAKET-<tanggal>-v5.4.4.txt
+python3 tools/kunci_rilis.py tandatangani dist/nusantara-shield-6.0.0-ubuntu24.04-amd64/SHA256SUMS
+python3 tools/kemas_installer.py bungkus dist/nusantara-shield-6.0.0-ubuntu24.04-amd64
+#   → dist/nusantara-shield-6.0.0-ubuntu24.04-amd64.tar + SIDIK-JARI-PAKET-<tanggal>-v6.0.0.txt
 
 # Di Ubuntu 24.04 tanpa internet (langkah lengkap ada di BACA-SAYA.txt dalam paket):
-sha256sum nusantara-shield-5.4.4-ubuntu24.04-amd64.tar      # cocokkan dengan berita acara
-tar -xf nusantara-shield-5.4.4-ubuntu24.04-amd64.tar && cd nusantara-shield-5.4.4-ubuntu24.04-amd64
+sha256sum nusantara-shield-6.0.0-ubuntu24.04-amd64.tar      # cocokkan dengan berita acara
+tar -xf nusantara-shield-6.0.0-ubuntu24.04-amd64.tar && cd nusantara-shield-6.0.0-ubuntu24.04-amd64
 openssl pkeyutl -verify -pubin -inkey kunci-publik-rilis.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig
 sudo sh pasang.sh            # --uji: jalankan seluruh uji dulu · --kembali · --hapus · --bantuan
 ```
@@ -313,14 +378,14 @@ Gambar statis (untuk penampil yang tidak mendukung Mermaid): [`docs/alur-data.sv
 
 ```mermaid
 flowchart TB
-    subgraph S1["① Sumber data sintetis"]
+    subgraph S1["① Sumber data"]
         direction LR
-        SENSOR["📡 Sensor jaringan<br/>topologi · beban · radar"]
-        OSINT["📻 Radio CTI / OSINT<br/>berita ancaman tiap 30 dtk"]
+        SENSOR["📄 Impor log asli<br/>auth.log · firewall · Wazuh · Suricata"]
+        OSINT["📻 Kabar CTI latihan<br/>berita ancaman sintetis"]
     end
 
     subgraph S2["② Server FastAPI"]
-        KORELASI["🔎 Korelasi CTI ⇄ inventaris aset<br/>peluang serangan per aset"]
+        KORELASI["🔎 Aturan deteksi + korelasi CTI<br/>tingkat risiko heuristik per aset"]
         DAPUR["🍳 Dapur tunggal<br/>masak gambaran situasi 1×/detik"]
         HUB["📢 Hub siaran SSE<br/>potret utuh sekali, lalu tambalan delta"]
         GERBANG["🛂 Gerbang keamanan<br/>login · peran · batas laju · maks 16 KB"]
@@ -328,7 +393,7 @@ flowchart TB
     end
 
     subgraph S3["③ Browser"]
-        DASBOR["🖥️ Dasbor operator & pengamat<br/>peta · radar · Action Center"]
+        DASBOR["🖥️ Dasbor Operator & Pengamat<br/>topologi · Pusat Keputusan"]
         OPERATOR(["👤 Operator<br/>tahan ⚡ 0,6 dtk<br/>atau darurat 1,5 dtk + alasan"])
     end
 
@@ -359,7 +424,7 @@ flowchart TB
     class BUKTI,LAPSIT,AUDIT jejak
 ```
 
-**Cara membacanya:** data dari sensor & radio CTI (①) dimasak SEKALI per detik oleh *server* (②) lalu
+**Cara membacanya:** log yang diimpor dan kabar CTI latihan (①) dimasak SEKALI per detik oleh *server* (②) lalu
 disiarkan ke semua layar (③). Ketika Operator menekan tombol, perintahnya melewati gerbang keamanan dan
 kunci urutan; setiap keputusan meninggalkan jejak di buku-buku berantai HMAC (④) yang tidak bisa diubah
 diam-diam.
@@ -381,7 +446,7 @@ sequenceDiagram
     SV->>BB: Salin bukti + SHA-256 + berita acara
     BB-->>LA: Dicerminkan
     alt Bukti berhasil diamankan
-        SV->>SV: ≈1,2 detik kemudian: putus jaringan
+        SV->>SV: jeda terprogram 1,2 detik, lalu putus jaringan (perintah simulasi)
     else Agen forensik gagal
         SV-->>UI: 409 · gunakan isolasi darurat
         Op->>UI: Isi alasan + tahan ⚠ 1,5 detik
@@ -407,17 +472,14 @@ sequenceDiagram
 
 | Bagian | Fungsinya | Analogi |
 | --- | --- | --- |
-| Executive Overview | Postur AMAN/WASPADA/KRITIS, kartu **Kesiapan Siber** A–E (Kerawanan dan Insiden, per layanan), KPI, sakelar **Peta Global (Makro)** ⇄ **Topologi Internal (Mikro)** | Satelit pemantau & denah markas |
-| Peta Ancaman Global | Peta dunia titik-titik; trayektori dari wilayah asal (fiktif) ke markas | Satelit pemantau |
-| Radar Anomali | Jarak dari pusat = **zona jaringan**, warna/bentuk = **keparahan**, arah = penanda tetap per alamat IP (**bukan** geografis). Legenda "Cara membaca radar" + tooltip pada titik & cincin | Penjaga malam bersenter |
-| Prediksi CTI + AI | Berita ancaman sintetis → korelasi port ke inventaris aset (IT **dan OT**) → peluang serangan; ≥ 50% = waspada proaktif. **AI lokal** (Isolation Forest) menilai lalu lintas tiap aset dan menambah peluang bila tidak wajar, lengkap dengan alasan. Tombol **Latihan OT** menyiarkan kabar Modbus; tombol **Latihan AI** menyuntikkan lalu lintas Modbus tak wajar ke genset. **Tutup peringatan** (Operator): *False Positive* atau Selesai ditangani, wajib beralasan | Alarm rumah, radio satpam, & satpam yang hafal suasana normal |
-| Action Center | Satu kartu per insiden: status bukti, ⚡ isolasi, isolasi darurat, langkah playbook, ♻ pemulihan | Panel komando |
-| Beban Jaringan | Gauge, **linimasa 60 menit** (berlabel data latihan, garis ambang waspada/kritis) dan **pita anomali AI per aset** (klik → sorot di topologi) | Meteran air |
+| Ringkasan Posko | Postur AMAN/WASPADA/KRITIS, KPI (aset sehat, kepatuhan pencadangan, MTTC, insiden sejak posko aktif), dan **topologi internal**: pintu mana yang terkena | Denah markas |
+| Peringatan Dini | Tiga sumber menaikkan aset ke WASPADA: temuan aturan deteksi dari log, kabar CTI latihan yang menyebut *port* di inventaris (IT **dan OT**), dan **AI lokal** (Isolation Forest, luring, **data latihan**). Tingkat risiko ditampilkan sebagai kata (rendah sampai sangat tinggi) dari bobot heuristik terbuka, bukan persen. Tombol **Latihan OT** menyiarkan kabar Modbus; tombol **Latihan AI** menyuntikkan lalu lintas Modbus tak wajar ke genset. **Tutup peringatan** (Operator): *False Positive* atau Selesai ditangani, wajib beralasan | Alarm rumah, radio satpam, & satpam yang hafal suasana normal |
+| Pusat Keputusan | Satu kartu per insiden: status bukti, ⚡ isolasi, isolasi darurat, langkah playbook, ♻ pemulihan | Panel komando |
 | Peringatan terbaru | **Tabel lebar penuh**: keparahan, peringatan, aset, status, waktu. Label dari data nyata (Operator dan nomor bukti), tag teknik **MITRE ATT&CK**, dan **sumber data** tiap peringatan (latihan sintetis atau log impor) | Papan pengumuman piket |
 | Latihan | Satu bilah alat: target, 4 skenario, latihan deteksi (*login* gagal, pindai *port*, akses OT tanpa izin), **Impor log…** (log asli: auth.log, firewall, CSV, Wazuh `alerts.json`, Suricata `eve.json`; contoh di `docs/contoh-log/`), latih kegagalan forensik | Simulator latihan |
-| Aset (triase) | Status 6 layanan contoh; klik untuk laci PIC & Quick Call | Papan triase IGD |
+| Aset (triase) | Status 6 layanan contoh; klik untuk laci profil: status dan kontak PIC teknis cabang | Papan triase IGD |
 | Log | Peristiwa dari *server* (ringkas 2 baris ⇄ semua) | Rekam gejala pasien |
-| Alat Operator | Cek indikator, **Drill Kesiapan** (latihan tanggap insiden bernilai: log sintetis, pertanyaan per fase, nilai 0–100 dari jejak tercatat), kepatuhan pencadangan, Audit & LAPSIT PDF, **Akun** (khusus Operator) | Pos satpam, lapangan latihan, & buku piket |
+| Alat Operator | **Drill Kesiapan** (latihan tanggap insiden bernilai: log sintetis, pertanyaan per fase, nilai 0–100 dari jejak tercatat), kepatuhan pencadangan, Audit & LAPSIT PDF, **Coba Jalan Pintas** (lab sekali pakai + pembagian hak akses), **Naskah Demo** (Mode Latihan), **Akun** (khusus Operator) | Pos satpam, lapangan latihan, simulator, & buku piket |
 
 ---
 
@@ -426,17 +488,18 @@ sequenceDiagram
 | Aturan | Cara sistem menegakkannya |
 | --- | --- |
 | **Pre-authorized containment** | Isolasi tidak menunggu izin; tombol ⚡ cukup **ditahan 0,6 detik** (mencegah klik tak sengaja); sejak v5.4.2 dijaga *server* lewat token tahan sekali pakai |
+| **Dasar hukum** | Peraturan BSSN 1/2024 Pasal 18 ayat (6) huruf b: bukti insiden wajib dikumpulkan dan dipelihara. Pasal 15 ayat (4) dan (5): isi wajib laporan dan tenggat 1 x 24 jam untuk IIV, diperiksa di bagian **Pelaporan ke CSIRT** LAPSIT |
 | **Bukti sebelum pemutusan** | Setiap playbook diawali *Amankan bukti*: salinan (simulasi), SHA-256 tiap berkas, berita acara di Buku Rantai Bukti. Pemutusan tanpa bukti ditolak **409** di semua jalur |
 | **Isolasi darurat** | Bila bukti gagal diamankan: alasan tertulis (min. 15 karakter) + tahan **1,5 detik**. Alasan tercatat di Buku Rantai Bukti, log audit, dan LAPSIT |
 | **LAPSIT otomatis** | Terbit hanya setelah SEMUA tindakan pemutus tuntas; nomor `IR-2026-001` tidak pernah berulang (+ UUID) |
 | **LAPSIT kapan saja** | *Ekspor LAPSIT (PDF)* di tab Audit & LAPSIT bisa dipakai kapan pun, termasuk saat kondisi normal sebagai **laporan rutin**: status layanan, insiden aktif (bila ada), peringatan terbaru dengan teknik ATT&CK, tindak lanjut yang disarankan (aturan tetap, bukan AI), integritas log audit, dan blok pengesahan dua tanda tangan. Bentuknya laporan insiden formal: ringkasan eksekutif naratif, dampak operasional, tindakan playbook bercap waktu dan beraktor dengan MTTC, tabel indikator kompromi (IoC), dan cara memverifikasi log audit. Setiap halaman berkop logo Nusantara Shield, bernomor laporan, dan bernomor halaman. Contoh hasilnya ada di [`docs/contoh-lapsit/`](contoh-lapsit/) |
 | **Pemulihan terkunci** | Pintu terpisah; terbuka hanya bila aset terisolasi, playbook dicentang, dan SHA-256 bukti **cocok ulang** |
-| **Isolasi OT** | Skenario *Sabotase OT*: bukti diamankan, lalu webhook (simulasi) ke sakelar terkelola memutus uplink kantor → zona kendali ≈ 1,2 detik. Genset **tidak dimatikan**; beralih ke kendali lokal (NIST SP 800-82) |
+| **Isolasi OT** | Skenario *Sabotase OT*: bukti diamankan, lalu webhook (simulasi) ke sakelar terkelola memutus uplink kantor → zona kendali setelah jeda terprogram 1,2 detik. Genset **tidak dimatikan**; beralih ke kendali lokal (NIST SP 800-82) |
 | **Kamus istilah** | Semua label dari `app/istilah.py` (kini istilah satuan: Dansat, Kasi Siber, TTIS Satuan); mengganti terminologi tidak memecahkan uji |
 
 Latihan kegagalan forensik: centang **"Latih kegagalan agen forensik"** di panel Latihan sebelum memicu skenario.
 
-**Drill Kesiapan** (tab di Alat Operator, atau tombol di panel Latihan) melatih doktrin ini secara bernilai: log sintetis satu cerita dibaca aturan deteksi yang sama dengan log asli, insiden latihan dimulai, Operator menanganinya di Action Center sambil menjawab satu pertanyaan per fase, lalu *server* menghitung nilai 0–100 dari jejak yang tercatat (ketepatan 40 · bukti sebelum putus 30 · kecepatan penahanan 30). Dasarnya Perpres 82/2022 Pasal 15: simulasi tanggap insiden wajib bagi sektor kesehatan dan pertahanan. Rincian: Dokumentasi Teknis §3.5.
+**Drill Kesiapan** (tab di Alat Operator, atau tombol di panel Latihan) melatih doktrin ini secara bernilai: log sintetis satu cerita dibaca aturan deteksi yang sama dengan log asli, insiden latihan dimulai, Operator menanganinya di Pusat Keputusan sambil menjawab satu pertanyaan per fase, lalu *server* menghitung nilai 0–100 dari jejak yang tercatat (ketepatan 40 · bukti sebelum putus 30 · kecepatan penahanan 30). Dasarnya Perpres 82/2022 Pasal 15: simulasi tanggap insiden wajib bagi sektor kesehatan dan pertahanan. Rincian: Dokumentasi Teknis §3.5.
 
 ---
 
@@ -453,14 +516,45 @@ kelompok muncul setiap kali pytest pindah bagian, dan di akhir tampil ringkasan 
 Contoh memilih sebagian: `./run_tests.sh -k akun`, `./run_tests.sh tests/test_rantai_bukti.py`,
 `./run_tests.sh --lf` (ulangi yang gagal). **Jangan memakai `-q`** — opsi itu menyembunyikan nama uji.
 
-**Total: 517 uji** dalam 27 kelompok. Di akhir `./run_tests.sh`, uji yang lulus juga diringkas **per aturan doktrin** (Tangkal lebih dulu 135 · Manusia memutuskan 170, termasuk drill kesiapan, tindak lanjut LAPSIT, pemisahan latihan dari operasi, dan akun terkendali · Bukti dulu, baru putus 37 · Jejak tidak bisa ditulis ulang 67 · Luring dan paket tepercaya 32 · pendukung 76), karena jumlah uji sendiri bukan ukuran mutu.
+**Total: 567 uji** dalam 32 kelompok; 6 di antaranya menjalankan skrip pengerasan sungguhan dan butuh *root* Linux dengan `nft` dan `unshare` (tanpa itu: 561 lulus, 6 dilewati). Di akhir `./run_tests.sh`, uji yang lulus juga diringkas **per aturan doktrin** (Tangkal lebih dulu 162, termasuk pengerasan nyata dan pengurai yang diperkeras dari uji log publik · Manusia memutuskan 173, termasuk drill kesiapan, tindak lanjut LAPSIT, pemisahan latihan dari operasi, akun terkendali, dan pembagian hak akses · Bukti dulu, baru putus 60, termasuk Brankas Bukti, Coba Jalan Pintas, dan pelaporan BSSN · Jejak tidak bisa ditulis ulang 67 · Luring dan paket tepercaya 32 · pendukung 73), karena jumlah uji sendiri bukan ukuran mutu.
 
-**Keamanan & akses** — `tests/test_keamanan.py` (38 uji)
+**Beban terukur** (`python3 tools/ukur_beban.py --layar 300 --detik 60`, 16 Nov 2026, Linux 2 inti, Python 3.13; satu proses *server*, 300 siaran SSE dibagi ke 3 akun Pengamat):
+
+| | v5.5.0 | v6.0.0 |
+| --- | --- | --- |
+| CPU *server*, tenang | 1,38% | 1,20% |
+| CPU *server*, serangan latihan | 1,60% | 1,37% |
+| Lalu lintas siaran, tenang | 0,27 MB/detik | 0,09 MB/detik |
+| Lalu lintas siaran, serangan | 0,41 MB/detik | 0,16 MB/detik |
+| Siaran yang tetap hidup | 300/300 | 300/300 |
+
+Angka bergantung pada mesin; jalankan ulang alatnya untuk mesin Anda.
+
+**Uji pada log publik** (`python3 tools/uji_log_publik.py OpenSSH_2k.log`, 16 Nov 2026). Data: 2.000 baris auth.log asli
+dari [Loghub](https://github.com/logpai/loghub) (OpenSSH_2k.log, SHA-256 `1e491272…54264f`), bebas untuk riset dengan
+menyebut sumbernya; berkasnya tidak disimpan di repositori karena memuat alamat IP pihak ketiga. Acuannya adalah
+penghitung sederhana yang ditulis terpisah dari pengurai aplikasi.
+
+| Ukuran | Hasil |
+| --- | --- |
+| Kegagalan *login* yang dibaca (acuan · mesin) | 532 · 532 (termasuk 2 baris ringkasan rsyslog yang dibuka) |
+| Alamat yang mencapai ambang 8 kegagalan dalam 60 detik (acuan · mesin · cocok) | 5 · 5 · 5 |
+| Temuan berlebih · terlewat | 0 · 0 |
+| Waktu urai + deteksi | ≈12 milidetik |
+| Sebelum perbaikan v6 | 1 kegagalan terlewat (nama pengguna berspasi) dan 2 baris ringkasan rsyslog tidak terbaca |
+
+Yang diukur adalah **ketepatan penerapan aturan pada format dunia nyata**, bukan apakah setiap alamat benar-benar
+penyerang: Loghub tidak menyertakan label serangan. Baris PAM (`authentication failure`, 507) dan `Invalid user` (113)
+sengaja tidak dihitung: keduanya biasanya menyertai baris `Failed password` untuk upaya yang sama, jadi
+menghitungnya akan menggandakan kegagalan.
+
+**Keamanan & akses** — `tests/test_keamanan.py` (43 uji)
 - Semua loket menolak permintaan tanpa login; token palsu & sandi salah ditolak; logout mencabut token
 - Pengamat tidak bisa mengubah data; tebak sandi dibatasi 5×/menit
-- Input aneh & indikator tidak valid ditolak; kiriman > 16 KB ditolak sebelum mencapai router (termasuk *chunked*); pengecualian tunggal: impor log ≈2,6 MB, hanya dengan token sah
+- Input aneh ditolak; kiriman > 16 KB ditolak sebelum mencapai router (termasuk *chunked*); pengecualian tunggal: impor log ≈2,6 MB, hanya dengan token sah
 - Header keamanan terpasang (juga pada penolakan); dokumentasi API dimatikan; CORS menolak situs asing
-- Log audit menyimpan data seminimal mungkin dan mendeteksi manipulasi; LAPSIT PDF terbentuk
+- Log audit menyimpan data seminimal mungkin (sandi yang dicoba tidak pernah tersimpan) dan mendeteksi manipulasi; LAPSIT PDF terbentuk
+- v6: PBKDF2 600.000 putaran, hash lama 200.000 putaran tetap bisa login lalu diaduk ulang; mode produksi menolak HTTP polos dari jaringan
 
 **Manajemen akun** — `tests/test_akun.py` (27 uji)
 - Pengamat bisa daftar sendiri lalu login, tetapi hanya bisa melihat
@@ -471,7 +565,7 @@ Contoh memilih sebagian: `./run_tests.sh -k akun`, `./run_tests.sh tests/test_ra
 - Sandi tidak pernah tercatat di log maupun berkas; akun terdaftar bisa dimuat ulang setelah restart
 
 **Telemetri & siaran** — `tests/test_telemetri.py` (19 uji)
-- DDoS menggerakkan semua panel; langkah playbook memutus kabel di peta & radar; kronologi diteteskan bertahap
+- DDoS menggerakkan postur dan topologi; langkah playbook memutus kabel di topologi; kronologi diteteskan bertahap
 - Siaran menutup diri saat logout; jumlah siaran per akun dibatasi
 - Satu dapur: biaya tidak bertambah dengan jumlah layar; dapur tetap hidup walau satu masakan gagal
 - Tambalan delta: layar yang merakit tambalan selalu identik dengan *server*, dan tambalan jauh lebih kecil
@@ -479,15 +573,15 @@ Contoh memilih sebagian: `./run_tests.sh -k akun`, `./run_tests.sh tests/test_ra
 **Intelijen ancaman & SOAR** — `tests/test_cti_soar.py` (18 uji)
 - Berita relevan menaikkan aset ke waspada sebelum serangan; berita tak relevan hanya dicatat; berita memudar
 - Pengerasan menurunkan peluang; peringatan dini terbukti
-- SOAR memutus kabel & memotong beban seketika; isolasi bertahap lalu pemulihan lewat pintu terpisah
-- Peta global selalu sinkron dengan topologi
+- SOAR memutus kabel seketika; isolasi bertahap lalu pemulihan lewat pintu terpisah
+- DDoS menandai gerbang dan portal di topologi; potret tidak lagi memuat peta asal serangan
 
 **Sinergi IT/OT** — `tests/test_ot.py` (6 uji)
-- Pengendali genset (Modbus/TCP, port 502) terdaftar di topologi (zona kendali), radar, dan profil Kendali Fasilitas
-- Kabar ancaman Modbus menaikkan genset ke waspada (≈ 66%) sebelum ada serangan
+- Pengendali genset (Modbus/TCP, port 502) terdaftar di topologi (zona kendali) dan profil Kendali Fasilitas
+- Kabar ancaman Modbus menaikkan genset ke WASPADA (tingkat heuristik "tinggi") sebelum ada serangan
 - Perketat menurunkan peluang genset di bawah ambang
 - Kabar OT tidak memicu aset IT, dan sebaliknya (tidak ada alarm palsu)
-- Sabotase OT: bukti dulu, lalu webhook (simulasi) ke sakelar terkelola memutus uplink kantor → zona kendali ≈ 1,2 detik; genset tetap menyala (kendali lokal)
+- Sabotase OT: bukti dulu, lalu webhook (simulasi) ke sakelar terkelola memutus uplink kantor → zona kendali setelah jeda terprogram 1,2 detik; genset tetap menyala (kendali lokal)
 - Pemulihan jalur kendali terkunci bila sidik jari bukti tidak cocok
 
 **AI lokal: deteksi anomali** — `tests/test_ai.py` (10 uji)
@@ -498,11 +592,25 @@ Contoh memilih sebagian: `./run_tests.sh -k akun`, `./run_tests.sh tests/test_ra
 - Penilaian 9 aset dalam milidetik dan disimpan per keadaan; berjalan tanpa satu pun koneksi jaringan
 - Hanya Operator yang boleh menjalankan latihan AI; aset dalam insiden tetap diurus playbook
 
-**Rantai komando & laporan** — `tests/test_komando.py` (22 uji)
+**Rantai komando & laporan** — `tests/test_komando.py` (18 uji)
 - Isolasi tanpa menunggu izin; LAPSIT terkirim otomatis dengan keparahan & nomor berurutan
 - Laporan hanya terbit setelah SEMUA pemutus selesai, tepat satu kali (juga bila manual)
-- Pemulihan terkunci sampai terisolasi & playbook dicentang; Quick Call ke admin cabang
+- Pemulihan terkunci sampai terisolasi & playbook dicentang; setiap aset punya kontak PIC; loket Quick Call sudah tidak ada
 - Nomor laporan tidak berulang setelah reset maupun restart
+
+**Brankas Bukti** — `tests/test_brankas.py` (17 uji)
+- Amplop hanya dibuka kunci satuan atasan; terikat ke nomor dan nama; satu bita berubah ditolak
+- Disk: isi asli tidak pernah tertulis, izin 0700/0500/0400, tidak pernah menimpa, tautan simbolik ditolak
+- Amplop dirusak, ditukar, atau hilang → ketahuan tanpa dibuka, pemulihan dan serah terima ditolak
+- Log impor disegel apa adanya; paket serah terima diperiksa dan dibuka `tools/brankas.py`; paket yang diubah ditolak
+- v6: mode produksi tanpa kunci satuan atasan menolak menyegel dan tidak menulis kunci privat apa pun ke disk
+
+**Pengerasan nyata** — `tests/test_pengerasan.py` (24 uji, 6 di antaranya menjalankan skrip sungguhan bila root + `nft`)
+- Perketat menerbitkan paket tanpa menurunkan angka; bobot turun hanya setelah laporan TERLAPOR
+- v6: pengunggah dan masa berlaku dicatat; KEDALUWARSA mengembalikan bobot; satu alamat satu paket aktif; paket bertahan saat *server* mulai ulang; berkas yang diubah diabaikan
+- Laporan palsu, tidak lengkap, atau untuk paket lain ditolak; laporan gagal tidak menurunkan angka
+- Skrip Linux dijalankan di *namespace* jaringan terpisah: terapkan → konfirmasi → periksa → batalkan, SSH diuji `sshd -t`,
+  tanpa konfirmasi batal otomatis, paket yang diubah ditolak; jalur OT diperiksa tanpa mengirim perintah Modbus
 
 **Rantai bukti forensik** — `tests/test_rantai_bukti.py` (37 uji, termasuk skenario Sabotase OT)
 - Setiap playbook diawali *Amankan bukti*; isolasi standar mengamankan bukti sebelum memutus
@@ -609,13 +717,12 @@ Contoh memilih sebagian: `./run_tests.sh -k akun`, `./run_tests.sh tests/test_ra
 - Dasbor, kop LAPSIT, nama zip, dan paket Ubuntu memakai nomor dari `app/versi.py`; label versi yang ditulis langsung di kode tampilan → gagal
 - Nama peran tampil sebagai **Operator** dan **Pengamat** (dari kamus istilah), bukan nilai teknis huruf kecil
 
-**Linimasa & KPI** — `tests/test_linimasa.py` (6 uji)
-- 60 menit data latihan berbenih tetap tanpa kejadian karangan; tiap 60 dtk satu titik posko; menit insiden ditandai
-- Pita anomali AI menyebut aset dan alasan, lalu berakhir; KPI MTTC dan insiden dihitung dari kejadian nyata
+**KPI posko & pemangkasan v6** — `tests/test_kpi_posko.py` (6 uji)
+- Potret dasbor tidak lagi memuat peta, radar, beban, linimasa, atau nilai huruf; berkas skripnya tidak disajikan; Cek indikator sudah tidak ada
+- KPI MTTC dan insiden dihitung dari kejadian nyata
 
-**Triase & Kesiapan Siber** — `tests/test_triase_kesiapan.py` (16 uji)
-- Nilai Kesiapan Siber mengikuti rumus terbuka: dua sub-skor (Kerawanan, Insiden), nilai = yang lebih rendah, huruf A–E
-- Kabar ancaman menurunkan nilai; Perketat memulihkannya; insiden yang belum ditahan membatasi nilai posko paling tinggi D
+**Triase peringatan** — `tests/test_triase.py` (13 uji)
+- v6: potret tanpa nilai huruf kesiapan; log peringatan dini memakai tingkat heuristik, bukan persen
 - Penutupan peringatan (Selesai ditangani atau Positif Palsu (*False Positive*)) wajib beralasan dan hanya untuk Operator
 - Tidak ada yang dihapus: penutupan = halaman baru di Buku Rantai Bukti + log audit; bukti baru membuka peringatan lagi
 
@@ -637,7 +744,10 @@ dibatasi lajunya dan dicatat di log audit.
 | `POST /api/simulasi` | Operator | Picu latihan `{layanan_id, skenario, gangguan_bukti?}` |
 | `POST /api/soar/jalankan` | Operator | `aksi` = `isolasi` · `pulihkan` · `amankan_bukti` · id tindakan |
 | `POST /api/soar/darurat` | Operator | Isolasi darurat `{layanan_id, alasan}` |
-| `POST /api/soar/perketat` | Operator | Pengerasan proaktif aset `{aset_id}` |
+| `POST /api/soar/perketat` | Operator | Terbitkan paket pengerasan untuk aset `{aset_id}`; bobot paparan belum turun; satu alamat satu paket aktif |
+| `GET /api/pengerasan/{nomor}/unduh` | Operator | Paket pengerasan (zip): terapkan, konfirmasi, periksa, batalkan, SHA256SUMS |
+| `POST /api/pengerasan/{nomor}/laporan` | Operator | Laporan periksa dari aset `{laporan}`; semua cek lulus → TERLAPOR (berlaku 7 hari, pengunggah dicatat) → bobot paparan dikurangi |
+| `POST /api/pengerasan/{nomor}/simulasi` · `/batal` | Operator | Alat latihan: TERLAPOR (SIMULASI) · catat bahwa admin menjalankan batalkan |
 | `POST /api/peringatan/tutup` | Operator | Triase: tutup peringatan WASPADA `{aset_id, status: selesai \| false_positive, alasan}`; dicatat di Buku Rantai Bukti |
 | `POST /api/ai/latihan` | Operator | Latihan AI lokal: suntik pola lalu lintas tak wajar `{aset_id, pola?}` (data sintetis) |
 | `POST /api/deteksi/latihan` | Operator | Latihan deteksi: putar peristiwa mentah sintetis `{jenis: login_gagal \| login_tembus \| pindai_port \| akses_ot, aset_id?}` |
@@ -645,15 +755,16 @@ dibatasi lajunya dan dicatat di log audit.
 | `POST /api/playbook/langkah` · `POST /api/pulihkan` | Operator | Centang langkah · tutup insiden |
 | `GET /api/drill` | semua | Drill Kesiapan: katalog, drill aktif (tanpa kunci jawaban yang belum dijawab), riwayat nilai |
 | `POST /api/drill/mulai` · `/jawab` · `/selesai` | Operator | Mulai `{kode}` · jawab `{no, pilihan}` · akhiri dan hitung nilai dari jejak tercatat |
-| `POST /api/cti/siarkan` | Operator | Siarkan berita CTI sekarang (`NS_CTI_JEDA`, bawaan 30 dtk) |
-| `POST /api/komando/panggil` | Operator | Quick Call ke PIC cabang (simulasi) |
+| `POST /api/cti/siarkan` | Operator | Siarkan kabar CTI latihan sekarang (`NS_CTI_JEDA`, bawaan 30 dtk) |
 | `GET /api/bukti` | semua | Buku Rantai Bukti + verifikasi rantai |
+| `GET /api/brankas` | semua | Status Brankas Bukti: mode, sidik jari kunci satuan atasan, algoritme (tanpa isi bukti) |
+| `POST /api/bukti/{nomor}/serahkan` | Operator | Paket serah terima bukti: amplop terenkripsi + MANIFEST + berita acara, tanpa isi asli (v5.5) |
 | `GET /api/audit` · `GET /api/audit/verifikasi` | semua | Log audit + verifikasi rantai |
 | `POST /api/lapsit` | semua | Ekspor LAPSIT PDF |
 | `POST /api/saksi` | Operator | Berkas Saksi (rantai titik periksa) untuk satuan atasan; 409 di mode demo |
 | `POST /api/insiden/dari-temuan` | Operator | Buka insiden dari temuan log asli (aset, kronologi, sidik jari berkas dari temuan) |
 | `POST /api/tahan` | Operator | Token tahan sekali pakai saat tombol pemutus mulai ditahan; tanpanya pemutusan ditolak 428 |
-| `POST /api/indikator/cari`, `/api/backup/catat` | campuran | Alat Operator |
+| `POST /api/backup/catat` | Operator | Catat pencadangan dan uji pulih |
 | `POST /api/demo/majukan-waktu`, `/api/reset-demo` | Operator | Alat latihan; mati bila `NS_LATIHAN=0`, dan ditolak 409 selama ada insiden atau temuan log asli yang belum ditangani (v5.4.4) |
 | `GET /api/health` · `GET /api/istilah` | publik | Status minimal · kamus label |
 
@@ -688,8 +799,10 @@ Model ancaman terhadap posko itu sendiri beserta batasnya ada di Dokumentasi Tek
 app/main.py           loket-loket API
 app/keamanan.py       akun, pendaftaran, token, peran, batas laju, middleware
 app/audit.py          buku berantai HMAC (dipakai log audit & Buku Rantai Bukti)
-app/bukti.py          brankas bukti (simulasi di memori), SHA-256, berita acara
-app/telemetri.py      "dapur": topologi, dampak skenario, SOAR, radar, CTI, kunci urutan
+app/bukti.py          rantai bukti: SHA-256 isi dan amplop, berita acara, kunci pemulihan
+app/brankas.py        Brankas Bukti: amplop X25519 + AES-256-GCM ke kunci satuan atasan, disk tulis-sekali
+app/pengerasan.py     paket pengerasan per aset (nftables, SSH, Windows, gerbang OT) dan validasi laporan periksa
+app/telemetri.py      "dapur": topologi, dampak skenario, SOAR, CTI, kunci urutan
 app/ai_anomali.py     AI lokal: Isolation Forest (scikit-learn), dilatih & dijalankan di server ini
 app/siaran.py         Hub siaran tunggal
 app/delta.py          tambalan delta untuk siaran
@@ -698,24 +811,24 @@ app/penomoran.py      nomor laporan & berita acara yang tidak pernah berulang
 app/data_contoh.py    data sintetis, skenario, playbook
 app/lapsit.py         pembuat PDF
 app/drill.py          Drill Kesiapan: log cerita sintetis, pertanyaan per fase IR, rumus nilai terbuka
+app/jalan_pintas.py   Coba Jalan Pintas: lab sekali pakai yang memakai kode penegak posko
 static/index.html     kerangka dasbor
 static/app.js         login & pendaftaran, siaran, semua panel, alat operator
-static/radar.js       Radar Anomali (Canvas)
-static/peta.js        Peta Ancaman Global (Canvas)
-static/penjadwal.js   satu mesin animasi berbasis visibilitas
 static/style.css      tema gelap + aksen hijau neon
 docs/                 diagram alur (sumber Mermaid + SVG)
-tests/                517 uji otomatis (lihat bagian 6)
+tests/                567 uji otomatis (lihat bagian 6)
+persyaratan-ci.txt    pustaka CI dipaku versi + SHA-256 (dibuat dari persyaratan-ci.in)
 tools/kemas_rilis.py  pembuat zip rilis bersih
 tools/bangun_situs.py  membangun unduhan situs (PDF dari Markdown, dek PDF/PPTX) dan menulis sidik jarinya
 situs/                situs statis (GitHub Pages): huruf disimpan sendiri, tanpa CDN
 tools/verifikasi_audit.py  verifikasi rantai HMAC log audit & Buku Rantai Bukti tanpa server
 tools/verifikasi_titik_periksa.py  verifikasi titik periksa Ed25519 dengan sidik jari akar saja (--saksi: dengan saksi atasan)
 tools/saksi.py        Saksi Berjenjang Luring untuk satuan atasan: terima, Buku Saksi, Tanda Terima, rekap
+tools/uji_log_publik.py  uji pengurai dan aturan deteksi pada log SSH publik Loghub (berkas diunduh sendiri)
+tools/brankas.py      Brankas Bukti sisi satuan atasan: buat-kunci, periksa (tanpa kunci), buka (dengan kunci privat)
 tools/kunci_rilis.py  kunci rilis Ed25519 (dibuat dan dipakai di komputer pembuat rilis)
 tools/kemas_installer.py  pembuat paket pasang Ubuntu 24.04 bertanda tangan
 installer/pasang.sh   pemasang luring Ubuntu 24.04 (verifikasi sebelum ekstraksi)
-tools/buat_peta.mjs   pembuat titik peta dunia (sekali pakai)
 run_tests.sh / .bat   menjalankan uji dengan umpan balik per uji
 pytest.ini            pengaturan tampilan pytest
 ```
@@ -725,24 +838,25 @@ pytest.ini            pengaturan tampilan pytest
 ## 10. Catatan data & langkah berikutnya
 
 - IP memakai blok dokumentasi RFC 5737, domain `.example`/`.test` (RFC 2606); hash contoh = berkas uji **EICAR**.
-- Titik daratan peta dibuat SEKALI oleh `tools/buat_peta.mjs` dari Natural Earth (domain publik). Wilayah asal
-  serangan di peta **fiktif**, bukan atribusi pelaku sungguhan.
-- Pengambilan bukti forensik adalah **simulasi**: isi "berkas" dibangkitkan acak agar sidik jarinya unik dan
-  bisa diverifikasi; tidak ada memori atau log sungguhan yang disalin.
+- v6: peta asal serangan dibuang. Wilayah asal yang dulu tampil fiktif dan mudah dibaca sebagai atribusi pelaku.
+- Isi barang bukti templat (memori, rekaman lalu lintas) masih **simulasi** dan berlabel SIMULASI. Yang sungguhan:
+  enkripsi Brankas Bukti, penyimpanan tulis-sekali, sidik jari, penguncian pemulihan, dan **berkas log yang diimpor
+  Operator**, yang disegel apa adanya sebagai bukti asli (v5.5).
 
 **Status fitur — jujur dan tegas.**
 
-| Sudah berjalan (purwarupa v5.4.4) | Belum dibangun (peta jalan: Mode Hybrid dan eskalasi) |
+| Sudah berjalan (purwarupa v6.0.0) | Belum dibangun (peta jalan: Mode Hybrid dan eskalasi) |
 | --- | --- |
 | Operasi luring penuh di 1 satuan/RS (*on-premise*) | Pengiriman LAPSIT otomatis berjenjang ke Sansidam (Kodam) dan Kartika CSIRT (Pussiberad) |
 | Peran Pengamat dan Operator | Akses dan tampilan lintas satuan untuk pemantauan serentak di Mabes |
-| Isolasi dengan tombol ditahan 0,6 detik, dijaga *server* | Mesin Asisten Narasi: LLM lokal (Llama 3 8B lewat Ollama) untuk draf LAPSIT |
-| Rantai bukti HMAC-SHA256 | |
-| Korelasi CTI dan Mesin Deteksi Anomali (_anomaly detection engine_; Isolation Forest, luring) | **Respons bertingkat menurut kritikalitas aset:** aset vital tetap dua kunci; endpoint kantor berisiko rendah diisolasi otomatis dengan praotorisasi |
+| Isolasi dengan tombol ditahan 0,6 detik, dijaga *server* | Mesin Asisten Narasi: LLM lokal berlisensi Apache 2.0 (misalnya Qwen2.5-7B-Instruct lewat Ollama) untuk draf LAPSIT; Llama tidak dipakai karena kebijakan pemakaiannya melarang penggunaan militer |
+| Rantai bukti HMAC-SHA256 dan **Brankas Bukti terenkripsi ke kunci satuan atasan** (v5.5; wajib di mode produksi sejak v6) | Persistensi insiden aktif ke disk (kini hilang saat *server* dinyalakan ulang; bukti dan log tetap) |
+| **Pengerasan nyata per aset** (nftables, SSH; bobot turun hanya setelah TERLAPOR, laporan kedaluwarsa 7 hari; v5.5, v6) | Pemeriksaan pengerasan dari luar aset (pemindai dari jaringan lain); skrip Windows diuji di Windows sungguhan |
+| Korelasi CTI dan Mesin Deteksi Anomali (_anomaly detection engine_; Isolation Forest, luring; **masih menilai data latihan**) | **Respons bertingkat menurut kritikalitas aset:** aset vital tetap dua kunci; endpoint kantor berisiko rendah diisolasi otomatis dengan praotorisasi |
 | Mesin Deteksi Aturan: login gagal berulang, login tembus, pemindaian port, aturan OT (atas peristiwa sintetis), dan **impor log asli** (auth.log, firewall, CSV, keluaran Wazuh dan Suricata) | Aliran langsung dari sensor (Wazuh, Suricata, Zeek) dan peristiwa identitas dari Active Directory |
 | **Titik periksa Ed25519 dengan kunci berevolusi** (*forward security*; v5.3.0) | **Penguatan hasil studi banding** (Proposal §5.5): batas waktu *fail-safe* dan aturan dua orang, garis dasar Modbus, paket intelijen bertanda tangan; evolusi kunci HMAC |
-| Linimasa 60 menit (data latihan), pita anomali AI per aset, KPI MTTC dan insiden | |
-| Simulasi OT genset (Modbus 502) | |
+| KPI MTTC dan insiden dari kejadian nyata | AI lokal membaca ciri dari log yang diimpor, bukan pola latihan |
+| Simulasi OT genset (Modbus 502) | **Penugasan tim dan serah terima per giliran jaga:** Operator menugaskan Petugas Bukti, Teknisi OT, dan Perwira Penghubung dari posko, alih-alih mengerjakan semua langkah lapangan sendiri; serah terima bukti fisik digabung per giliran jaga (kasus berat tetap segera); satu LAPSIT gabungan per periode |
 | Pembuatan LAPSIT dan ekspor PDF | |
 | Paket pasang luring bersidik jari SHA-256 (tanpa internet sama sekali) | |
 
@@ -750,9 +864,10 @@ pytest.ini            pengaturan tampilan pytest
 1. Ganti data contoh dengan umpan indikator resmi (misalnya dari BSSN atau komunitas MISP).
 2. Simpan status di basis data; Hub siaran di perantara pesan bersama agar bisa lebih dari satu proses.
 3. Login lewat sistem identitas instansi (SSO) dengan verifikasi dua langkah.
-4. Jalankan di belakang HTTPS (`NS_HTTPS=1`).
+4. Jalankan di belakang HTTPS (`NS_HTTPS=1`). Sejak v6 mode produksi menolak HTTP polos dari alamat selain 127.0.0.1;
+   pasang *reverse proxy* TLS di mesin yang sama (atau `NS_IZINKAN_HTTP_JARINGAN=1` dengan sadar risikonya).
 5. **Mesin Deteksi Anomali (AI lokal) sudah berjalan** (`app/ai_anomali.py`). Yang masih **rencana**: Mesin Asisten
-   Narasi (LLM lokal Llama 3 8B lewat Ollama) untuk draf LAPSIT, serta otomasi alur kerja (n8n).
+   Narasi (LLM lokal berlisensi Apache 2.0, misalnya Qwen2.5-7B-Instruct lewat Ollama; Llama dilarang untuk militer oleh kebijakan pemakaiannya) untuk draf LAPSIT, serta otomasi alur kerja (n8n).
    Ciri lalu lintas AI di purwarupa masih sintetis; penerapan nyata mengambilnya dari sensor satuan (Wazuh, Suricata, Zeek).
 6. Perluasan OT: sensor protokol industri (Modbus/DNP3) dan webhook ke sakelar terkelola **sungguhan**
    (di purwarupa, perintah sakelar masih simulasi) — **rencana**.

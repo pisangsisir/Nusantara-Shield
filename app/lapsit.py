@@ -46,6 +46,25 @@ WARNA_STATUS = {"hijau": colors.HexColor("#1f8a4c"),
                 "merah": colors.HexColor("#c0392b")}
 
 
+# Pita status: latar muda + huruf tua dari keluarga warna yang sama (mata langsung tertuju, tetap terbaca bila dicetak
+# hitam-putih karena teksnya tebal).
+PITA = {"merah": (colors.HexColor("#FBE3E1"), colors.HexColor("#8E1F14")),
+        "kuning": (colors.HexColor("#FBEFD5"), colors.HexColor("#7A4E0B")),
+        "hijau": (colors.HexColor("#DFF2E6"), colors.HexColor("#14532D")),
+        "biru": (colors.HexColor("#E2EBF7"), colors.HexColor("#1B3A66")),
+        "abu": (colors.HexColor("#ECEFF3"), colors.HexColor("#3E4A5B"))}
+WARNA_PITA = {"MERAH": "merah", "KRITIS": "merah", "SEGERA": "merah", "BELUM": "abu", "ANTRE": "kuning",
+              "KUNING": "kuning", "TINGGI": "kuning", "HARI INI": "kuning", "SEDANG": "biru", "RUTIN": "biru",
+              "HIJAU": "hijau", "SELESAI": "hijau", "LENGKAP": "hijau", "LEWAT": "merah", "SISA": "kuning", "RENDAH": "abu", "INFO": "abu"}
+DTG_HURUF = {"WIB": "G", "WITA": "H", "WIT": "I"}     # zona waktu militer: UTC+7 Golf, +8 Hotel, +9 India
+
+
+def dtg(w: datetime, nama: str) -> str:
+    """Kelompok tanggal-waktu (Date-Time Group) gaya militer: DDHHMM + huruf zona + BULAN + TAHUN, mis. 161034G NOV 26."""
+    bulan = ("JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGT", "SEP", "OKT", "NOV", "DES")[w.month - 1]
+    return f"{w:%d%H%M}{DTG_HURUF.get(nama, 'G')} {bulan} {w:%y}"
+
+
 ZONA_WAKTU = {"WIB": 7, "WITA": 8, "WIT": 9}
 LATAR = colors.HexColor("#F3F5F8")
 GARIS = colors.HexColor("#B8C0CC")
@@ -239,7 +258,7 @@ class _KanvasBernomor(rl_canvas.Canvas):
         super().save()
 
 
-def _penggambar_kop(nomor: str, waktu: str, jenis: str):
+def _penggambar_kop(nomor: str, waktu: str, jenis: str, kode_dtg: str = ""):
     """Kop dan kaki di setiap halaman: logo + identitas proyek di kiri, jenis/nomor/waktu laporan di kanan."""
     lebar, tinggi = A4
     kiri, kanan = 18 * mm, lebar - 18 * mm
@@ -260,7 +279,7 @@ def _penggambar_kop(nomor: str, waktu: str, jenis: str):
         c.drawRightString(kanan, atas - 6 * mm, ISTILAH["laporan"].upper())
         c.setFont("Helvetica", 8.5)
         c.drawRightString(kanan, atas - 10.5 * mm, f"Nomor: {nomor}")
-        c.drawRightString(kanan, atas - 14.5 * mm, f"Dicetak: {waktu}")
+        c.drawRightString(kanan, atas - 14.5 * mm, f"Dicetak: {waktu}" + (f" \u00b7 DTG {kode_dtg}" if kode_dtg else ""))
         c.drawRightString(kanan, atas - 18.5 * mm, jenis)
         c.setStrokeColor(NAVY)
         c.setLineWidth(1.6)
@@ -308,21 +327,86 @@ def _gaya():
                              spaceBefore=8, spaceAfter=2),
         "sub": dasar.clone("sub", fontName="Helvetica-Bold", fontSize=9.5, leading=12, textColor=NAVY,
                            spaceBefore=6, spaceAfter=3),
+        "nomor_judul": dasar.clone("nomor_judul", fontName="Helvetica-Bold", fontSize=9.5, leading=11,
+                                   textColor=colors.white, alignment=1),
+        "judul_isi": dasar.clone("judul_isi", fontName="Helvetica-Bold", fontSize=10.5, leading=12, textColor=NAVY),
+        "label_kartu": dasar.clone("label_kartu", fontSize=6.6, leading=8, textColor=ABU),
+        "nilai_kartu": dasar.clone("nilai_kartu", fontName="Helvetica-Bold", fontSize=11, leading=14),
+        "ket_kartu": dasar.clone("ket_kartu", fontSize=7, leading=8.6, textColor=ABU),
+        "pita_latihan": dasar.clone("pita_latihan", fontName="Helvetica-Bold", fontSize=7.4, leading=9,
+                                    textColor=PITA["kuning"][1]),
         "Normal": dasar,
     }
 
 
 def _judul(teks: str, gaya: dict) -> list:
-    return [Paragraph(teks, gaya["judul"]), HRFlowable(width="100%", thickness=0.6, color=GARIS,
-                                                                spaceBefore=1, spaceAfter=4)]
+    """Judul bagian: nomor di kotak gelap + judul, lalu satu garis selebar isi halaman. Kotak nomor selalu di tepi
+    kiri yang sama, jadi semua judul sejajar dari halaman ke halaman."""
+    no, _, sisa = teks.partition(". ")
+    if not sisa or not no.isdigit():
+        return [Paragraph(teks, gaya["judul"]), HRFlowable(width="100%", thickness=0.6, color=GARIS,
+                                                           spaceBefore=1, spaceAfter=4)]
+    t = Table([[Paragraph(no, gaya["nomor_judul"]), Paragraph(sisa, gaya["judul_isi"])]],
+              colWidths=[7 * mm, 167 * mm], rowHeights=[6.4 * mm])
+    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (0, 0), NAVY), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                           ("LEFTPADDING", (0, 0), (0, 0), 0), ("RIGHTPADDING", (0, 0), (0, 0), 0),
+                           ("LEFTPADDING", (1, 0), (1, 0), 7), ("TOPPADDING", (0, 0), (-1, -1), 0),
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+                           ("LINEBELOW", (0, 0), (-1, 0), 0.9, NAVY)]))
+    return [Spacer(1, 7), t, Spacer(1, 5)]
+
+
+def _pita(tabel: Table, kolom: int, nilai: list[str]) -> None:
+    """Sel status (baris 1..n di kolom tertentu) diberi latar muda dan huruf tebal berwarna tua sesuai artinya."""
+    gaya = []
+    for i, v in enumerate(nilai, start=1):
+        warna = WARNA_PITA.get(str(v).upper())
+        if warna:
+            latar, huruf = PITA[warna]
+            gaya += [("BACKGROUND", (kolom, i), (kolom, i), latar), ("TEXTCOLOR", (kolom, i), (kolom, i), huruf),
+                     ("FONTNAME", (kolom, i), (kolom, i), "Helvetica-Bold")]
+    if gaya:
+        tabel.setStyle(TableStyle(gaya))
+
+
+def _sorot(isi: list, warna=None) -> Table:
+    """Kotak sorotan: garis tebal berwarna di kiri, latar muda. Untuk ringkasan yang harus dibaca lebih dulu."""
+    t = Table([[isi]], colWidths=[174 * mm])
+    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), LATAR),
+                           ("LINEBEFORE", (0, 0), (0, -1), 3, warna or NAVY),
+                           ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                           ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
+    return t
+
+
+def _kartu(data: list[tuple[str, str, str, str]], gaya: dict) -> Table:
+    """Baris kartu ringkas: (label, nilai, keterangan, warna pita). Lebarnya tepat 174 mm."""
+    lebar = 174 * mm / len(data)
+    sel = []
+    for label, nilai, ket, warna in data:
+        huruf = PITA[warna][1] if warna in PITA else NAVY
+        sel.append([Paragraph(label.upper(), gaya["label_kartu"]),
+                    Paragraph(f"<font color='{huruf.hexval()}'>{nilai}</font>", gaya["nilai_kartu"]),
+                    Paragraph(ket, gaya["ket_kartu"])])
+    t = Table([sel], colWidths=[lebar] * len(data))
+    gaya_t = [("VALIGN", (0, 0), (-1, -1), "TOP"), ("BOX", (0, 0), (-1, -1), 0.5, GARIS),
+              ("INNERGRID", (0, 0), (-1, -1), 0.5, GARIS),
+              ("LEFTPADDING", (0, 0), (-1, -1), 6), ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+              ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]
+    for i, (_l, _n, _k, warna) in enumerate(data):
+        if warna in PITA:
+            gaya_t += [("LINEABOVE", (i, 0), (i, 0), 2.2, PITA[warna][1])]
+    t.setStyle(TableStyle(gaya_t))
+    return t
 
 
 def _tabel(baris: list, lebar: list, ukuran: float = 8) -> Table:
     t = Table(baris, colWidths=lebar, repeatRows=1)
-    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1b2a3a")),
+    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), NAVY),
                            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                           ("GRID", (0, 0), (-1, -1), 0.4, GARIS),
+                           ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F7F9FB")]),
+                           ("LINEBELOW", (0, 0), (-1, -1), 0.4, GARIS), ("BOX", (0, 0), (-1, -1), 0.5, GARIS),
                            ("FONTSIZE", (0, 0), (-1, -1), ukuran),
                            ("VALIGN", (0, 0), (-1, -1), "TOP"),
                            ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
@@ -463,7 +547,8 @@ def tindak_lanjut(layanan: list[dict], rincian: dict, peringatan: list[dict], ha
                        f"Cadangan terakhir {l['jam_sejak_backup']} jam lalu, "
                        f"{'sudah' if l.get('backup_teruji') else 'belum'} diuji pulih.")
         if b:
-            tambah("HARI INI", f"Serahkan berita acara bukti {b['nomor']} dan LAPSIT ini ke satuan atasan.",
+            tambah("HARI INI", f"Serahkan berita acara bukti {b['nomor']}, paket Brankas Bukti (tombol Serahkan), dan LAPSIT "
+                   "ini ke satuan atasan.",
                    f"Bukti disegel SHA-256 {b['sha256'][:16]}… oleh akun {b['petugas']}; tercatat di "
                    f"{ISTILAH['buku_bukti']}.", f"Operator · mengetahui {dansat}")
 
@@ -497,6 +582,90 @@ def tindak_lanjut(layanan: list[dict], rincian: dict, peringatan: list[dict], ha
     return hasil
 
 
+# --------------------------------------------------------------------------
+# Pelaporan ke CSIRT menurut Peraturan BSSN Nomor 1 Tahun 2024 tentang Pengelolaan Insiden Siber
+# --------------------------------------------------------------------------
+# Pasal 15 ayat (4): laporan paling sedikit memuat kontak pelapor, deskripsi, kronologi, dan dampak serangan.
+# Pasal 15 ayat (5): insiden pada Infrastruktur Informasi Vital (IIV) dilaporkan ke Tim Tanggap Insiden Siber (TTIS)
+# sektoral, tembusan TTIS nasional, paling lambat 1 x 24 jam setelah ditemukan.
+# Pasal 18 ayat (6) huruf b: TTIS mengumpulkan dan memelihara bukti insiden siber.
+# LAPSIT tidak mengirim apa pun; bagian ini hanya memeriksa kelengkapan isi wajib sebelum laporan diteruskan.
+BATAS_LAPOR_JAM = 24
+
+
+def butir_pelaporan_bssn(layanan: list[dict], rincian: dict, sekarang: datetime,
+                         kontak: str | None = None) -> dict:
+    """Kelengkapan isi wajib Pasal 15 ayat (4) dan tenggat Pasal 15 ayat (5) per insiden aktif. Fungsi murni supaya
+    bisa diuji tanpa membuat PDF. kontak None = dibaca dari NS_KONTAK_PELAPOR."""
+    kontak = (os.getenv("NS_KONTAK_PELAPOR", "") if kontak is None else kontak).strip()
+    insiden = []
+    for l in layanan:
+        ins = l.get("insiden")
+        if not ins:
+            continue
+        r = rincian.get("insiden", {}).get(l.get("id"), {})
+        try:
+            mulai = datetime.fromisoformat(ins["mulai"])
+            if mulai.tzinfo is None:
+                mulai = mulai.replace(tzinfo=timezone.utc)
+        except (KeyError, TypeError, ValueError):
+            mulai = None
+        batas = mulai + timedelta(hours=BATAS_LAPOR_JAM) if mulai else None
+        sisa = (batas - sekarang).total_seconds() / 3600 if batas else None
+        b = r.get("bukti")
+        insiden.append({
+            "layanan": l["nama"], "judul": ins.get("judul", ""), "mulai": ins.get("mulai"),
+            "batas": batas.isoformat() if batas else None,
+            "sisa_jam": None if sisa is None else round(sisa, 1), "lewat": sisa is not None and sisa < 0,
+            "kronologi": sum(1 for x in r.get("langkah", []) if x.get("selesai")) + len(ins.get("log_peringatan") or []),
+            "dampak": dampak_operasional(l, r),
+            "bukti": b["nomor"] if b else None,
+            "bukti_cocok": None if not b else b.get("cocok", True)})
+    return {"kontak": kontak or None, "insiden": insiden,
+            "lengkap": bool(kontak) and all(x["bukti"] and x["kronologi"] for x in insiden)}
+
+
+def _bagian_pelaporan_bssn(data: dict, gaya: dict, nomor: int) -> list:
+    sel = gaya["kecil"]
+    isi = _judul(f"{nomor}. Pelaporan ke CSIRT (Peraturan BSSN 1/2024)", gaya)
+    isi.append(Paragraph(
+        "Pasal 15 ayat (4) mewajibkan laporan memuat kontak pelapor, deskripsi, kronologi, dan dampak serangan. "
+        "Pasal 18 ayat (6) huruf b mewajibkan bukti insiden dikumpulkan dan dipelihara. Tabel ini memeriksa "
+        "kelengkapannya; LAPSIT tidak mengirim apa pun.", gaya["dasar"]))
+    kontak = data["kontak"]
+    baris = [["Isi wajib", "Di LAPSIT ini", "Status"],
+             ["Kontak pelapor", Paragraph(escape(kontak) if kontak else "Belum diisi. Pasang <font face='Courier'>"
+                                          "NS_KONTAK_PELAPOR</font> (nama, pangkat, satuan, telepon atau surel dinas).",
+                                          sel), "LENGKAP" if kontak else "BELUM"],
+             ["Deskripsi insiden", Paragraph("Bagian 3: judul insiden, aset, dan teknik ATT&amp;CK.", sel),
+              "LENGKAP" if data["insiden"] else "—"],
+             ["Kronologi", Paragraph("Bagian 3: gejala dan langkah penanganan bercap waktu dan beraktor.", sel),
+              "LENGKAP" if data["insiden"] and all(x["kronologi"] for x in data["insiden"]) else "—"],
+             ["Dampak serangan", Paragraph("Bagian 2: dampak operasional per layanan (perkiraan).", sel),
+              "LENGKAP" if data["insiden"] else "—"],
+             ["Bukti (Pasal 18)", Paragraph("Bagian 3: nomor bukti tersegel dan sidik jari SHA-256.", sel),
+              ("LENGKAP" if all(x["bukti"] for x in data["insiden"]) else "BELUM") if data["insiden"] else "—"]]
+    t = _tabel(baris, [34 * mm, 116 * mm, 24 * mm])
+    _pita(t, 2, [b[2] for b in baris[1:]])
+    isi.append(t)
+    if not data["insiden"]:
+        isi.append(Paragraph("Tidak ada insiden aktif yang perlu dilaporkan.", gaya["catatan"]))
+        return isi
+    baris = [["Insiden", "Ditemukan", "Batas lapor (1 x 24 jam)", "Bukti", "Tenggat"]]
+    for x in data["insiden"]:
+        tenggat = ("LEWAT" if x["lewat"] else f"SISA {_koma(x['sisa_jam'])} JAM") if x["sisa_jam"] is not None else "—"
+        baris.append([Paragraph(_miring(escape(f"{x['layanan']} — {x['judul']}")), sel),
+                      Paragraph(waktu_lokal(x["mulai"], tabel=True), sel), Paragraph(waktu_lokal(x["batas"], tabel=True), sel),
+                      Paragraph(escape(x["bukti"]) if x["bukti"] else "belum disegel", sel), tenggat])
+    t = _tabel(baris, [50 * mm, 33 * mm, 33 * mm, 28 * mm, 30 * mm])
+    _pita(t, 4, ["LEWAT" if "LEWAT" in b[4] else "SISA" if "SISA" in b[4] else "—" for b in baris[1:]])
+    isi += [Spacer(1, 3), t, Paragraph(
+        "Tenggat 1 x 24 jam berlaku bila sistem terdampak termasuk Infrastruktur Informasi Vital (Pasal 15 ayat 5). "
+        "Tujuan: Tim Tanggap Insiden Siber sektoral, tembusan Tim Tanggap Insiden Siber nasional. Waktu ditemukan "
+        "dihitung dari mulainya insiden di posko.", gaya["catatan"])]
+    return isi
+
+
 def _bagian_tindak_lanjut(butir: list[dict], gaya: dict, nomor: int) -> list:
     sel = gaya["kecil"]
     isi = _judul(f"{nomor}. Tindak Lanjut yang Disarankan", gaya)
@@ -508,12 +677,7 @@ def _bagian_tindak_lanjut(butir: list[dict], gaya: dict, nomor: int) -> list:
             baris.append([x["prioritas"], Paragraph(_miring(escape(x["tindakan"])), sel),
                           Paragraph(_tandai_akun(_miring(escape(x["dasar"]))), sel), Paragraph(escape(x["pelaksana"]), sel)])
         tabel = _tabel(baris, [19 * mm, 70 * mm, 57 * mm, 28 * mm])
-        for i, x in enumerate(butir, start=1):
-            warna = {"SEGERA": WARNA_STATUS["merah"], "HARI INI": WARNA_STATUS["kuning"]}.get(x["prioritas"])
-            gaya_sel = [("FONTNAME", (0, i), (0, i), "Helvetica-Bold")]
-            if warna is not None:
-                gaya_sel.append(("TEXTCOLOR", (0, i), (0, i), warna))
-            tabel.setStyle(TableStyle(gaya_sel))
+        _pita(tabel, 0, [x["prioritas"] for x in butir])
         isi.append(tabel)
     isi.append(Paragraph("Disusun otomatis dengan aturan tetap dari data di laporan ini (app/lapsit.py), bukan oleh AI. "
                          "Saran, bukan perintah: tidak ada tindakan yang dijalankan sistem dari bagian ini.",
@@ -555,16 +719,36 @@ def buat_pdf(layanan: list[dict], hasil_audit: dict, pembuat: str, peringatan: l
     dok = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm,
                             topMargin=39 * mm, bottomMargin=16 * mm,
                             title=f"LAPSIT Nusantara Shield {nomor}", author="Nusantara Shield")
+    pita = Table([[Paragraph("DOKUMEN LATIHAN \u00b7 SELURUH DATA SINTETIS, TANPA DATA PRIBADI \u00b7 PERINTAH KE "
+                             "PERANGKAT JARINGAN MASIH SIMULASI", gaya["pita_latihan"])]], colWidths=[174 * mm])
+    pita.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), PITA["kuning"][0]),
+                              ("BOX", (0, 0), (-1, -1), 0.5, colors.HexColor("#E0C27A")),
+                              ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                              ("LEFTPADDING", (0, 0), (-1, -1), 7)]))
     isi = [Paragraph(f"Dibuat oleh: <b>{escape(ISTILAH.get(f'peran_{peran}', 'Akun'))}</b> (akun {_akun(pembuat)}) · "
                      f"zona waktu {nama_zona} "
                      f"(UTC+{ZONA_WAKTU[nama_zona]})", gaya["dasar"]),
-           Paragraph("Dokumen latihan. Seluruh data sintetis, tidak memuat data pribadi; perintah ke perangkat "
-                     "jaringan masih simulasi.", gaya["catatan"])]
+           Spacer(1, 3), pita]
+
+    # Kartu ringkas: lima angka yang dibaca pimpinan lebih dulu
+    merah = sum(1 for l in layanan if l["status"] == "merah")
+    kuning = sum(1 for l in layanan if l["status"] == "kuning")
+    kondisi = ("INSIDEN", "merah") if jumlah_insiden else ("WASPADA", "kuning") if (kuning or peringatan) else ("NORMAL", "hijau")
+    bukti = [r.get("bukti") for r in rincian["insiden"].values() if r.get("bukti")]
+    rusak = [b for b in bukti if b.get("cocok") is False]
+    isi += [Spacer(1, 6), _kartu([
+        ("Kondisi umum", kondisi[0], f"{merah} merah · {kuning} kuning · {len(layanan) - merah - kuning} hijau", kondisi[1]),
+        ("Insiden aktif", str(jumlah_insiden), "layanan dalam penanganan", "merah" if jumlah_insiden else "hijau"),
+        ("Peringatan", str(len(peringatan)), "peringatan terbaru di bagian 5", "kuning" if peringatan else "hijau"),
+        ("Bukti tersegel", str(len(bukti)), "SIDIK JARI BERUBAH" if rusak else "terenkripsi, sidik jari cocok"
+         if bukti else "belum ada", "merah" if rusak else "hijau" if bukti else "abu"),
+        ("Rantai audit", "UTUH" if hasil_audit.get("utuh") else "RUSAK", f"{hasil_audit.get('jumlah', 0)} entri",
+         "hijau" if hasil_audit.get("utuh") else "merah")], gaya)]
 
     # 1. Ringkasan eksekutif
     isi += _judul("1. Ringkasan Eksekutif", gaya)
-    isi.append(_kotak([Paragraph(p, gaya["dasar"].clone("paragraf", spaceAfter=4)) for p in
-                       ringkasan_eksekutif(layanan, rincian, peringatan, hasil_audit, waktu)]))
+    isi.append(_sorot([Paragraph(p, gaya["dasar"].clone("paragraf", spaceAfter=4)) for p in
+                       ringkasan_eksekutif(layanan, rincian, peringatan, hasil_audit, waktu)], PITA[kondisi[1]][1]))
 
     # 2. Status layanan dan dampak operasional
     isi += _judul("2. Status Layanan dan Dampak Operasional", gaya)
@@ -576,9 +760,7 @@ def buat_pdf(layanan: list[dict], hasil_audit: dict, pembuat: str, peringatan: l
                                 sel),
                       Paragraph(_miring(escape(dampak_operasional(l, rincian["insiden"].get(l.get("id"))))), sel)])
     tabel = _tabel(baris, [52 * mm, 17 * mm, 25 * mm, 80 * mm])
-    for i, l in enumerate(layanan, start=1):
-        tabel.setStyle(TableStyle([("TEXTCOLOR", (1, i), (1, i), WARNA_STATUS[l["status"]]),
-                                   ("FONTNAME", (1, i), (1, i), "Helvetica-Bold")]))
+    _pita(tabel, 1, [l["status"].upper() for l in layanan])
     isi += [tabel, Paragraph("Dampak adalah perkiraan menurut profil misi layanan contoh, bukan hasil pengukuran.",
                              gaya["catatan"])]
 
@@ -606,7 +788,9 @@ def buat_pdf(layanan: list[dict], hasil_audit: dict, pembuat: str, peringatan: l
             for g in ins["log_peringatan"]:
                 baris.append([waktu_lokal(g["waktu"], tabel=True), g["tingkat"].upper(),
                               Paragraph(_miring(escape(g["pesan"])), sel)])
-            isi += [Spacer(1, 3), _tabel(baris, [40 * mm, 18 * mm, 116 * mm])]
+            t = _tabel(baris, [40 * mm, 18 * mm, 116 * mm])
+            _pita(t, 1, [g["tingkat"].upper() for g in ins["log_peringatan"]])
+            isi += [Spacer(1, 3), t]
         baris = [["Status", "Langkah penanganan", "Waktu eksekusi", "Sejak awal", "Aktor"]]
         ir = r.get("ir")
         for x in r.get("langkah", [{"teks": tk, "selesai": s} for tk, s in zip(ins["langkah"], ins["langkah_selesai"])]):
@@ -618,12 +802,22 @@ def buat_pdf(layanan: list[dict], hasil_audit: dict, pembuat: str, peringatan: l
             baris.append([status, Paragraph(escape(judul), sel), waktu_lokal(w, tabel=True) if x["selesai"] else "—",
                           f"T+{detik} dtk" if x["selesai"] and detik is not None else "—", Paragraph(aktor if x.get("metode") else escape(aktor), sel)])
         tabel_playbook = _tabel(baris, [16 * mm, 39 * mm, 39 * mm, 19 * mm, 61 * mm])
+        _pita(tabel_playbook, 0, [b[0] for b in baris[1:]])
         metrik = []
         b, dar = r.get("bukti"), r.get("darurat")
         if b:
             metrik.append(f"<b>Bukti</b> {escape(b['nomor'])} · SHA-256 <font face='Courier' size='7'>{escape(b['sha256'])}"
                           f"</font> · {len(b.get('barang', []))} berkas · disegel oleh akun {_akun(b['petugas'])} "
                           f"pada {waktu_lokal(b['waktu'])}")
+            bk = b.get("brankas")
+            if bk:
+                pemilik = {"atasan": "satuan atasan", "sementara": "SEMENTARA di server ini (kunci satuan atasan belum "
+                           "dipasang)", "demo": "DEMO (hilang saat server berhenti)"}.get(bk["asal_kunci"], bk["asal_kunci"])
+                asli = sum(1 for x in b.get("barang", []) if x.get("asli"))
+                metrik.append(f"<b>Brankas Bukti</b>: terenkripsi {escape(bk['algoritme'])} ke kunci {escape(pemilik)}, "
+                              f"sidik jari kunci <font face='Courier' size='7'>{escape(bk['kunci_penerima'])}</font>; "
+                              f"server posko tidak bisa membukanya. {asli} berkas asli, "
+                              f"{len(b.get('barang', [])) - asli} berkas isi simulasi.")
         if dar:
             metrik.append(f"<b>Isolasi darurat</b> oleh akun {_akun(dar['petugas'])} pada {waktu_lokal(dar['waktu'])}; "
                           f"alasan: {escape(dar['alasan'])}")
@@ -663,13 +857,16 @@ def buat_pdf(layanan: list[dict], hasil_audit: dict, pembuat: str, peringatan: l
             baris.append([p["keparahan"].upper(), Paragraph(teks, sel),
                           Paragraph(escape(", ".join(m["id"] for m in p.get("mitre", [])) or "—"), sel),
                           Paragraph(_akun_status(_miring(escape(p["status"]))), sel)])
-        isi += [_tabel(baris, [20 * mm, 84 * mm, 26 * mm, 44 * mm]),
+        t = _tabel(baris, [20 * mm, 84 * mm, 26 * mm, 44 * mm])
+        _pita(t, 0, [p["keparahan"].upper() for p in peringatan])
+        isi += [t,
                 Paragraph("Teknik MITRE ATT&amp;CK® dipetakan oleh tim sendiri sebagai rujukan, bukan sertifikasi. "
                           "MITRE ATT&amp;CK® adalah merek dagang The MITRE Corporation.", gaya["catatan"])]
 
-    isi += _bagian_tindak_lanjut(tindak_lanjut(layanan, rincian, peringatan, hasil_audit, titik), gaya, 6)
+    isi += _bagian_pelaporan_bssn(butir_pelaporan_bssn(layanan, rincian, sekarang), gaya, 6)
+    isi += _bagian_tindak_lanjut(tindak_lanjut(layanan, rincian, peringatan, hasil_audit, titik), gaya, 7)
 
-    nomor_bagian = 7
+    nomor_bagian = 8
     if drill:
         isi += _bagian_drill(drill, gaya, nomor_bagian)
         nomor_bagian += 1
@@ -716,6 +913,6 @@ def buat_pdf(layanan: list[dict], hasil_audit: dict, pembuat: str, peringatan: l
 
     # Blok tanda tangan
     isi += [KeepTogether([*_judul(f"{nomor_bagian + 1}. {ISTILAH['ttd_judul']}", gaya), _blok_pengesahan(gaya)])]
-    kop = _penggambar_kop(nomor, waktu, jenis)
+    kop = _penggambar_kop(nomor, waktu, jenis, dtg(sekarang.astimezone(tz), nama_zona))
     dok.build(isi, canvasmaker=lambda *a, **kw: _KanvasBernomor(*a, kop=kop, **kw))
     return buffer.getvalue()

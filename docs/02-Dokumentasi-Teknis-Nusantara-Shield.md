@@ -1,32 +1,33 @@
-# Dokumentasi Teknis — Nusantara Shield v5.4.4
+# Dokumentasi Teknis — Nusantara Shield v6.0.0
 
 **Posko Pertahanan Siber Luring: Peringatan Dini, Isolasi Cepat, dan Rantai Bukti Forensik**
 
 | | |
 | --- | --- |
-| **Versi** | 5.4.4 · **Latihan terpisah dari operasi** dan log yang tahan listrik padam (§3.9) · 15 November 2026. Sebelumnya 5.4.3 · **Tindak lanjut yang disarankan di LAPSIT** (§3.8). Sebelumnya 5.4.2 · **Buka Insiden dari temuan log asli** (§3.6) dan **tahan tombol dijaga _server_** (§3.7). Sebelumnya 5.4.1 · tambalan hasil tinjauan independen: impor log tahan berkas beracun dan diurai di luar kunci, body impor baru dibaca bila token sah, pendaftaran Pengamat tertutup di pemasang produksi, auditor menangkap penggulungan mundur (`--minimal-titik`), **Saksi Berjenjang Luring** (§2.7.2) · 11 November 2026. Sebelumnya 5.4.0 (9 November 2026): Drill Kesiapan, impor keluaran Wazuh dan Suricata, situs untuk Dewan Juri. Sebelumnya 5.3.0 (1 November 2026): titik periksa log audit bertanda tangan Ed25519 dengan kunci berevolusi |
-| **Status uji** | **517 / 517 uji otomatis lulus** · diverifikasi dari paket rilis bersih |
+| **Versi** | 6.0.0 · **dasbor ramping tanpa angka rekaan** dan **temuan keamanan audit ditutup** (§3.12) · 16 November 2026. Sebelumnya 5.5.0 · **Brankas Bukti terenkripsi ke kunci satuan atasan** (§3.10) dan **pengerasan nyata per aset** (§3.11). Sebelumnya 5.4.4 · **Latihan terpisah dari operasi** dan log yang tahan listrik padam (§3.9) · 15 November 2026. Sebelumnya 5.4.3 · **Tindak lanjut yang disarankan di LAPSIT** (§3.8). Sebelumnya 5.4.2 · **Buka Insiden dari temuan log asli** (§3.6) dan **tahan tombol dijaga _server_** (§3.7). Sebelumnya 5.4.1 · tambalan hasil tinjauan independen: impor log tahan berkas beracun dan diurai di luar kunci, body impor baru dibaca bila token sah, pendaftaran Pengamat tertutup di pemasang produksi, auditor menangkap penggulungan mundur (`--minimal-titik`), **Saksi Berjenjang Luring** (§2.7.2) · 11 November 2026. Sebelumnya 5.4.0 (9 November 2026): Drill Kesiapan, impor keluaran Wazuh dan Suricata, situs untuk Dewan Juri. Sebelumnya 5.3.0 (1 November 2026): titik periksa log audit bertanda tangan Ed25519 dengan kunci berevolusi |
+| **Status uji** | **567 / 567 uji otomatis lulus** (Linux, root: termasuk 6 uji yang menjalankan skrip pengerasan sungguhan; tanpa root 561 lulus, 6 dilewati) |
 | **AI** | **Mesin Deteksi Anomali (_anomaly detection engine_) berjalan lokal**: _Isolation Forest_ (scikit-learn), dilatih dan dijalankan di _server_ satuan, tanpa Application Programming Interface (API) luar |
-| **Arsitektur** | _Server_ FastAPI (Python) · peramban Vanilla JS + Canvas · siaran langsung Server-Sent Events (SSE) · buku berantai HMAC-SHA256 |
+| **Arsitektur** | _Server_ FastAPI (Python) · peramban Vanilla JS · siaran langsung Server-Sent Events (SSE) · buku berantai HMAC-SHA256 |
 | **Mode operasi** | **Luring penuh**: tanpa internet, Content Delivery Network (CDN), atau layanan awan saat berjalan |
 | **Data** | Sintetis: Internet Protocol (IP) blok dokumentasi Request for Comments (RFC) 5737, nama orang dan satuan fiktif |
 
-Nusantara Shield adalah perisai pertahanan siber (kategori **Penangkalan, _Defensive Shield_**) yang **mendeteksi** ancaman (Mesin Deteksi Aturan, AI lokal, dan korelasi kabar ancaman), **mencegah** aset berisiko diserang (WASPADA dan Perketat), dan **membantu merespons** dengan urutan baku bukti → isolasi → LAPSIT yang berjalan otomatis setelah satu keputusan Operator. Di purwarupa, perintah ke perangkat jaringan masih simulasi.
+Nusantara Shield adalah perisai pertahanan siber (kategori **Penangkalan, _Defensive Shield_**) yang **mendeteksi** ancaman (Mesin Deteksi Aturan, AI lokal, dan korelasi kabar ancaman), **mencegah** aset berisiko diserang (WASPADA dan paket pengerasan **Perketat** yang dilaporkan dari aset), dan **membantu merespons** dengan urutan baku bukti → isolasi → LAPSIT yang berjalan otomatis setelah satu keputusan Operator. Di purwarupa, perintah ke perangkat jaringan masih simulasi.
 
 **Status fitur.** Tabel ini membedakan dengan tegas apa yang sudah didemonstrasikan dan apa yang masih rencana.
 
-| Sudah berjalan di purwarupa v5.4.4 | Belum dibangun (peta jalan: Mode Hybrid dan eskalasi) |
+| Sudah berjalan di purwarupa v6.0.0 | Belum dibangun (peta jalan: Mode Hybrid dan eskalasi) |
 | --- | --- |
 | Operasi luring penuh di satu satuan/rumah sakit (*on-premise*) | **(1) Pengiriman LAPSIT otomatis berjenjang** ke Sandi dan Siber Kodam (Sansidam) dan Kartika CSIRT (Pussiberad) |
 | Dua peran: Pengamat dan Operator | **(2) Akses dan tampilan lintas satuan** untuk pemantauan serentak di Mabes |
-| Isolasi dengan tombol yang ditahan 0,6 detik, dijaga _server_ | Mesin Asisten Narasi: LLM lokal Llama 3 8B lewat Ollama untuk draf LAPSIT |
-| Rantai bukti HMAC-SHA256 | Umpan indikator resmi (BSSN/MISP) lewat gerbang satu arah |
-| Korelasi CTI dan Mesin Deteksi Anomali (_Isolation Forest_, luring) | Aliran langsung dari sensor (Wazuh, Suricata, Zeek; kini lewat impor berkas keluarannya) dan sakelar terkelola sungguhan |
+| Isolasi dengan tombol yang ditahan 0,6 detik, dijaga _server_ | Mesin Asisten Narasi: LLM lokal berlisensi Apache 2.0 (misalnya Qwen2.5-7B-Instruct) untuk draf LAPSIT |
+| Rantai bukti HMAC-SHA256 dan **Brankas Bukti terenkripsi** ke kunci satuan atasan (§3.10) | Umpan indikator resmi (BSSN/MISP) lewat gerbang satu arah |
+| Korelasi CTI dan Mesin Deteksi Anomali (_Isolation Forest_, luring; **masih menilai data latihan**) | Aliran langsung dari sensor (Wazuh, Suricata, Zeek; kini lewat impor berkas keluarannya) dan sakelar terkelola sungguhan |
 | Simulasi OT genset (Modbus, _port_ 502) | Peristiwa identitas nyata dari Active Directory (perubahan hak akses, akun baru) |
 | Pembuatan LAPSIT dan ekspor PDF | Pengamanan integrasi nyata: brankas kredensial, hak minimum per _playbook_, _playbook_ bertanda tangan |
 | Paket pasang luring bersidik jari SHA-256 (tanpa internet sama sekali) | **Respons bertingkat menurut kritikalitas aset:** aset vital tetap dua kunci; _endpoint_ kantor berisiko rendah diisolasi otomatis dengan praotorisasi |
-| Mesin Deteksi Aturan: _login_ gagal berulang, _login_ tembus, pemindaian _port_ (§2.8) | |
-| Linimasa 60 menit (data latihan), pita anomali AI per aset, KPI MTTC dan insiden (§2.8) | |
+| Mesin Deteksi Aturan: _login_ gagal berulang, _login_ tembus, pemindaian _port_ (§2.8) | Skrip pengerasan Windows diuji di Windows sungguhan; penerapan lewat API gerbang/_firewall_ |
+| **Pengerasan nyata per aset**: bobot paparan turun hanya setelah laporan periksa TERLAPOR; laporan kedaluwarsa 7 hari (§3.11, §3.12) | Pemeriksaan pengerasan dari luar aset; persistensi insiden aktif ke disk |
+| KPI MTTC dan insiden dari kejadian nyata (§2.8) | AI lokal membaca ciri dari log yang diimpor |
 
 ---
 
@@ -38,8 +39,8 @@ Nusantara Shield adalah perisai pertahanan siber (kategori **Penangkalan, _Defen
 | --- | --- | --- |
 | **Sistem operasi** | Linux, macOS, atau Windows 10+ | Uji otomatis diverifikasi di Linux; Windows memakai `run_tests.bat` |
 | **Python** | **3.11 atau lebih baru** (teruji 3.11–3.13) | Satu-satunya _runtime_ yang perlu dipasang |
-| **Prosesor** | 2 inti | Terukur **≈1,5% Central Processing Unit (CPU)** saat siaga dan **≈1,7%** saat serangan untuk 300 layar pemantau serentak (§2.3) |
-| **Memori** | 512 MB bebas | Terukur **≈207 MB** untuk 300 layar, termasuk pustaka AI (scikit-learn dan numpy, ≈130 MB) |
+| **Prosesor** | 2 inti | Terukur **≈1,2% Central Processing Unit (CPU)** saat siaga dan **≈1,4%** saat serangan untuk 300 layar pemantau serentak (v6.0.0, §2.3) |
+| **Memori** | 512 MB bebas | Terukur **≈220 MB** untuk 300 layar, termasuk pustaka AI (scikit-learn dan numpy, ≈130 MB) |
 | **Penyimpanan** | 1 GB | Terukur **≈400 MB** setelah terpasang: pustaka Python ≈380 MB (scikit-learn, NumPy, SciPy), kode dan dokumen ≈12 MB. Paket pasang Ubuntu 95 MB |
 | **Peramban** | Chrome, Edge, atau Firefox versi terbaru | Tanpa *plugin*; bekerja di jaringan tertutup |
 | **Jaringan** | Internet sekali saat `pip install`, **atau tidak sama sekali** dengan paket pasang luring (4.4) | Setelah terpasang, seluruh operasi luring |
@@ -53,7 +54,7 @@ Nusantara Shield adalah perisai pertahanan siber (kategori **Penangkalan, _Defen
 | **uvicorn[standard]** | ≥0.30 | _Server_ web asinkron (siaran langsung SSE) |
 | **reportlab** | ≥4.0 | Ekspor laporan situasi (LAPSIT) ke PDF |
 | **scikit-learn** | ≥1.3 | AI lokal: model _Isolation Forest_ untuk deteksi anomali (membawa numpy); berjalan luring |
-| **pytest** | ≥8.0 | Menjalankan 517 uji otomatis |
+| **pytest** | ≥8.0 | Menjalankan 567 uji otomatis |
 | **httpx** | ≥0.27 | Klien uji untuk loket API |
 | **hmac**, **hashlib**, **secrets** | bawaan Python | Segel HMAC-SHA256 berantai untuk log audit dan Buku Rantai Bukti, sidik jari SHA-256 barang bukti, dan kunci acak. Tidak memakai pustaka kriptografi pihak ketiga |
 
@@ -71,6 +72,14 @@ Nusantara Shield adalah perisai pertahanan siber (kategori **Penangkalan, _Defen
 | `NS_HTTPS` | `1` = aktifkan HTTP Strict Transport Security (HSTS) di belakang Hypertext Transfer Protocol Secure (HTTPS) | Nonaktif |
 | `NS_NAMA_POSKO` | Label posko di Berkas Saksi (§2.7.2) | `Posko Nusantara Shield` |
 | `NS_ZONA_WAKTU` | Zona waktu di LAPSIT PDF: `WIB`, `WITA`, atau `WIT` | `WIB` |
+| `NS_KUNCI_ATASAN` | Berkas PEM kunci publik X25519 satuan atasan untuk Brankas Bukti (§3.10); `pasang.sh --kunci-atasan` | **Mode produksi: bukti DITOLAK disegel** (v6). Mode pengembangan: kunci SEMENTARA di _server_ (disk) atau kunci di memori, ditandai di dasbor dan LAPSIT |
+| `NS_BRANKAS_DIR` | Folder Brankas Bukti di disk | `brankas/` di sebelah buku rantai bukti bila `NS_AUDIT_KEY` diisi; selain itu memori |
+| `NS_PERKETAT_SUMBER` | Jaringan (CIDR, dipisah koma) yang boleh menjangkau layanan internal dalam paket pengerasan (§3.11) | `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` |
+| `NS_PERKETAT_KENDALI` | Alamat yang tetap boleh menjangkau pengendali OT lewat gerbang (mis. workstation teknisi) | Kosong: semua jalur kantor ke pengendali ditutup |
+| `NS_PERKETAT_MASA_HARI` | Masa berlaku laporan pengerasan TERLAPOR (v6, §3.12) | `7` hari; sesudahnya KEDALUWARSA |
+| `NS_PENGERASAN_FILE` | Berkas penyimpanan paket pengerasan (0600, tulis atomik; v6) | `pengerasan.json` di sebelah buku rantai bukti bila `NS_AUDIT_KEY` diisi; selain itu memori |
+| `NS_IZINKAN_HTTP_JARINGAN` | `1` = izinkan HTTP polos dari alamat selain 127.0.0.1 di mode produksi (v6, §2.7) | Ditolak 403: akses jaringan wajib lewat *reverse proxy* TLS |
+| `NS_PBKDF2_PUTARAN` | Jumlah putaran PBKDF2-SHA256 untuk sandi baru (v6) | `600000`; tidak bisa di bawah 200.000 |
 
 ### 1.4 Data Latihan Sintetis
 
@@ -81,7 +90,7 @@ Seluruh data di purwarupa **sengaja** sintetis agar aman didemonstrasikan di dep
 - **Sidik jari berkas berbahaya contoh** memakai berkas uji EICAR, berkas standar yang tidak berbahaya untuk menguji antivirus.
 - **Nama orang, satuan, dan aset** fiktif; ciri lalu lintas yang dinilai AI dibangkitkan dari profil sintetis.
 - **Peristiwa _login_ dan koneksi** untuk latihan deteksi dibangkitkan dari alamat dokumentasi (`203.0.113.77`, `198.51.100.66`, `192.0.2.150`).
-- **Linimasa 60 menit** berlabel "data latihan": 60 menit sebelum posko dibuka dibangkitkan dengan benih tetap, tanpa insiden dan tanpa anomali karangan.
+- v6: beban jaringan, linimasa beban, peta asal serangan, dan radar **dibuang** dari dasbor karena angkanya diturunkan dari bilangan acak.
 
 ---
 
@@ -93,8 +102,8 @@ Seluruh data di purwarupa **sengaja** sintetis agar aman didemonstrasikan di dep
 
 ```mermaid
 graph TD
-    A["<b>AMATI</b><br/>Aset IT &amp; OT · Radio CTI / OSINT"]
-    B["<b>ORIENTASI</b><br/>Korelasi CTI ⇄ inventaris aset + skor anomali AI lokal<br/>→ peluang serangan per aset"]
+    A["<b>AMATI</b><br/>Aset IT &amp; OT · log yang diimpor · kabar CTI latihan"]
+    B["<b>ORIENTASI</b><br/>Aturan deteksi + korelasi CTI ⇄ inventaris aset + skor AI lokal<br/>→ tingkat risiko heuristik per aset"]
     C(["<b>PUTUSKAN</b> · Operator menahan tombol 0,6 detik"])
     subgraph BERTINDAK["BERTINDAK · urutan dikunci server"]
         direction LR
@@ -132,21 +141,22 @@ graph TD
 | **Brankas bukti** | `app/bukti.py` | Salinan barang bukti (simulasi, di memori), sidik jari Secure Hash Algorithm 256-bit (SHA-256), berita acara |
 | **Buku berantai** | `app/audit.py` | HMAC-SHA256 berantai untuk log audit dan Buku Rantai Bukti |
 | **Hub siaran** | `app/siaran.py`, `app/delta.py` | Satu siaran untuk semua layar; hanya ralat (delta) yang dikirim |
-| **Dasbor** | `static/` | Peta, radar, kartu Kesiapan Siber, Action Center, alat Operator, manajemen akun |
+| **Dasbor** | `static/` | Ringkasan Posko dan topologi, Pusat Keputusan, Peringatan Dini, papan aset, alat Operator, manajemen akun |
 
-Dasbor menyajikan tiga lapis tampilan pusat komando siber: **_strategic heatmap_** (Peta Global, kotak Postur), **_operational incident board_** (Action Center, Laporan Situasi (LAPSIT)), dan **_tactical endpoint list_** (Topologi Internal, daftar aset).
+Dasbor menyajikan tiga lapis tampilan pusat komando siber: **ringkasan** (kotak Postur dan KPI), **_operational incident board_** (Pusat Keputusan, Laporan Situasi (LAPSIT)), dan **_tactical endpoint list_** (topologi internal, daftar aset). Peta asal serangan global dibuang di v6: asalnya fiktif dan mudah dibaca sebagai atribusi pelaku.
 
 ### 2.3 Kinerja Terukur
 
-**Versi akhir (26 Oktober 2026).** Diukur dengan `tools/ukur_beban.py`, yang dapat dijalankan ulang siapa pun: alat ini menyalakan _server_, membuka 300 siaran SSE sungguhan lewat HTTP, lalu mencatat waktu CPU proses _server_ selama 60 detik. Mesin: Linux 2 inti, Python 3.13. CPU 100% = satu inti penuh.
+**v6.0.0 (16 November 2026).** Diukur dengan `tools/ukur_beban.py`, yang dapat dijalankan ulang siapa pun: alat ini menyalakan _server_, membuka 300 siaran SSE sungguhan lewat HTTP, lalu mencatat waktu CPU proses _server_ selama 60 detik. Mesin: Linux 2 inti, Python 3.13. CPU 100% = satu inti penuh. Sejak v5.4.4 pembatas laju dihitung per akun, jadi alat ini membagi 300 layar ke tiga akun Pengamat (≤ 100 layar per akun); v5.5.0 diukur ulang dengan alat dan mesin yang sama.
 
-| Ukuran (300 layar serentak) | Siaga | Serangan (ransomware + DDoS, latihan AI dan deteksi) |
-| --- | --- | --- |
-| CPU _server_, sebelum linimasa dan KPI | 1,43% | 1,60% |
-| CPU _server_, **versi akhir** | **1,47%** | **1,67%** |
-| Lalu lintas siaran ke 300 layar | 0,28 MB/s | 0,40 MB/s |
-| Memori proses _server_ (termasuk pustaka AI) | ≈207 MB | ≈207 MB |
-| Siaran yang tetap hidup | 300/300 | 300/300 |
+| Ukuran (300 layar serentak) | v5.5.0 siaga | v5.5.0 serangan | **v6.0.0 siaga** | **v6.0.0 serangan** |
+| --- | --- | --- | --- | --- |
+| CPU _server_ | 1,38% | 1,60% | **1,20%** | **1,37%** |
+| Lalu lintas siaran ke 300 layar | 0,27 MB/s | 0,41 MB/s | **0,09 MB/s** | **0,16 MB/s** |
+| Memori proses _server_ (termasuk pustaka AI) | ≈220 MB | ≈221 MB | ≈220 MB | ≈220 MB |
+| Siaran yang tetap hidup | 300/300 | 300/300 | 300/300 | 300/300 |
+
+Serangan = ransomware + DDoS, latihan AI, dan dua latihan deteksi. Lalu lintas siaran turun dua pertiga karena angka beban rekaan (yang berubah setiap detik) tidak lagi disiarkan. Angka 1,47% dan 1,67% pada versi dokumen sebelumnya diukur 26 Oktober 2026 pada kode lama dengan satu akun.
 
 **Riwayat optimasi siaran ralat (uji beban 15–17 Oktober 2026, Uvicorn + Chromium, mesin dan alat ukur berbeda).** Angka ini menunjukkan efek optimasi, bukan beban versi akhir, sehingga tidak dibandingkan langsung dengan tabel di atas.
 
@@ -169,32 +179,21 @@ Setelah AI lokal ditambahkan: melatih model ≈0,16 detik sekali saat _server_ m
 | **Data latih** | 1.500 contoh lalu lintas **normal** sintetis, dibuat dan dilatih di _server_ saat menyala (≈0,16 detik); tidak ada berkas model yang diunduh |
 | **Enam ciri per aset** | Jumlah koneksi, volume data, ragam _port_ tujuan, _login_ gagal, operasi tulis (untuk genset: perintah tulis Modbus), porsi koneksi ke luar jaringan |
 | **Skor** | 0 sampai 1. Lalu lintas wajar ≈0,39; pola tidak wajar 0,61–0,70. **Ambang 0,58**. |
-| **Ke peluang serangan** | p<sub>AI</sub> = min(0,95; 0,5 + (skor − 0,58) × 4), lalu digabung dengan CTI: **p = 1 − (1 − p<sub>CTI</sub>)(1 − p<sub>AI</sub>)**. **Perketat** memotong p<sub>AI</sub> sebesar 70%. |
+| **Ke bobot risiko** | b<sub>AI</sub> = min(0,95; 0,5 + (skor − 0,58) × 4), lalu digabung dengan CTI dan aturan deteksi: **b = 1 − Π(1 − b<sub>i</sub>)**. Pengerasan TERLAPOR mengalikan bobot dengan 0,3. Dasbor menampilkan **tingkat** (rendah < 0,3 ≤ sedang < 0,5 ≤ tinggi < 0,75 ≤ sangat tinggi), bukan persen, karena bobot ini heuristik, bukan peluang terukur. |
 | **Alasan (_explainability_)** | Dua ciri yang paling menyimpang ditulis dalam bahasa manusia, misalnya *"perintah tulis Modbus 10× normal, porsi koneksi ke luar jaringan 8× normal"* |
 | **Batas wewenang** | AI hanya **menaikkan status** (WASPADA) dan mencatat di log. Ia tidak pernah memutus jaringan; keputusan tetap di tangan Operator (_human-in-the-loop_). Aset yang sedang insiden diurus _playbook_, bukan prediksi AI. |
 
 **_Local inference_ dan _air-gapped_ adalah dua hal berbeda.** _Local inference_ berarti model dihitung di _server_ sendiri, bukan lewat API di internet; mesin ini memenuhinya sejak sekarang. _Air-gapped_ berarti jaringan satuan sama sekali tidak tersambung ke internet. Karena mesin ini tidak membuka koneksi apa pun (dikunci uji yang memblokir _socket_), ia **siap** dipasang di jaringan _air-gapped_; paket pustakanya cukup dibawa lewat media yang sudah diperiksa.
 
-**Peta jalan: Mesin Asisten Narasi.** Model bahasa lokal (_Local LLM_) **Llama 3 8B lewat Ollama** untuk menyusun draf LAPSIT **belum ada** di purwarupa. Ia juga dirancang sebagai _local inference_; untuk satuan _air-gapped_, berkas modelnya diunduh sekali lalu dibawa lewat media yang diperiksa. Model berat ini sengaja tidak dimasukkan ke _server_ inti agar CPU tetap hemat; rencananya berjalan sebagai layanan terpisah di _server_ satuan dan drafnya tetap diperiksa Operator.
+**Peta jalan: Mesin Asisten Narasi.** Model bahasa lokal (_Local LLM_) untuk menyusun draf LAPSIT **belum ada** di purwarupa. Syarat pemilihannya: **lisensi yang mengizinkan penggunaan pertahanan**, misalnya **Qwen2.5-7B-Instruct (Apache 2.0) lewat Ollama**. Llama 3 tidak dipakai: kebijakan pemakaiannya (_Acceptable Use Policy_) melarang penggunaan untuk militer dan peperangan, dengan pengecualian hanya bagi lembaga AS dan beberapa sekutunya. Ia juga dirancang sebagai _local inference_; untuk satuan _air-gapped_, berkas modelnya diunduh sekali lalu dibawa lewat media yang diperiksa. Model berat ini sengaja tidak dimasukkan ke _server_ inti agar CPU tetap hemat; rencananya berjalan sebagai layanan terpisah di _server_ satuan dan drafnya tetap diperiksa Operator.
 
-> **Batas purwarupa:** ciri lalu lintas masih **sintetis**. Di lapangan, ciri yang sama diambil dari sensor jaringan (misalnya Zeek atau Suricata), lalu model dilatih ulang dari lalu lintas normal satuan itu sendiri.
+> **Batas purwarupa:** ciri lalu lintas masih **sintetis** (data latihan), dan dasbor menandainya **DATA LATIHAN**. AI belum membaca ciri dari log yang diimpor. Di lapangan, ciri yang sama diambil dari sensor jaringan (misalnya Zeek atau Suricata), lalu model dilatih ulang dari lalu lintas normal satuan itu sendiri.
 
 ---
 
-### 2.5 Nilai Kesiapan Siber dan Triase Peringatan
+### 2.5 Triase Peringatan
 
-**Status: sudah berjalan di purwarupa.** Dua fitur ini menjawab pertanyaan pimpinan, "seberapa siap kita sekarang?", dan pertanyaan Operator, "alarm ini benar atau tidak?".
-
-**Nilai Kesiapan Siber.** Setiap layanan (kelompok aset) diberi dua sub-skor 0–100; makin tinggi makin siap. Rumusnya sengaja sederhana dan terbuka di `app/telemetri.py`:
-
-| Bagian | Rumus | Arti |
-| --- | --- | --- |
-| **Kerawanan** | 100 − 50 × rata-rata peluang serangan aset − 30 × porsi aset bertemuan konfigurasi − 20 × (cadangan terlambat atau belum diuji) | Seberapa terbuka layanan sebelum diserang |
-| **Insiden** | 100 − 70 (insiden belum ditahan) atau − 40 (sudah ditahan, belum pulih) − 15 per peringatan WASPADA terbuka (maks. 30) | Seberapa genting keadaan saat ini |
-| **Nilai layanan** | Yang lebih rendah dari kedua sub-skor | Rantai sekuat mata rantai terlemah |
-| **Nilai posko** | Rata-rata tertimbang jumlah aset; selama ada insiden yang belum ditahan, paling tinggi D | Ringkasan untuk Dansat |
-
-Huruf: **A** ≥ 90 · **B** ≥ 75 · **C** ≥ 60 · **D** ≥ 40 · **E** < 40. Pada keadaan awal demo, posko bernilai A (92); tiga layanan bernilai B karena cadangan terlambat, cadangan belum diuji, dan akses RDP yang terbuka. Kabar celah Modbus menurunkan Genset RS Kesdam ke C, dan Perketat menaikkannya kembali ke B.
+**Status: sudah berjalan di purwarupa.** Fitur ini menjawab pertanyaan Operator, "alarm ini benar atau tidak?". Nilai Kesiapan Siber A–E yang ada sampai v5.5 **dibuang di v6**: bobotnya (50/30/20, potongan 70/40/15) buatan tim tanpa dasar ukur, dan huruf yang tampak seperti rapor mudah dibaca sebagai penilaian resmi. Pimpinan membaca keadaan dari LAPSIT, hasil Drill, dan kepatuhan pencadangan.
 
 **Triase peringatan.** Operator dapat menutup peringatan WASPADA dengan salah satu dari dua status: **Selesai ditangani** (ancaman sudah ditindak) atau **Positif Palsu (_False Positive_)** (alarm ternyata bukan ancaman).
 
@@ -204,7 +203,7 @@ Huruf: **A** ≥ 90 · **B** ≥ 75 · **C** ≥ 60 · **D** ≥ 40 · **E** < 4
 - Aset yang sedang dalam insiden aktif tidak bisa ditutup lewat triase; penanganannya tetap lewat _playbook_.
 - Jumlah _False Positive_ ditampilkan terpisah dari Selesai ditangani, sebagai bahan _After-Action Review_ (AAR) untuk menyetel ambang CTI dan AI.
 
-Loket: `POST /api/peringatan/tutup` dengan `{aset_id, status: "selesai" | "false_positive", alasan}`. Perilakunya dikunci 16 uji di `tests/test_triase_kesiapan.py`.
+Loket: `POST /api/peringatan/tutup` dengan `{aset_id, status: "selesai" | "false_positive", alasan}`. Perilakunya dikunci 13 uji di `tests/test_triase.py`.
 
 ### 2.6 Pemetaan ke NIST CSF 2.0
 
@@ -213,18 +212,18 @@ Loket: `POST /api/peringatan/tutup` dengan `{aset_id, status: "selesai" | "false
 | Kategori CSF 2.0 | Penerapan di Nusantara Shield | Status | Uji |
 | --- | --- | --- | --- |
 | **_Govern_** · GV.RR Peran dan wewenang | Peran Pengamat dan Operator; dua kunci konfirmasi (mesin menandai WASPADA, manusia memutus; bukan aturan dua orang; pengawasan terhadap persekongkolan diserahkan ke Saksi Berjenjang di satuan atasan); akun Operator selalu lewat kode undangan administrator (juga bila dibuat dari dasbor), bisa dinonaktifkan, tercatat di log audit | Berjalan | `test_keamanan`, `test_akun` |
-| **_Govern_** · GV.OV Pengawasan | Nilai Kesiapan Siber A–E untuk Dansat; ringkasan triase (_False Positive_ dipisah) sebagai bahan AAR | Berjalan | `test_triase_kesiapan` |
+| **_Govern_** · GV.OV Pengawasan | LAPSIT dan hasil Drill untuk Dansat; ringkasan triase (_False Positive_ dipisah) sebagai bahan AAR | Berjalan | `test_triase`, `test_drill` |
 | **_Identify_** · ID.AM Aset | Inventaris dan topologi aset IT serta zona kendali OT | Berjalan (data sintetis) | `test_ot`, `test_telemetri` |
-| **_Identify_** · ID.RA Penilaian risiko | Korelasi kabar ancaman × aset; peluang serangan per aset; sub-skor Kerawanan | Berjalan | `test_cti_soar`, `test_triase_kesiapan` |
-| **_Protect_** · PR.AA Identitas dan akses | Akses ke posko itu sendiri: PBKDF2-SHA256, token kedaluwarsa, batas laju _login_ (§2.7) | Berjalan | `test_keamanan`, `test_akun` |
-| **_Protect_** · PR.PS Keamanan platform | Perketat: model pengerasan aset yang diprediksi diserang | Simulasi; pengerasan perangkat nyata masih peta jalan | `test_cti_soar` |
+| **_Identify_** · ID.RA Penilaian risiko | Korelasi kabar ancaman × aset; tingkat risiko heuristik per aset | Berjalan | `test_cti_soar`, `test_triase` |
+| **_Protect_** · PR.AA Identitas dan akses | Akses ke posko itu sendiri: PBKDF2-SHA256 600.000 putaran, token kedaluwarsa, batas laju _login_, HTTPS wajib dari jaringan di mode produksi (§2.7) | Berjalan | `test_keamanan`, `test_akun` |
+| **_Protect_** · PR.PS Keamanan platform | Perketat: paket pengerasan nyata (nftables, SSH) yang diterapkan admin aset, dilaporkan, dan kedaluwarsa 7 hari | Berjalan di Linux; skrip Windows belum diuji di Windows | `test_pengerasan` |
 | **_Protect_** · PR.DS Keamanan data | Kepatuhan Pencadangan < 24 jam dan uji pulih | Berjalan sebagai pencatatan | `test_keamanan` |
-| **_Detect_** · DE.CM Pemantauan berkelanjutan | Beban jaringan dan linimasa 60 menit, radar, AI lokal yang menilai ciri lalu lintas setiap detik, serta peristiwa _login_ dan koneksi masuk yang dibaca Mesin Deteksi Aturan | Berjalan atas data sintetis; sensor nyata dan peristiwa identitas dari Active Directory masih peta jalan | `test_ai`, `test_telemetri`, `test_deteksi`, `test_linimasa` |
-| **_Detect_** · DE.AE Analisis kejadian | _Isolation Forest_ yang menyebut alasannya; aturan _login_ gagal berulang, _login_ tembus, dan pemindaian _port_ dengan ambang terbuka; korelasi CTI; triase peringatan | Berjalan | `test_ai`, `test_deteksi`, `test_triase_kesiapan` |
-| **_Respond_** · RS.MA Manajemen insiden | Action Center, _playbook_ 4 skenario, isolasi praotorisasi; KPI Waktu respons (MTTC) | Berjalan | `test_telemetri`, `test_rantai_bukti`, `test_linimasa` |
+| **_Detect_** · DE.CM Pemantauan berkelanjutan | Impor log asli (auth.log, *firewall*, Wazuh, Suricata) yang dibaca Mesin Deteksi Aturan; AI lokal yang menilai ciri tiap aset (data latihan) | Berjalan; aliran sensor langsung dan peristiwa identitas dari Active Directory masih peta jalan | `test_impor_log`, `test_ai`, `test_deteksi` |
+| **_Detect_** · DE.AE Analisis kejadian | _Isolation Forest_ yang menyebut alasannya; aturan _login_ gagal berulang, _login_ tembus, dan pemindaian _port_ dengan ambang terbuka; korelasi CTI; triase peringatan | Berjalan | `test_ai`, `test_deteksi`, `test_triase` |
+| **_Respond_** · RS.MA Manajemen insiden | Pusat Keputusan, _playbook_ 4 skenario, isolasi praotorisasi; KPI Waktu respons (MTTC) | Berjalan | `test_telemetri`, `test_rantai_bukti`, `test_kpi_posko` |
 | **_Respond_** · RS.AN Analisis insiden | Bukti disegel SHA-256 sebelum isolasi; berita acara bernomor | Berjalan (akuisisi disimulasikan) | `test_rantai_bukti` |
-| **_Respond_** · RS.MI Mitigasi insiden | Isolasi IT dan jalur OT ≈1,2 detik sejak keputusan Operator (bukti diamankan di awal jeda); isolasi darurat beralasan | Berjalan (pemutusan disimulasikan) | `test_rantai_bukti`, `test_ot` |
-| **_Respond_** · RS.CO Pelaporan insiden | LAPSIT PDF; panggilan cepat ke PIC teknis | Berjalan; pengiriman berjenjang otomatis masih peta jalan | `test_keamanan`, `test_komando` |
+| **_Respond_** · RS.MI Mitigasi insiden | Isolasi IT dan jalur OT setelah jeda terprogram 1,2 detik sejak keputusan Operator (bukti diamankan di awal jeda); isolasi darurat beralasan | Berjalan (pemutusan disimulasikan) | `test_rantai_bukti`, `test_ot` |
+| **_Respond_** · RS.CO Pelaporan insiden | LAPSIT PDF dan paket serah terima bukti; kontak PIC teknis di laci aset | Berjalan; pengiriman berjenjang otomatis masih peta jalan | `test_keamanan`, `test_komando` |
 | **_Recover_** · RC.RP Eksekusi pemulihan | Pemulihan terkunci sampai sidik jari bukti cocok ulang | Berjalan | `test_rantai_bukti` |
 
 Kode kategori dan nama resminya mengikuti NIST CSWP 29; label berbahasa Indonesia di atas adalah ringkasan tim. Semua berkas uji ada di folder `tests/`.
@@ -233,11 +232,11 @@ Kategori yang **sengaja tidak diklaim**, antara lain GV.SC (rantai pasok; baru s
 
 ### 2.7 Keamanan Posko Itu Sendiri
 
-**Status: sudah berjalan, dikunci uji di `tests/test_keamanan.py`, `tests/test_akun.py`, dan `tests/test_triase_kesiapan.py`.** Alat yang memegang tombol isolasi adalah sasaran bernilai tinggi: siapa pun yang menguasainya dapat memutus atau membuka jaringan satuan. Karena itu posko dijaga lebih ketat daripada aset yang dijaganya.
+**Status: sudah berjalan, dikunci uji di `tests/test_keamanan.py`, `tests/test_akun.py`, dan `tests/test_triase.py`.** Alat yang memegang tombol isolasi adalah sasaran bernilai tinggi: siapa pun yang menguasainya dapat memutus atau membuka jaringan satuan. Karena itu posko dijaga lebih ketat daripada aset yang dijaganya.
 
 | Ancaman terhadap posko | Pengamanan yang berjalan | Dikunci uji |
 | --- | --- | --- |
-| Kata sandi ditebak atau dicuri | Minimal 12 karakter; disimpan sebagai PBKDF2-SHA256 200.000 putaran dengan garam acak 16 byte; dibandingkan dalam waktu konstan. Nama akun yang tidak ada tetap dihitung dengan _hash_ tiruan, sehingga lamanya jawaban tidak membocorkan akun mana yang ada. _Login_ dibatasi 5 kali per menit per alamat. Mode produksi menolak menyala tanpa kata sandi akun bawaan. | `test_sandi_salah_ditolak`, `test_tebak_sandi_dibatasi` |
+| Kata sandi ditebak atau dicuri | Minimal 12 karakter; disimpan sebagai PBKDF2-SHA256 600.000 putaran (v6; hash lama 200.000 putaran diaduk ulang otomatis saat login berhasil) dengan garam acak 16 byte; dibandingkan dalam waktu konstan. Nama akun yang tidak ada tetap dihitung dengan _hash_ tiruan, sehingga lamanya jawaban tidak membocorkan akun mana yang ada. _Login_ dibatasi 5 kali per menit per alamat. Mode produksi menolak menyala tanpa kata sandi akun bawaan. | `test_sandi_salah_ditolak`, `test_tebak_sandi_dibatasi` |
 | Sesi dicuri atau dipalsukan | Token acak 32 byte; _server_ hanya menyimpan _hash_ SHA-256-nya; kedaluwarsa (bawaan 8 jam) dan dicabut saat keluar | `test_token_palsu_ditolak`, `test_logout_mencabut_token` |
 | Penyalahgunaan wewenang | Pengamat ditolak (403) untuk setiap tindakan; akun Operator hanya lewat kode undangan (dibandingkan dalam waktu konstan), juga bila dibuat dari dasbor; akun bisa dinonaktifkan; kunci sementara per nama setelah lima sandi salah | `test_pengamat_tidak_boleh_mengubah`, `test_hanya_operator_yang_boleh_menutup` |
 | Skrip jahat atau halaman disusupi | CSP hanya mengizinkan skrip dan gaya milik sendiri; `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`; tanpa CDN | `test_header_keamanan` |
@@ -251,14 +250,15 @@ Kategori yang **sengaja tidak diklaim**, antara lain GV.SC (rantai pasok; baru s
 
 **Batas yang perlu diketahui.**
 
-- Enkripsi lalu lintas (HTTPS) disediakan _proxy_ balik di depan _server_; `NS_HTTPS=1` hanya menambahkan HSTS. Pada demo, _server_ berjalan di `127.0.0.1` tanpa HTTPS.
+- Enkripsi lalu lintas (HTTPS) disediakan _proxy_ balik di depan _server_; `NS_HTTPS=1` hanya menambahkan HSTS. Sejak v6, mode produksi **menolak HTTP polos** dari alamat selain 127.0.0.1 (`WajibHTTPS`), jadi token sesi tidak melintas tanpa enkripsi di jaringan posko; `NS_IZINKAN_HTTP_JARINGAN=1` membuka pengecualian dengan sadar risikonya. Pada demo, _server_ berjalan di `127.0.0.1` tanpa HTTPS.
 - Sesi dan batas laju disimpan di memori satu proses: hilang saat _server_ dinyalakan ulang dan belum dibagi antarproses.
 - Belum ada verifikasi dua langkah; rencananya lewat SSO instansi (Proposal §5.2).
 - Kunci `NS_AUDIT_KEY` disimpan sebagai variabel lingkungan, belum di modul keamanan perangkat keras (_Hardware Security Module_, HSM). Tanpa kunci ini, kedua buku hanya tersimpan di memori.
 - HMAC memakai satu kunci untuk membuat sekaligus memeriksa: siapa pun yang memegang `NS_AUDIT_KEY` (termasuk penyerang yang membobol _server_) dapat membuat entri yang lolos pemeriksaan HMAC. Sejak v5.4.0, entri sampai titik periksa terakhir dilindungi tanda tangan Ed25519 yang kuncinya sudah dihapus (lihat §2.7.1). Entri sesudah titik periksa terakhir masih hanya dilindungi HMAC, dan kunci HMAC sendiri belum berevolusi.
 - Insiden dari temuan log asli (§3.6) memakai playbook umum per jenis aturan; dampaknya terbatas pada aset yang tercatat di temuan, sehingga aset lain yang ikut tersentuh penyerang tetapi tidak terekam di log tidak ikut tampil.
 - Tahan dijaga _server_ (§3.7) untuk menegakkan doktrin, bukan untuk menghalangi skrip yang sengaja menunggu: pemegang akun Operator yang menulis skrip sendiri tetap bisa meminta token, menunggu, lalu mengeksekusi. Yang dijamin: tidak ada pemutusan tanpa niat yang disengaja dan tercatat, dari klien mana pun.
-- Angka ≈1,2 detik adalah jeda alur purwarupa (`JEDA_RUNBOOK`), bukan hasil ukur pemutusan sungguhan; pengambilan bukti disimulasikan.
+- Angka 1,2 detik adalah jeda terprogram (`JEDA_RUNBOOK`), bukan hasil ukur pemutusan sungguhan; pengambilan bukti disimulasikan.
+- Insiden aktif dan sesi hanya ada di memori: bila _server_ dinyalakan ulang di tengah insiden, konteks insiden hilang (bukti, buku rantai bukti, log audit, dan paket pengerasan tetap tersimpan).
 - Akun belum bisa dinonaktifkan atau dihapus dari dasbor, dan Operator belum bisa mencabut sesi akun lain.
 - Log **dan** berkas titik periksa yang digulung mundur bersama tetap sah secara kriptografi; yang menangkapnya salinan di luar posko: Saksi Berjenjang Luring (§2.7.2, `--saksi`) atau nomor titik periksa dari LAPSIT terakhir (`--minimal-titik N`). Entri sesudah saksi terakhir belum tercakup.
 - Belum ada pengukuran tingkat alarm keliru pada lalu lintas lapangan; semua data uji sintetis.
@@ -321,9 +321,9 @@ Alat satuan atasan hanya memakai pustaka bawaan Python dan tidak membuka jaringa
 
 **Batas yang jujur.** Kiriman pertama dari pengirim baru dipercaya apa adanya; sidik jarinya dicetak `[BARU]` dan wajib dicocokkan dengan berita acara (atau pakai `--harap`). Entri sesudah saksi terakhir hanya terlindung titik periksa biasa, jadi makin sering saksi diserahkan, makin kecil celahnya. Kunci jenjang disimpan tanpa sandi (izin 600) dan penandatangan Python murni tidak tahan serangan kanal samping waktu, sehingga alat ini dijalankan di komputer luring satuan yang dijaga, bukan di mesin bersama. Penyaluran berkas tidak diotomasi; jadwal dan media penyerahan diatur prosedur satuan. Direktori jenjang (kunci, Buku Saksi, arsip) wajib dicadangkan: arsip yang hilang menghentikan penerimaan dari pengirim itu sampai dipulihkan, karena tanpa arsip kiriman mundur tidak bisa dibandingkan. Dikunci 34 uji (`tests/test_saksi.py`).
 
-### 2.8 Mesin Deteksi Aturan dan Linimasa Posko
+### 2.8 Mesin Deteksi Aturan dan KPI Posko
 
-**Status: sudah berjalan atas peristiwa sintetis, dikunci uji di `tests/test_deteksi.py` (24 uji), `tests/test_ot_mitre_lapsit.py` (23 uji), dan `tests/test_linimasa.py` (6 uji).** Berbeda dari AI yang menilai pola, aturan ini **menghitung**: temuan hanya lahir bila jumlah peristiwa mentah melewati ambang dalam jendela waktunya. Tidak ada baris log yang disuntikkan. Ketiga aturan di bawah ditulis di `app/deteksi.py`.
+**Status: sudah berjalan atas peristiwa sintetis, dikunci uji di `tests/test_deteksi.py` (24 uji), `tests/test_ot_mitre_lapsit.py` (23 uji), dan `tests/test_kpi_posko.py` (6 uji).** Berbeda dari AI yang menilai pola, aturan ini **menghitung**: temuan hanya lahir bila jumlah peristiwa mentah melewati ambang dalam jendela waktunya. Tidak ada baris log yang disuntikkan. Ketiga aturan di bawah ditulis di `app/deteksi.py`.
 
 | Aturan | Ambang dan jendela | Keparahan | Sumbangan peluang | Teknik MITRE ATT&CK |
 | --- | --- | --- | --- | --- |
@@ -355,7 +355,7 @@ Alat satuan atasan hanya memakai pustaka bawaan Python dan tidak membuka jaringa
 
 Waktu ditulis dalam zona `NS_ZONA_WAKTU` (bawaan WIB). Contoh hasilnya ada di `docs/contoh-lapsit/`.
 
-**Linimasa 60 menit dan KPI.** Linimasa terdiri atas 60 titik × 1 menit ditambah menit berjalan. Saat posko baru dibuka, isinya data latihan berbenih tetap (batang redup); setiap 60 detik, beban posko yang sebenarnya menjadi titik baru, dan menit yang memuat insiden ditandai. Di bawahnya, **pita anomali AI per aset** menyebut nama aset, lama anomali, dan alasan dari model; klik pita menyorot aset di topologi. **Waktu respons (MTTC)** adalah rata-rata dari insiden dimulai sampai langkah penahanan _playbook_ selesai, dan **Insiden sejak posko aktif** menghitung insiden yang dimulai. Keduanya dimulai ulang saat demo diatur ulang.
+**KPI posko.** Linimasa beban 60 menit dan pita anomali AI dibuang di v6 karena beban yang digambarnya bilangan acak. **Waktu respons (MTTC)** adalah rata-rata dari insiden dimulai sampai langkah penahanan _playbook_ selesai, dan **Insiden sejak posko aktif** menghitung insiden yang dimulai. Keduanya dimulai ulang saat demo diatur ulang.
 
 **Impor log luring (Fase 3).** Operator dapat menyerahkan berkas log **asli** lewat tombol *Impor log…* di bilah Latihan (`POST /api/deteksi/impor`, Operator saja, 6 kali per menit). Modul `app/impor_log.py` hanya menyalin baris yang relevan menjadi peristiwa mentah; **aturan yang menilainya sama persis dengan aturan latihan**.
 
@@ -405,8 +405,8 @@ Semua gagasan di atas ditulis dari nol; yang diambil dari proyek rujukan hanya k
   <rect width="760" height="300" rx="12" fill="url(#rbGrid)"/>
   <text x="380" y="31" font-size="17" font-weight="800" fill="#f1f5f9" text-anchor="middle" letter-spacing="1.5">RANTAI BUKTI FORENSIK · ALUR BAKU F-04</text>
   <text x="380" y="51" font-size="11.5" fill="#94a3b8" text-anchor="middle">Bukti diamankan sebelum jaringan diputus · pemulihan dibuka hanya bila sidik jari bukti cocok</text>
-  <rect x="10" y="68" width="158" height="180" rx="12" fill="#0b1a33" fill-opacity=".85" stroke="#f59e0b" stroke-width="2"/><rect x="24" y="66" width="130" height="4" rx="2" fill="#f59e0b"/><text x="22" y="94" font-size="12" font-weight="700" fill="#f59e0b" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">01</text><text x="44" y="94" font-size="12.5" font-weight="800" fill="#f1f5f9" letter-spacing=".5">DETEKSI</text><circle cx="89.0" cy="136" r="20" fill="none" stroke="#f59e0b" stroke-opacity=".5" stroke-width="1.4"/><circle cx="89.0" cy="136" r="11" fill="none" stroke="#f59e0b" stroke-opacity=".35" stroke-width="1.2"/><path d="M89.0 124L101.0 145H77.0Z" fill="#0b1a33" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"/><path d="M89.0 132V138" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/><circle cx="89.0" cy="141.5" r="1.3" fill="#f59e0b"/><text x="22" y="190.0" font-size="10.5" fill="#cbd5e1" text-anchor="start">Insiden tampil di radar</text>
-  <text x="22" y="204.5" font-size="10.5" fill="#cbd5e1" text-anchor="start">& Action Center. Korelasi</text>
+  <rect x="10" y="68" width="158" height="180" rx="12" fill="#0b1a33" fill-opacity=".85" stroke="#f59e0b" stroke-width="2"/><rect x="24" y="66" width="130" height="4" rx="2" fill="#f59e0b"/><text x="22" y="94" font-size="12" font-weight="700" fill="#f59e0b" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">01</text><text x="44" y="94" font-size="12.5" font-weight="800" fill="#f1f5f9" letter-spacing=".5">DETEKSI</text><circle cx="89.0" cy="136" r="20" fill="none" stroke="#f59e0b" stroke-opacity=".5" stroke-width="1.4"/><circle cx="89.0" cy="136" r="11" fill="none" stroke="#f59e0b" stroke-opacity=".35" stroke-width="1.2"/><path d="M89.0 124L101.0 145H77.0Z" fill="#0b1a33" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"/><path d="M89.0 132V138" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/><circle cx="89.0" cy="141.5" r="1.3" fill="#f59e0b"/><text x="22" y="190.0" font-size="10.5" fill="#cbd5e1" text-anchor="start">Insiden tampil di topologi</text>
+  <text x="22" y="204.5" font-size="10.5" fill="#cbd5e1" text-anchor="start">& Pusat Keputusan. Aturan,</text>
   <text x="22" y="219.0" font-size="10.5" fill="#cbd5e1" text-anchor="start">CTI + AI lokal menaikkan</text>
   <text x="22" y="233.5" font-size="10.5" fill="#cbd5e1" text-anchor="start">aset ke status WASPADA.</text><path d="M173 136H198" stroke="#f5c451" stroke-width="2.4" marker-end="url(#rbPanah)"/><rect x="204" y="68" width="158" height="180" rx="12" fill="#0b1a33" fill-opacity=".85" stroke="#60a5fa" stroke-width="2"/><rect x="218" y="66" width="130" height="4" rx="2" fill="#60a5fa"/><text x="216" y="94" font-size="12" font-weight="700" fill="#60a5fa" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">02</text><text x="238" y="94" font-size="12.5" font-weight="800" fill="#f1f5f9" letter-spacing=".5">AMANKAN BUKTI</text><rect x="245.0" y="122" width="76" height="28" rx="5" fill="#0b1a33" stroke="#60a5fa" stroke-width="1.6"/><text x="283.0" y="141" font-size="14" font-weight="700" fill="#60a5fa" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">SHA-256</text><text x="283.0" y="165" font-size="9" fill="#94a3b8" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace">9f3a…c27e</text><text x="216" y="190.0" font-size="10.5" fill="#cbd5e1" text-anchor="start">Salin memori, log, trafik.</text>
   <text x="216" y="204.5" font-size="10.5" fill="#cbd5e1" text-anchor="start">Hitung SHA-256 tiap</text>
@@ -430,9 +430,9 @@ Kolom pertama memetakan langkah ke siklus _incident response_ **_detect_ → _co
 
 | Langkah | Tindakan | Siapa | Pengaman yang ditegakkan _server_ |
 | --- | --- | --- | --- |
-| **1 · Deteksi** (_detect_) | Insiden tampil di radar, peta, dan Action Center | Sistem | Korelasi CTI dan skor anomali AI lokal menaikkan aset berisiko ke **WASPADA** lebih awal |
+| **1 · Deteksi** (_detect_) | Insiden tampil di topologi dan Pusat Keputusan | Sistem | Aturan deteksi, korelasi CTI, dan skor AI lokal menaikkan aset berisiko ke **WASPADA** lebih awal |
 | **2 · Amankan bukti** (_chain of custody_) | Salin memori, log, dan trafik (pada purwarupa: berkas simulasi); hitung **SHA-256** tiap berkas; tulis berita acara | Sistem, dipicu Operator | Bukti yang sudah diamankan **tidak bisa dibatalkan** (buku tambah-saja) |
-| **3 · Isolasi** (_contain_) | Putus jaringan aset terdampak, ≈1,2 detik sejak keputusan Operator (bukti diamankan di awal jeda) | Operator **menahan tombol ⚡ 0,6 detik** | Setiap pemutusan tanpa bukti **ditolak 409**, baik lewat tombol, centang manual, maupun antrean |
+| **3 · Isolasi** (_contain_) | Putus jaringan aset terdampak setelah jeda terprogram 1,2 detik sejak keputusan Operator (bukti diamankan di awal jeda; perintah: simulasi) | Operator **menahan tombol ⚡ 0,6 detik** | Setiap pemutusan tanpa bukti **ditolak 409**, baik lewat tombol, centang manual, maupun antrean |
 | **4 · Lapor** | **LAPSIT** bernomor terbit ke pimpinan | Sistem | Terbit **hanya setelah semua** tindakan pemutusan tuntas |
 | **5 · Pulihkan** (_eradicate_, _recover_) | Hidupkan layanan dari cadangan teruji | Operator | **Terkunci** sampai aset terisolasi, _playbook_ dicentang, dan **SHA-256 bukti cocok ulang** |
 | **6 · Evaluasi** (_After-Action Review_) | Tinjau akar masalah dan perbarui _playbook_ | Kasi Siber | Langkah terakhir _playbook_; seluruh jejak tersedia di log audit HMAC |
@@ -454,7 +454,7 @@ sequenceDiagram
         BB-->>LA: Dicerminkan
     end
     Note over SV: Kunci dibuka
-    SV->>SV: ≈1,2 dtk: isolasi jaringan
+    SV->>SV: jeda terprogram 1,2 dtk: isolasi jaringan (simulasi)
     SV->>PM: LAPSIT (rujuk BB-2026-001)
     SV->>LA: LAPSIT dicatat
     Op->>SV: PULIHKAN
@@ -482,7 +482,7 @@ sequenceDiagram
     3. alasan tercantum di **LAPSIT** kepada pimpinan.
 - **Setelah ancaman tertahan:** bukti **susulan** wajib diamankan. Pemulihan tetap terkunci sampai sidik jarinya cocok.
 
-**Batas purwarupa: lama pengambilan bukti.** Angka ≈1,2 detik dihitung dari keputusan Operator sampai jalur pertama terputus, dengan bukti diamankan di awal jeda. Di purwarupa pengambilan bukti **tersimulasi** dan selesai seketika. Di _server_ produksi, salinan memori (_memory dump_) 8 GB bisa makan beberapa menit, dan selama itu _ransomware_ terus berjalan. Rancangan produksinya (belum dibangun, kecuali lapis 3):
+**Batas purwarupa: lama pengambilan bukti.** Angka 1,2 detik adalah jeda terprogram dari keputusan Operator sampai perintah putus pertama, dengan bukti diamankan di awal jeda. Di purwarupa pengambilan bukti **tersimulasi** dan selesai seketika. Di _server_ produksi, salinan memori (_memory dump_) 8 GB bisa makan beberapa menit, dan selama itu _ransomware_ terus berjalan. Rancangan produksinya (belum dibangun, kecuali lapis 3):
 
 | Lapis | Yang diambil | Kapan | Status |
 | --- | --- | --- | --- |
@@ -498,14 +498,14 @@ Purwarupa memantau aset OT **Pengendali genset** (`192.0.2.120`, **Modbus/TCP _p
 
 | Langkah | Tindakan Operator | Yang terjadi |
 | --- | --- | --- |
-| **1** | Panel **Prediksi CTI + AI** → buka *Berita intelijen aktif* → tekan **Latihan OT: siarkan kabar Modbus (genset)** | Kabar **CTI-109** (celah protokol Modbus) masuk Radio CTI |
-| **2** | Amati topologi dan radar | Genset naik ke **WASPADA**, *risiko ≈ 66 %* (0,80 keyakinan × 0,75 paparan × 1,1 sektor energi), **sebelum** ada serangan |
-| **3** | Tekan **Perketat** pada genset | Paparan dipotong 70%; peluang turun di bawah 30%, status kembali normal; tercatat di log audit |
-| **4** | Panel **Latihan** → target **Genset RS Kesdam** → skenario **Sabotase OT** | Genset **KRITIS** (perintah tulis Modbus asing); penyerang `203.0.113.45:502` tampil di peta |
-| **5** | Tahan **⚡ EKSEKUSI ISOLASI** 0,6 detik | Bukti disegel SHA-256 (lalu lintas Modbus, log _workstation_ teknisi, konfigurasi pengendali). **≈1,2 detik** kemudian, _webhook_ (simulasi) ke sakelar terkelola memutus **jalur kantor → zona kendali**; genset tetap menyala dengan kendali lokal. Akses jarak jauh dicabut, lalu LAPSIT SEV-1 terbit. |
+| **1** | Panel **Peringatan Dini** → buka *Kabar intelijen latihan* → tekan **Latihan OT: siarkan kabar Modbus (genset)** | Kabar **CTI-109** (celah protokol Modbus, sintetis) masuk dan tercatat di log |
+| **2** | Amati topologi | Genset naik ke **WASPADA**, tingkat risiko **tinggi** (bobot 0,80 keyakinan × 0,75 paparan × 1,1 sektor energi ≈ 0,66; heuristik), **sebelum** ada serangan |
+| **3** | Tekan **Perketat** pada genset → **Unduh paket** → (latihan: **Simulasikan**; posko nyata: admin jaringan memasang aturan gerbang lalu **Unggah laporan** `periksa-jalur.sh`) | Paket DIRENCANAKAN; bobot baru dikurangi setelah TERLAPOR (latihan: TERLAPOR (SIMULASI)); tingkat turun ke rendah, status kembali normal; tercatat di log audit |
+| **4** | Panel **Latihan** → target **Genset RS Kesdam** → skenario **Sabotase OT** | Genset **KRITIS** (perintah tulis Modbus asing); penyerang `203.0.113.45:502` tampil di topologi |
+| **5** | Tahan **⚡ EKSEKUSI ISOLASI** 0,6 detik | Bukti disegel SHA-256 (lalu lintas Modbus, log _workstation_ teknisi, konfigurasi pengendali). Setelah **jeda terprogram 1,2 detik**, _webhook_ (simulasi) ke sakelar terkelola memutus **jalur kantor → zona kendali**; genset tetap menyala dengan kendali lokal. Akses jarak jauh dicabut, lalu LAPSIT SEV-1 terbit. |
 | **6** | Centang *Cek fisik*, tekan **♻ PULIHKAN** | Jalur kendali disambung kembali **hanya** bila sidik jari SHA-256 bukti cocok ulang |
 
-**Latihan AI (tanpa kabar CTI).** Setelah keadaan dikembalikan (tombol **Reset demo**), tekan **Latihan AI: suntik lalu lintas Modbus tak wajar (genset)** di panel Prediksi CTI + AI. Mesin Deteksi Anomali memberi skor **≈0,67** (di atas ambang 0,58), genset naik ke **WASPADA** dengan alasan *"perintah tulis Modbus 10× normal"*, dan log mencatat **"AI lokal ▶ lalu lintas tidak wajar …"**. Aset lain tetap normal. Suntikan berakhir sendiri setelah 5 menit dan log mencatat lalu lintas kembali wajar.
+**Latihan AI (tanpa kabar CTI).** Setelah keadaan dikembalikan (tombol **Reset demo**), tekan **Latihan AI: suntik pola Modbus tak wajar (genset, data latihan)** di panel Peringatan Dini. Mesin Deteksi Anomali memberi skor **≈0,67** (di atas ambang 0,58), genset naik ke **WASPADA** dengan alasan *"perintah tulis Modbus 10× normal"*, dan log mencatat **"AI lokal ▶ lalu lintas tidak wajar …"**. Aset lain tetap normal. Suntikan berakhir sendiri setelah 5 menit dan log mencatat lalu lintas kembali wajar.
 
 > **Batas purwarupa:** perintah ke sakelar masih **simulasi webhook**, dan sensor protokol industri belum dibangun. Desainnya sudah mengikuti prosedur keselamatan OT (NIST SP 800-82): yang diputus adalah **jalur antara jaringan kantor dan zona kendali**, bukan pengendalinya.
 
@@ -527,7 +527,7 @@ Purwarupa memantau aset OT **Pengendali genset** (`192.0.2.120`, **Modbus/TCP _p
 | **1. Mulai** (tab **Drill Kesiapan**, hanya Operator) | Log cerita sintetis (auth.log, 18 baris, alamat RFC 5737) masuk lewat **jalur impor log yang sama** dengan log asli. Mesin Deteksi Aturan menilainya; tidak ada temuan yang disuntikkan. Insiden latihan *Cadangan mati* dimulai di RS Kesdam · SIMRS. | `test_mulai_drill_memutar_log_cerita_lewat_mesin_deteksi_yang_sama` |
 | **Skenario** | (1) **Cadangan dilepas sebelum serangan** — auth.log, RS Kesdam · SIMRS, insiden *Cadangan mati*. (2) **Perintah asing ke pengendali genset** — keluaran Suricata `eve.json`, Genset RS Kesdam, insiden *Sabotase OT*: HMI resmi membaca register (bukan temuan), stasiun kerja kantor menyeberang lalu menulis register. Cerita OT selalu ditaruh pada pukul 14.00 terakhir agar tetap di luar jendela pemeliharaan 22.00–02.00, kapan pun drill dibuka. | `test_drill_ot_membaca_eve_json_…`, `test_cerita_ot_selalu_di_luar_jendela_pemeliharaan` |
 | **2. Kunci jawaban deteksi** | Aturan yang seharusnya menangkap cerita ini (login gagal berulang, login tembus) ditampilkan beserta apakah benar-benar muncul. Aturan yang diam ikut dilaporkan, jadi drill sekaligus menguji aturan deteksi (*detection drill*). | `test_aturan_yang_diam_dilaporkan_di_kunci_jawaban` |
-| **3. Tangani** | Operator merespons dari **Action Center** seperti biasa: isolasi (bukti diamankan lebih dulu), isolasi darurat bila perlu, pemulihan terkunci. | uji rantai bukti yang sudah ada |
+| **3. Tangani** | Operator merespons dari **Pusat Keputusan** seperti biasa: isolasi (bukti diamankan lebih dulu), isolasi darurat bila perlu, pemulihan terkunci. | uji rantai bukti yang sudah ada |
 | **4. Jawab** | Satu pertanyaan per fase (NIST SP 800-61): Deteksi, Analisis, Penahanan, Pemulihan. Kunci jawaban **tidak dikirim ke browser** sebelum pertanyaan dijawab; tiap pertanyaan sekali jawab. | `test_kunci_jawaban_tidak_dikirim_sebelum_dijawab`, `test_jawaban_dinilai_sekali_…` |
 | **5. Nilai** | Dihitung *server* dari jejak yang tercatat, bukan dari pengakuan Operator. Hasil masuk log audit berantai (`DRILL_MULAI`, `DRILL_JAWAB`, `DRILL_SELESAI`) dan LAPSIT, ditandai **LATIHAN**. | `test_bukti_dulu_dan_cepat_memberi_nilai_penuh`, `test_hasil_drill_tercetak_di_lapsit_sebagai_latihan` |
 
@@ -539,7 +539,7 @@ Purwarupa memantau aset OT **Pengendali genset** (`192.0.2.120`, **Modbus/TCP _p
 | **Bukti sebelum putus** | 30 | Buku Rantai Bukti | Bukti diamankan sebelum jaringan diputus = 30; isolasi darurat lalu bukti susulan = 15; isolasi darurat tanpa bukti atau tidak ada tindakan = 0 |
 | **Kecepatan penahanan** | 30 | MTTC tercatat sistem | ≤180 detik = 30 · ≤420 = 20 · ≤900 = 10 · lebih lama atau belum ditahan = 0 |
 
-Huruf memakai skala yang sama dengan Kesiapan Siber (A ≥ 90 … E < 40). Ambang kecepatan adalah **target latihan purwarupa, bukan standar resmi**; satuan dapat menyesuaikannya di `AMBANG_KECEPATAN`. Uji mutasi: membocorkan kunci jawaban, mengizinkan jawab ulang, memberi nilai penuh pada isolasi darurat, memalsukan hasil deteksi, mengubah ambang, membuka loket untuk Pengamat, membiarkan drill hidup setelah reset, atau membaca jejak sebelum antrean SOAR diproses, masing-masing membuat uji gagal.
+Huruf nilai drill: A ≥ 90 · B ≥ 75 · C ≥ 60 · D ≥ 40 · E < 40. Ambang kecepatan adalah **target latihan purwarupa, bukan standar resmi**; satuan dapat menyesuaikannya di `AMBANG_KECEPATAN`. Uji mutasi: membocorkan kunci jawaban, mengizinkan jawab ulang, memberi nilai penuh pada isolasi darurat, memalsukan hasil deteksi, mengubah ambang, membuka loket untuk Pengamat, membiarkan drill hidup setelah reset, atau membaca jejak sebelum antrean SOAR diproses, masing-masing membuat uji gagal.
 
 Loket: `GET /api/drill` (semua peran; katalog, drill aktif, riwayat), `POST /api/drill/mulai {kode}`, `POST /api/drill/jawab {no, pilihan}`, `POST /api/drill/selesai` (Operator). 36 uji di `tests/test_drill.py`.
 
@@ -554,7 +554,7 @@ Sebelum v5.4.2, temuan dari log asli hanya menaikkan WASPADA; insiden, bukti, da
 1. Operator mengimpor log (auth.log, UFW, CSV, Wazuh `alerts.json`, Suricata `eve.json`). Seperti sebelumnya, impor saja **tidak** membuka insiden.
 2. Baris temuan di tabel Peringatan menampilkan tombol **Buka Insiden** bila temuan berasal dari impor, masih aktif, belum ditutup lewat triase, asetnya punya layanan pemilik di inventaris, dan layanan itu belum dalam insiden.
 3. _Server_ mengusulkan layanan (pemilik aset) dan playbook dari jenis aturan. Aturan IT (*login* gagal berulang, *login* tembus, pemindaian port) memakai playbook **Intrusi dari log asli**; aturan OT memakai playbook **Sabotase OT** (putus jalur IT–OT, genset tetap menyala). Operator membaca usulan itu di dialog lalu memutuskan.
-4. Insiden tidak memuat data rekaan: aset terdampak = aset di temuan, kronologi = temuan itu sendiri, label ATT&CK = aturan temuan. Lapisan AI tidak memberi pola lalu lintas latihan ke aset itu, dan peta global tidak menggambar asal serangan.
+4. Insiden tidak memuat data rekaan: aset terdampak = aset di temuan, kronologi = temuan itu sendiri, label ATT&CK = aturan temuan. Lapisan AI tidak memberi pola lalu lintas latihan ke aset itu, dan tidak ada asal serangan yang digambar.
 5. Doktrin sesudahnya sama persis: **AMANKAN BUKTI** lebih dulu, lalu **Eksekusi Isolasi** yang ditahan, laporan setelah semua pemutus selesai, pemulihan lewat pintu terpisah.
 6. Berita acara bukti mencatat **SHA-256 asli** berkas log yang diimpor (dihitung saat impor, sama dengan hasil `sha256sum` berkas aslinya), terpisah dari barang bukti lain yang masih simulasi. LAPSIT menyebut asal insiden, nomor temuan, nama berkas, dan sidik jarinya. Log audit mencatat `INSIDEN_DARI_TEMUAN`.
 
@@ -570,6 +570,85 @@ Tombol pemutus wajib ditahan: **Eksekusi Isolasi** 0,6 detik, **Isolasi Darurat*
 4. Lama tahan dicatat di log audit (`tahan_ms`).
 
 Batasnya ditulis di §2.7: ini menegakkan doktrin, bukan pengaman terhadap skrip yang sengaja menunggu. Dikunci `tests/test_tahan.py` dengan batas waktu asli.
+
+### 3.10 Brankas Bukti Terenkripsi ke Kunci Satuan Atasan (v5.5.0)
+
+**Masalah.** Sidik jari SHA-256 menjawab "apakah bukti diubah?" (keutuhan), tetapi tidak menjawab "siapa yang bisa membacanya?" (kerahasiaan). Salinan memori dan log *server* rumah sakit satuan bisa memuat data pasien dan sandi; brankas bukti yang bocor menjadi insiden baru. Di versi sebelumnya brankas juga hanya ada di memori.
+
+**Rancangan** (`app/brankas.py`). Analogi kotak surat: posko memegang lubangnya (kunci publik), satuan atasan memegang kuncinya (kunci privat).
+
+| Ancaman | Penangkal |
+| --- | --- |
+| Isi bukti dibaca penyerang yang membobol *server*, atau orang dalam | Amplop X25519 + HKDF-SHA256 + AES-256-GCM untuk kunci publik satuan atasan (`NS_KUNCI_ATASAN`). Kunci privat tidak pernah ada di posko; isi asli tidak pernah ditulis ke disk |
+| Bukti diubah, dihapus, atau amplop ditukar | SHA-256 isi **dan** amplop di berita acara (berantai HMAC, dilindungi titik periksa Ed25519); amplop terikat ke nomor bukti dan nama berkas (AAD); pemulihan menghitung ulang setiap amplop dari disk tanpa membukanya |
+| Penimpaan, tautan simbolik, atau berkas setengah tertulis | Folder 0700, folder bukti dikunci 0500 setelah disegel, berkas 0400; `O_EXCL\|O_NOFOLLOW`, `dir_fd`, `fsync`, *rename* atomik; tidak pernah menimpa |
+| Paket ditukar di perjalanan ke satuan atasan (MITM) | Penerima memeriksa sidik jari amplop dan MANIFEST terhadap berita acara (`tools/brankas.py periksa`); tag AES-GCM menolak satu bita pun yang berubah |
+
+**Bukti asli.** Berkas log yang diimpor Operator kini ikut disegel apa adanya; SHA-256-nya sama dengan yang dihitung saat impor. Barang bukti templat (memori, rekaman lalu lintas) tetap simulasi dan berlabel SIMULASI; ukurannya ditulis sebagai perkiraan di lapangan.
+
+**Serah terima.** Tombol **Serahkan** (`POST /api/bukti/{nomor}/serahkan`) menghasilkan zip berisi amplop, MANIFEST, salinan halaman berita acara, dan **LAPSIT terkini** (SHA-256-nya di `LAMPIRAN.json` dan log audit), tanpa isi asli barang bukti. Satu serahan berisi laporan untuk dibaca dan bukti untuk diperiksa; `tools/brankas.py` mencetak ringkasan yang bisa dibaca pejabat penerima dan menolak lampiran yang ditukar. Penyerahan ditolak bila bukti tidak utuh, dan setiap penyerahan tercatat di log audit beserta SHA-256 paketnya. Di satuan atasan:
+
+```bash
+python3 tools/brankas.py buat-kunci                           # sekali saja; kunci privat terenkripsi kata sandi
+python3 tools/brankas.py periksa BUKTI-BB-2026-001.zip         # tanpa kunci
+python3 tools/brankas.py buka BUKTI-BB-2026-001.zip --keluar hasil/   # dengan kunci privat; SHA-256 isi dicocokkan
+```
+
+**Batas yang jujur.** Izin berkas tidak menghalangi *root*; yang menjamin keutuhan adalah sidik jari di buku rantai bukti, bukan izin. Sejak v6, **mode produksi menolak menyegel bukti** tanpa `NS_KUNCI_ATASAN` dan tidak pernah menulis kunci privat ke disk; isolasi standar tertahan sampai kunci dipasang (isolasi darurat beralasan tetap tersedia). Kunci SEMENTARA (kunci privat di *server*) hanya ada di mode pengembangan dan ditandai di dasbor dan LAPSIT. "Bukti cepat" di sini berarti memori, log, dan koneksi aktif yang hilang bila salah langkah; salinan disk utuh dikerjakan sesudah isolasi dengan alat forensik satuan, karena disk tidak hilang hanya karena jaringan diputus. Dikunci `tests/test_brankas.py` (13 uji).
+
+### 3.11 Pengerasan Nyata per Aset (v5.5.0)
+
+**Masalah.** Sebelumnya tombol **Perketat** hanya menurunkan angka paparan di perhitungan, tanpa mengubah konfigurasi apa pun, sehingga mudah dikira benar-benar mengeraskan aset.
+
+**Rancangan** (`app/pengerasan.py`). Analogi resep dan apoteker: Nusantara Shield menulis resep per aset, admin aset yang menebusnya, dan aset dinyatakan sembuh karena hasil periksa, bukan karena resep ditulis.
+
+| Jenis aset | Isi paket | Yang diperiksa `periksa` |
+| --- | --- | --- |
+| Linux (portal, API, DNS, basis data, cadangan) | nftables di tabel milik sendiri `inet nusantara_shield`: layanan internal hanya menerima jaringan yang diizinkan; layanan DMZ memblokir alamat IOC dan membatasi laju koneksi baru | tabel paket ini terpasang, aturannya ada, dikonfirmasi dan dimuat ulang saat boot |
+| Linux SSH | sama, ditambah `PermitRootLogin no`, `MaxAuthTries 3`, `LoginGraceTime 30`, `X11Forwarding no` (diuji `sshd -t`) | nilai efektif `sshd -T` |
+| Windows (SMB, RDP) | PowerShell: aturan *firewall* bersumber terbatas, SMBv1 mati / NLA wajib. **Belum diuji di Windows sungguhan** | aturan dan pengaturan yang sama |
+| OT (pengendali genset) | **Tidak ada skrip untuk pengendali.** Usulan aturan gerbang (`hook forward`) dan `periksa-jalur.sh` | sambungan TCP dari jaringan kantor ke port Modbus gagal (tanpa mengirim perintah Modbus) |
+
+**Jaring pengaman.** SHA256SUMS dan `nft -c` diperiksa sebelum apa pun berubah; konfigurasi SSH diuji `sshd -t` sebelum aturan nftables dimuat (semua-atau-tidak); hanya tabel milik Nusantara Shield yang disentuh; **batal otomatis dalam 5 menit** kecuali admin menjalankan `konfirmasi.sh` (pola *commit confirmed*), sehingga admin yang terkunci di luar tidak perlu datang ke ruang *server*; `batalkan.sh` mengembalikan keadaan kapan saja.
+
+**Verifikasi.** Laporan `periksa` wajib memuat kode paket (acak per paket), daftar cek yang lengkap, dan semua lulus. Laporan palsu atau untuk paket lain ditolak (422); laporan yang menunjukkan cek gagal membuat paket **GAGAL** dan angka tidak turun. Bobot paparan dikali 0,3 hanya saat **TERLAPOR** (sampai v5.5 disebut TERVERIFIKASI; diganti karena laporan ini laporan mandiri aset, lihat §3.12). Di mode latihan, aset contoh boleh ditandai **TERLAPOR (SIMULASI)**; labelnya tidak pernah hilang dan paket simulasi dibuang saat reset. Setiap rencana, unduhan, laporan, simulasi, dan pembatalan tercatat di log audit.
+
+**Kenapa tidak didorong otomatis dari _server_.** Alat yang bisa mengubah semua aset bisa juga merusak semua aset bila dibobol (pola Kaseya VSA, Juli 2021), dan pengerasan yang salah bisa mematikan layanan rumah sakit. Keputusan dan pelaksanaan tetap pada admin aset.
+
+Dikunci `tests/test_pengerasan.py` (24 uji). Enam di antaranya **menjalankan skrip sungguhan** di *namespace* jaringan terpisah (nftables, `sshd -t`/`sshd -T`, batal otomatis, paket yang diubah, jalur OT tertutup/terbuka) dan dilewati bila tidak berjalan sebagai *root* dengan `nft` dan `unshare`. Uji ini menemukan dan menutup dua cacat sebelum rilis: perubahan SSH yang gagal sempat meninggalkan aturan nftables tanpa batal otomatis, dan `grep -q` dengan `pipefail` membuat pemeriksaan tabel gagal acak (SIGPIPE).
+
+### 3.12 Audit v6: Dasbor Ramping dan Temuan Keamanan Ditutup (v6.0.0)
+
+**Masalah.** Audit internal 16 November 2026 menilai setiap fitur dengan satu pertanyaan: masalah apa yang dijawabnya, dan apakah angkanya nyata. Separuh atas dasbor (peta asal serangan, radar, meteran beban, Radio CTI berjalan) menggambar bilangan acak dan wilayah fiktif; paket/detik dihitung `beban × 812`. Panel seperti itu memikat di demo tetapi melatih petugas jaga membaca animasi, dan bertentangan dengan doktrin "tidak ada data rekaan yang disajikan sebagai data nyata".
+
+**Yang dibuang dan alasannya.**
+
+| Fitur | Alasan dibuang |
+| --- | --- |
+| Peta Ancaman Global (Makro) | Asal wilayah fiktif; di luar lingkup satu satuan; mudah dibaca sebagai atribusi pelaku |
+| Radar Anomali | Menggambar ulang data topologi; arah titik hanya penanda tetap per alamat IP |
+| Meteran Beban Jaringan, *throughput*, paket/detik, linimasa beban 60 menit | Diturunkan dari bilangan acak, tetapi tampak seperti hasil ukur |
+| Radio CTI berjalan | Mengulang isi panel Peringatan Dini |
+| *Quick Call* | Tidak menghubungi siapa pun, hanya mencatat; kontak PIC tetap tampil di laci aset |
+| Cek indikator | Hanya 6 indikator contoh, tanpa impor daftar IOC |
+| Nilai Kesiapan Siber A–E | Bobot buatan tim tanpa dasar ukur; huruf mudah dibaca sebagai penilaian resmi |
+
+**Yang diberi label jujur.** Peringatan dini menampilkan tingkat (rendah, sedang, tinggi, sangat tinggi), bukan persen; AI lokal ditandai **DATA LATIHAN**; status pengerasan **TERLAPOR**; angka 1,2 detik disebut **jeda terprogram**. Dengan `NS_LATIHAN=0`, alat latihan disembunyikan dari dasbor (Mode Operasi).
+
+**Temuan keamanan yang ditutup.**
+
+| Temuan | Perbaikan | Dikunci uji |
+| --- | --- | --- |
+| Kunci SEMENTARA brankas tersimpan tanpa sandi di *server* | Mode produksi menolak menyegel bukti tanpa `NS_KUNCI_ATASAN`; tidak ada kunci privat yang ditulis; `pasang.sh --kunci-atasan`; peringatan di log saat *server* menyala | `test_brankas` |
+| Laporan pengerasan hanya laporan mandiri, tetapi disebut TERVERIFIKASI | Status TERLAPOR; pengunggah dicatat; masa berlaku 7 hari lalu KEDALUWARSA dan bobot paparan kembali | `test_pengerasan` |
+| Dua paket untuk host yang sama saling menimpa tabel nftables | Satu alamat satu paket aktif | `test_pengerasan` |
+| Paket dan kode paket hilang saat *server* dinyalakan ulang | Disimpan ke disk 0600, tulis atomik; berkas yang sidik jarinya tidak cocok diabaikan | `test_pengerasan` |
+| PBKDF2 200.000 putaran | 600.000 putaran; hash lama diaduk ulang saat login berhasil | `test_keamanan` |
+| HTTP polos dari jaringan posko | Mode produksi menolak (403) selain dari 127.0.0.1 atau lewat *reverse proxy* TLS | `test_keamanan` |
+| CI: Action dirujuk lewat *tag*, pustaka tanpa *hash*, izin tulis untuk semua tugas | Action dipaku SHA commit; `persyaratan-ci.txt` dengan `--require-hashes`; izin bawaan baca, hanya tugas penempel rilis yang menulis | — (berkas alur kerja) |
+| `SHA256SUMS-aplikasi.txt` tidak bertanda tangan | Ditandatangani kunci rilis di komputer pembuat rilis (`tools/kunci_rilis.py tandatangani`), cara memeriksanya di `paket/BACA-SAYA.txt` | — (prosedur rilis) |
+
+**Yang belum.** Insiden aktif masih hanya di memori; pemeriksaan pengerasan dari luar aset; AI yang membaca ciri dari log asli. Ketiganya di peta jalan.
 
 ### 3.9 Latihan Terpisah dari Operasi, dan Log yang Tahan Listrik Padam (v5.4.4)
 
@@ -593,12 +672,52 @@ Laporan situasi militer ditutup dengan rekomendasi. LAPSIT kini memuat bagian **
 | **SEGERA** | Bukti sudah disegel, jalur belum terputus seluruhnya | Selesaikan tindakan pemutus playbook |
 | **SEGERA** | Isolasi darurat tanpa bukti | Ambil bukti susulan; pemulihan tetap terkunci |
 | **HARI INI** | Aset sudah terisolasi | Jalankan kontinjensi dan siapkan pemulihan; uji pulih cadangan bila umurnya lewat 24 jam atau belum diuji |
-| **HARI INI** | Bukti sudah disegel | Serahkan berita acara bukti dan LAPSIT ke satuan atasan (Operator, mengetahui Dansat) |
+| **HARI INI** | Bukti sudah disegel | Serahkan berita acara bukti, paket Brankas Bukti, dan LAPSIT ke satuan atasan (Operator, mengetahui Dansat) |
 | **HARI INI** | Temuan terbuka (WASPADA) | Triase: buka insiden bila terbukti (dengan usulan _server_ untuk temuan log asli) atau tutup dengan alasan tertulis; anomali AI → periksa dan pertimbangkan Perketat |
 | **HARI INI** / **RUTIN** | Cadangan lewat 24 jam / belum diuji pulih | Buat cadangan baru dan uji pulih / uji pulih |
 | **RUTIN** | Titik periksa aktif, belum ada Berkas Saksi | Ekspor Saksi dan serahkan ke satuan atasan |
 
 Urutan selalu SEGERA → HARI INI → RUTIN. Saran mengikuti doktrin: selama bukti belum aman, saran SEGERA adalah mengamankan bukti, bukan memutus. Bagian ini **saran, bukan perintah**: mengekspor LAPSIT tidak menjalankan tindakan apa pun (satu-satunya jejak di log audit adalah `EKSPOR_LAPSIT`), dan keputusan tetap pada Operator dan pejabat penerima laporan. Karena bagian ini, laporan rutin kini dua halaman. Dikunci `tests/test_tindak_lanjut.py`.
+
+### 3.13 Dasar Hukum, Coba Jalan Pintas, dan Uji pada Log Publik (v6.0.0)
+
+**Dasar hukum doktrin.** Peraturan BSSN Nomor 1 Tahun 2024 tentang Pengelolaan Insiden Siber mewajibkan Tim Tanggap Insiden Siber **mengumpulkan dan memelihara bukti insiden** (Pasal 18 ayat (6) huruf b). Kewajiban ini paling mudah terlewat justru saat panik, ketika kabel ingin segera dicabut. Kunci urutan bukti → putus → pulih di _server_ adalah cara menaatinya tanpa bergantung pada ingatan petugas jaga.
+
+**Pelaporan ke CSIRT di LAPSIT** (`butir_pelaporan_bssn()` di `app/lapsit.py`). Bagian ini memeriksa isi wajib Pasal 15 ayat (4) dan menghitung tenggat Pasal 15 ayat (5):
+
+| Isi wajib | Sumber di LAPSIT | Lengkap bila |
+| --- | --- | --- |
+| Kontak pelapor | `NS_KONTAK_PELAPOR` (nama, pangkat, satuan, telepon/surel dinas) | variabel terisi; tidak pernah dikarang |
+| Deskripsi insiden | Bagian 3: judul, aset, teknik ATT&CK | ada insiden aktif |
+| Kronologi | Bagian 3: gejala dan langkah bercap waktu dan beraktor | ada langkah atau gejala tercatat |
+| Dampak serangan | Bagian 2: dampak operasional (perkiraan) | ada insiden aktif |
+| Bukti (Pasal 18) | Bagian 3: nomor bukti dan SHA-256 | bukti sudah tersegel |
+
+Tenggat dihitung **1 x 24 jam dari mulainya insiden di posko** dan ditandai **LEWAT** bila terlampaui. Tujuannya Tim Tanggap Insiden Siber sektoral dengan tembusan nasional. LAPSIT tidak mengirim apa pun: pengiriman tetap lewat kanal resmi satuan.
+
+**Coba Jalan Pintas** (`app/jalan_pintas.py`, `POST /api/jalan-pintas`). Analogi: simulator penerbangan. Setiap percobaan membangun **lab sekali pakai**: `Menara` baru, layanan awal, buku rantai bukti di memori dengan kunci acak, Brankas Bukti mode demo, dan pencacah nomor sendiri. Jalan pintas dijalankan dengan metode yang sama dengan tombol dasbor, jadi alasan penolakan yang tampil adalah teks asli kode penegak:
+
+| Percobaan | Ditolak oleh |
+| --- | --- |
+| Putus jaringan sebelum bukti disegel | `Menara.alasan_tolak_pemutusan()` |
+| Isolasi darurat lalu langsung memulihkan | `Menara.syarat_pemulihan()` |
+| Mengubah satu bita bukti, lalu memulihkan | `Menara.verifikasi_untuk_pemulihan()` (pencocokan penuh) |
+| Pengamat mencoba memutus | `butuh_izin()` dan `PERAN_IZIN` (HTTP 403) |
+| Menyunting satu entri log audit | `LogAudit.verifikasi()` (menyebut nomor entri) |
+
+Kolom "tanpa Nusantara Shield" adalah **gambaran** alat tanpa kunci urutan, bukan hasil hitung, dan diberi label demikian. Percobaan tidak dicatat di log audit posko dan tidak mengubah keadaannya (dikunci `tests/test_jalan_pintas.py`), jadi Pengamat boleh mencobanya.
+
+**Pembagian hak akses** (`GET /api/hak-peran`). Kolom izin setiap baris **diturunkan dari _dependency_ `butuh_izin()` rute itu sendiri**, bukan ditulis tangan. Bila satu rute hilang atau gerbangnya dicabut, `tests/test_hak_peran.py` gagal.
+
+**Uji pada log publik** (`tools/uji_log_publik.py`). Pengurai dan aturan _login_ gagal dijalankan pada 2.000 baris auth.log asli dari Loghub (OpenSSH_2k.log), lalu dibandingkan dengan penghitung acuan yang ditulis terpisah dari pengurai aplikasi. Hasil 16 November 2026: **532 kegagalan dibaca kedua sisi; 5 alamat mencapai ambang 8 dalam 60 detik, kelimanya ditemukan mesin, 0 berlebih, 0 terlewat; ≈12 milidetik**. Uji ini menemukan dua celah yang kini ditutup:
+- Nama pengguna dikendalikan penyerang. Nama berspasi ("invalid user  0101") sebelumnya terlewat, dan teks " from &lt;alamat&gt; port 22" di dalam nama bisa memalsukan alamat sumber. Kini pola mengambil kemunculan " from … port …" terakhir, yaitu bagian yang ditulis sshd sendiri.
+- rsyslog meringkas kegagalan kembar menjadi "message repeated N times: [ … ]". Baris itu kini dibuka menjadi N kegagalan (paling banyak 1.000).
+
+Yang diukur adalah ketepatan penerapan aturan pada format dunia nyata, bukan apakah setiap alamat penyerang: Loghub tidak berlabel. Berkas Loghub tidak disimpan di repositori karena memuat alamat IP pihak ketiga.
+
+**Catatan jeda log** (tingkat pengembangan, `jeda_tak_wajar()` di `app/impor_log.py`). Log yang ramai lalu diam lama bisa wajar (malam, _server_ mati), bisa juga tanda log dihapus (ATT&CK T1070). Jeda ditandai bila sedikitnya 30 menit **dan** 100 kali jarak tengah antarperistiwa, pada berkas berisi sedikitnya 20 peristiwa. Hasilnya **catatan** di log dan pesan impor untuk dicocokkan dengan log di aset; bukan temuan dan tidak menaikkan WASPADA. Pada log Loghub (jeda terpanjang 23 menit) tidak ada jeda yang ditandai.
+
+**Naskah Demo** (tab, hanya Mode Latihan). Urutan lima menit dalam tiga babak (Ancaman, Keputusan, Bukti). Setiap langkah menyebut _Harapan_ lebih dulu, supaya penonton bisa menilai apakah sistem menepatinya.
 
 ## 4. Instruksi Pemasangan (*Deployment*)
 
@@ -606,7 +725,7 @@ Urutan selalu SEGERA → HARI INI → RUTIN. Saran mengikuti doktrin: selama buk
 
 ```bash
 # 1. Masuk ke folder proyek
-cd nusantara-shield-v5.4.4
+cd nusantara-shield-v6.0.0
 
 # 2. Buat lingkungan Python lokal (sekali saja)
 python3 -m venv .venv
@@ -635,145 +754,155 @@ Cuplikan **keluaran asli** `./run_tests.sh` (tiga uji pertama tiap kelompok dita
     <span style="width:11px;height:11px;border-radius:50%;background:#ef4444;display:inline-block"></span>
     <span style="width:11px;height:11px;border-radius:50%;background:#f59e0b;display:inline-block"></span>
     <span style="width:11px;height:11px;border-radius:50%;background:#22c55e;display:inline-block"></span>
-    <span style="flex:1;text-align:center;color:#94a3b8;font-size:7.6pt;margin-right:40px">operator@posko-siber: ~/nusantara-shield-v5.4.4 — ./run_tests.sh</span>
+    <span style="flex:1;text-align:center;color:#94a3b8;font-size:7.6pt;margin-right:40px">operator@posko-siber: ~/nusantara-shield-v6.0.0 — ./run_tests.sh</span>
   </div>
   <div style="padding:10px 14px 12px;color:#e2e8f0">
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#4ade80">operator@posko-siber</span><span style="color:#94a3b8">:~/nusantara-shield-v5.4.4$</span> ./run_tests.sh</div>
-    <div style="color:#fbbf24;white-space:pre-wrap;word-break:break-all;margin:0">▶ Menjalankan uji otomatis Nusantara Shield v5.4.4 — setiap uji tampil satu baris beserta hasilnya</div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#4ade80">operator@posko-siber</span><span style="color:#94a3b8">:~/nusantara-shield-v6.0.0$</span> ./run_tests.sh</div>
+    <div style="color:#fbbf24;white-space:pre-wrap;word-break:break-all;margin:0">▶ Menjalankan uji otomatis Nusantara Shield v6.0.0 — setiap uji tampil satu baris beserta hasilnya</div>
     <div style="color:#94a3b8;white-space:pre-wrap;word-break:break-all;margin:0">============================= test session starts ==============================</div>
     <div style="color:#94a3b8;white-space:pre-wrap;word-break:break-all;margin:0">platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3</div>
-    <div style="color:#94a3b8;white-space:pre-wrap;word-break:break-all;margin:0">rootdir: …/nusantara-shield-v5.4.4</div>
+    <div style="color:#94a3b8;white-space:pre-wrap;word-break:break-all;margin:0">rootdir: …/nusantara-shield-v6.0.0</div>
     <div style="color:#94a3b8;white-space:pre-wrap;word-break:break-all;margin:0">configfile: pytest.ini</div>
     <div style="color:#94a3b8;white-space:pre-wrap;word-break:break-all;margin:0">testpaths: tests</div>
     <div style="color:#94a3b8;white-space:pre-wrap;word-break:break-all;margin:0">plugins: platformdirs-4.13.5, anyio-4.15.1</div>
-    <div style="color:#94a3b8;white-space:pre-wrap;word-break:break-all;margin:0">collecting ... collected 517 items</div>
+    <div style="color:#94a3b8;white-space:pre-wrap;word-break:break-all;margin:0">collecting ... collected 567 items</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ AI lokal: deteksi anomali Isolation Forest, luring, dengan alasan yang bisa dibaca ──</div>
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ai.py::</span><span style="color:#e2e8f0">test_model_dilatih_lokal_dengan_benih_tetap_dan_hasilnya_dapat_diaudit</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[0%]</span></div>
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ai.py::</span><span style="color:#e2e8f0">test_lalu_lintas_wajar_tidak_memicu_alarm_palsu</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[0%]</span></div>
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ai.py::</span><span style="color:#e2e8f0">test_latihan_modbus_menaikkan_genset_ke_waspada_tanpa_kabar_cti</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[0%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 7 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Manajemen akun: pendaftaran pengamat/operator, dasbor akun operator ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_akun.py::</span><span style="color:#e2e8f0">test_pengamat_mendaftar_sendiri_lalu_login_dan_hanya_bisa_melihat</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[2%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_akun.py::</span><span style="color:#e2e8f0">test_pengamat_mendaftar_sendiri_lalu_login_dan_hanya_bisa_melihat</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[1%]</span></div>
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_akun.py::</span><span style="color:#e2e8f0">test_operator_mandiri_tanpa_kode_atau_kode_salah_ditolak</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[2%]</span></div>
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_akun.py::</span><span style="color:#e2e8f0">test_operator_dengan_kode_undangan_sah_bisa_mengubah</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[2%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 24 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Akun terkendali: kunci per akun, log tidak bisa dibanjiri, jatah laju per akun, Operator lahir dari administrator ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_akun_terkendali.py::</span><span style="color:#e2e8f0">test_lima_sandi_salah_mengunci_akun_termasuk_untuk_sandi_benar</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[7%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_akun_terkendali.py::</span><span style="color:#e2e8f0">test_lima_sandi_salah_mengunci_akun_termasuk_untuk_sandi_benar</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[6%]</span></div>
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_akun_terkendali.py::</span><span style="color:#e2e8f0">test_nama_tak_terdaftar_dikunci_dengan_cara_sama_tanpa_dicatat_namanya</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[7%]</span></div>
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_akun_terkendali.py::</span><span style="color:#e2e8f0">test_login_berhasil_menghapus_hitungan_gagal</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[7%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 7 uji lain dalam kelompok ini · semuanya PASSED</div>
+    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Brankas Bukti: terenkripsi ke kunci satuan atasan (wajib di produksi), tulis-sekali, disk dikeraskan, bukti asli ──</div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_brankas.py::</span><span style="color:#e2e8f0">test_amplop_hanya_dibuka_kunci_atasan_dan_terikat_ke_nomor_dan_nama</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[8%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_brankas.py::</span><span style="color:#e2e8f0">test_dua_segel_isi_sama_menghasilkan_amplop_berbeda</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[8%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_brankas.py::</span><span style="color:#e2e8f0">test_disk_tanpa_isi_asli_izin_dikeraskan_dan_tidak_pernah_menimpa</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[9%]</span></div>
+    <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 14 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Batasan dan bukti uji: setiap janji di docs/04 menunjuk kode dan uji yang benar-benar ada ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_bukti_terbuka.py::</span><span style="color:#e2e8f0">test_tabel_berisi_semua_doktrin_dan_status_sah</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[9%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_bukti_terbuka.py::</span><span style="color:#e2e8f0">test_setiap_uji_yang_dirujuk_benar_benar_ada</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[9%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_bukti_terbuka.py::</span><span style="color:#e2e8f0">test_setiap_berkas_dan_fungsi_yang_dirujuk_ada</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[9%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_bukti_terbuka.py::</span><span style="color:#e2e8f0">test_tabel_berisi_semua_doktrin_dan_status_sah</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[11%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_bukti_terbuka.py::</span><span style="color:#e2e8f0">test_setiap_uji_yang_dirujuk_benar_benar_ada</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[11%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_bukti_terbuka.py::</span><span style="color:#e2e8f0">test_setiap_berkas_dan_fungsi_yang_dirujuk_ada</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[12%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 2 uji lain dalam kelompok ini · semuanya PASSED</div>
-    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Intelijen ancaman (CTI) &amp; SOAR: prediksi, pengerasan, isolasi, peta ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_cti_soar.py::</span><span style="color:#e2e8f0">test_loket_baru_wajib_login_dan_hanya_operator[/api/cti/siarkan-data0]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[10%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_cti_soar.py::</span><span style="color:#e2e8f0">test_loket_baru_wajib_login_dan_hanya_operator[/api/soar/jalankan-data1]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[10%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_cti_soar.py::</span><span style="color:#e2e8f0">test_loket_baru_wajib_login_dan_hanya_operator[/api/soar/perketat-data2]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[10%]</span></div>
+    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Intelijen ancaman (CTI) &amp; SOAR: peringatan dini, pengerasan, isolasi, topologi ──</div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_cti_soar.py::</span><span style="color:#e2e8f0">test_loket_baru_wajib_login_dan_hanya_operator[/api/cti/siarkan-data0]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[12%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_cti_soar.py::</span><span style="color:#e2e8f0">test_loket_baru_wajib_login_dan_hanya_operator[/api/soar/jalankan-data1]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[12%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_cti_soar.py::</span><span style="color:#e2e8f0">test_loket_baru_wajib_login_dan_hanya_operator[/api/soar/perketat-data2]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[13%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 15 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Mesin Deteksi Aturan: login gagal berulang, login tembus, pemindaian port (ambang terbuka) ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_deteksi.py::</span><span style="color:#e2e8f0">test_ambang_terbuka_sesuai_dokumentasi</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[13%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_deteksi.py::</span><span style="color:#e2e8f0">test_temuan_muncul_tepat_pada_gagal_kedelapan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[13%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_deteksi.py::</span><span style="color:#e2e8f0">test_login_gagal_ambang_tepat</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[14%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_deteksi.py::</span><span style="color:#e2e8f0">test_ambang_terbuka_sesuai_dokumentasi</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[15%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_deteksi.py::</span><span style="color:#e2e8f0">test_temuan_muncul_tepat_pada_gagal_kedelapan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[16%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_deteksi.py::</span><span style="color:#e2e8f0">test_login_gagal_ambang_tepat</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[16%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 21 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Drill kesiapan: log cerita sintetis lewat aturan yang sama, nilai dari jejak tercatat ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_drill.py::</span><span style="color:#e2e8f0">test_pengamat_melihat_katalog_tetapi_tidak_bisa_memulai_atau_menjawab</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[18%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_drill.py::</span><span style="color:#e2e8f0">test_tanpa_login_ditolak</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[18%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_drill.py::</span><span style="color:#e2e8f0">test_kode_drill_dan_kolom_asing_ditolak</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[18%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_drill.py::</span><span style="color:#e2e8f0">test_pengamat_melihat_katalog_tetapi_tidak_bisa_memulai_atau_menjawab</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[20%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_drill.py::</span><span style="color:#e2e8f0">test_tanpa_login_ditolak</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[20%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_drill.py::</span><span style="color:#e2e8f0">test_kode_drill_dan_kolom_asing_ditolak</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[20%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 33 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Impor log luring: auth.log, firewall, CSV, Wazuh alerts.json, Suricata eve.json; aturan sama, dua kunci utuh ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_impor_log.py::</span><span style="color:#e2e8f0">test_auth_log_openssh_dibaca_tanpa_nama_akun</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[25%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_impor_log.py::</span><span style="color:#e2e8f0">test_log_firewall_ufw_menjadi_koneksi_dan_aset_dikenali_dari_port</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[25%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_impor_log.py::</span><span style="color:#e2e8f0">test_csv_berkepala_dan_alamat_ip_aset_dipetakan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[25%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_impor_log.py::</span><span style="color:#e2e8f0">test_auth_log_openssh_dibaca_tanpa_nama_akun</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[26%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_impor_log.py::</span><span style="color:#e2e8f0">test_log_firewall_ufw_menjadi_koneksi_dan_aset_dikenali_dari_port</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[26%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_impor_log.py::</span><span style="color:#e2e8f0">test_csv_berkepala_dan_alamat_ip_aset_dipetakan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[27%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 35 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Insiden dari temuan log asli: keputusan Operator, aset dan kronologi dari temuan, doktrin sama ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_insiden_temuan.py::</span><span style="color:#e2e8f0">test_impor_saja_tidak_membuka_insiden_tetapi_mengusulkannya</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[32%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_insiden_temuan.py::</span><span style="color:#e2e8f0">test_insiden_dari_temuan_memakai_aset_dan_kronologi_temuan_bukan_templat</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[32%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_insiden_temuan.py::</span><span style="color:#e2e8f0">test_impor_saja_tidak_membuka_insiden_tetapi_mengusulkannya</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[33%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_insiden_temuan.py::</span><span style="color:#e2e8f0">test_insiden_dari_temuan_memakai_aset_dan_kronologi_temuan_bukan_templat</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[33%]</span></div>
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_insiden_temuan.py::</span><span style="color:#e2e8f0">test_label_attck_insiden_mengikuti_aturan_temuan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[33%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 11 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Kamus istilah: tidak ada label yang tertanam di luar app/istilah.py ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_istilah.py::</span><span style="color:#e2e8f0">test_tidak_ada_label_tertanam_di_luar_kamus[Amankan bukti]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[35%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_istilah.py::</span><span style="color:#e2e8f0">test_tidak_ada_label_tertanam_di_luar_kamus[BUKTI DIAMANKAN]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[35%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_istilah.py::</span><span style="color:#e2e8f0">test_tidak_ada_label_tertanam_di_luar_kamus[Buku Rantai Bukti]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[35%]</span></div>
-    <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 38 uji lain dalam kelompok ini · semuanya PASSED</div>
-    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Keamanan &amp; akses: login, peran, batas laju, header, batas ukuran kiriman, log audit ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_keamanan.py::</span><span style="color:#e2e8f0">test_semua_endpoint_wajib_login[get-/api/layanan-None]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[43%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_keamanan.py::</span><span style="color:#e2e8f0">test_semua_endpoint_wajib_login[post-/api/indikator/cari-data1]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[43%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_keamanan.py::</span><span style="color:#e2e8f0">test_semua_endpoint_wajib_login[post-/api/simulasi-data2]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[43%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_istilah.py::</span><span style="color:#e2e8f0">test_tidak_ada_label_tertanam_di_luar_kamus[Amankan bukti]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[36%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_istilah.py::</span><span style="color:#e2e8f0">test_tidak_ada_label_tertanam_di_luar_kamus[BUKTI DIAMANKAN]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[36%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_istilah.py::</span><span style="color:#e2e8f0">test_tidak_ada_label_tertanam_di_luar_kamus[Buku Rantai Bukti]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[36%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 35 uji lain dalam kelompok ini · semuanya PASSED</div>
-    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Rantai komando &amp; laporan: isolasi pre-authorized, LAPSIT, Quick Call ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_komando.py::</span><span style="color:#e2e8f0">test_quick_call_wajib_login_dan_hanya_operator</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[50%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_komando.py::</span><span style="color:#e2e8f0">test_quick_call_menolak_input_aneh[data0]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[50%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_komando.py::</span><span style="color:#e2e8f0">test_quick_call_menolak_input_aneh[data1]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[51%]</span></div>
-    <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 19 uji lain dalam kelompok ini · semuanya PASSED</div>
+    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Keamanan &amp; akses: login, peran, batas laju, header, batas ukuran kiriman, log audit, PBKDF2, wajib HTTPS ──</div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_keamanan.py::</span><span style="color:#e2e8f0">test_semua_endpoint_wajib_login[get-/api/layanan-None]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[43%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_keamanan.py::</span><span style="color:#e2e8f0">test_semua_endpoint_wajib_login[post-/api/soar/perketat-data1]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[43%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_keamanan.py::</span><span style="color:#e2e8f0">test_semua_endpoint_wajib_login[post-/api/simulasi-data2]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[43%]</span></div>
+    <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 40 uji lain dalam kelompok ini · semuanya PASSED</div>
+    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Rantai komando &amp; laporan: isolasi pre-authorized, LAPSIT, kontak PIC ──</div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_komando.py::</span><span style="color:#e2e8f0">test_loket_izin_lama_sudah_tidak_ada[/api/komando/izin]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[50%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_komando.py::</span><span style="color:#e2e8f0">test_loket_izin_lama_sudah_tidak_ada[/api/komando/panggil-aman]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[50%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_komando.py::</span><span style="color:#e2e8f0">test_loket_izin_lama_sudah_tidak_ada[/api/komando/panggil]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[51%]</span></div>
+    <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 15 uji lain dalam kelompok ini · semuanya PASSED</div>
+    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ KPI posko dan pemangkasan v6: MTTC dan insiden dari kejadian nyata, tanpa angka rekaan ──</div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_kpi_posko.py::</span><span style="color:#e2e8f0">test_potret_tanpa_komponen_dekoratif</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[54%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_kpi_posko.py::</span><span style="color:#e2e8f0">test_berkas_dekoratif_sudah_tidak_disajikan[/static/radar.js]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[54%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_kpi_posko.py::</span><span style="color:#e2e8f0">test_berkas_dekoratif_sudah_tidak_disajikan[/static/peta.js]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[54%]</span></div>
+    <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 3 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Latihan terpisah dari operasi: reset dan mesin waktu tidak menghapus kejadian sungguhan ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_latihan_terpisah.py::</span><span style="color:#e2e8f0">test_pulih_insiden_log_asli_tidak_disebut_latihan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[54%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_latihan_terpisah.py::</span><span style="color:#e2e8f0">test_pulih_insiden_log_asli_tidak_disebut_latihan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[55%]</span></div>
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_latihan_terpisah.py::</span><span style="color:#e2e8f0">test_reset_dan_mesin_waktu_ditolak_selama_insiden_log_asli</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[55%]</span></div>
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_latihan_terpisah.py::</span><span style="color:#e2e8f0">test_temuan_log_asli_yang_belum_ditriase_juga_mengunci_reset</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[55%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 2 uji lain dalam kelompok ini · semuanya PASSED</div>
-    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Linimasa 60 menit (data latihan), pita anomali AI per aset, KPI MTTC dan insiden ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_linimasa.py::</span><span style="color:#e2e8f0">test_posko_baru_berisi_60_menit_data_latihan_yang_bersih</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[55%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_linimasa.py::</span><span style="color:#e2e8f0">test_data_latihan_berbenih_tetap</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[56%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_linimasa.py::</span><span style="color:#e2e8f0">test_setiap_60_detik_menjadi_satu_titik_posko</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[56%]</span></div>
-    <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 3 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Sinergi IT/OT: kabar Modbus menaikkan pengendali genset ke WASPADA ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ot.py::</span><span style="color:#e2e8f0">test_genset_terdaftar_sebagai_aset_ot_di_topologi_dan_radar</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[57%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ot.py::</span><span style="color:#e2e8f0">test_kabar_modbus_menaikkan_genset_ke_waspada_sebelum_serangan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[57%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ot.py::</span><span style="color:#e2e8f0">test_perketat_genset_menurunkan_peluang_di_bawah_ambang</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[57%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ot.py::</span><span style="color:#e2e8f0">test_genset_terdaftar_sebagai_aset_ot_di_topologi</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[56%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ot.py::</span><span style="color:#e2e8f0">test_kabar_modbus_menaikkan_genset_ke_waspada_sebelum_serangan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[56%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ot.py::</span><span style="color:#e2e8f0">test_perketat_genset_menurunkan_peluang_di_bawah_ambang</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[56%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 3 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Aturan OT, label MITRE ATT&amp;CK, label sumber data, dan pengesahan dua tanda tangan LAPSIT ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ot_mitre_lapsit.py::</span><span style="color:#e2e8f0">test_aturan_ot_terbuka_sesuai_dokumentasi</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[58%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ot_mitre_lapsit.py::</span><span style="color:#e2e8f0">test_jalur_ot_resmi_bukan_temuan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[58%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ot_mitre_lapsit.py::</span><span style="color:#e2e8f0">test_koneksi_ot_tanpa_izin_menjadi_temuan_sekali_per_episode</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[58%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ot_mitre_lapsit.py::</span><span style="color:#e2e8f0">test_aturan_ot_terbuka_sesuai_dokumentasi</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[57%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ot_mitre_lapsit.py::</span><span style="color:#e2e8f0">test_jalur_ot_resmi_bukan_temuan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[57%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_ot_mitre_lapsit.py::</span><span style="color:#e2e8f0">test_koneksi_ot_tanpa_izin_menjadi_temuan_sekali_per_episode</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[57%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 20 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Paket pasang luring: sidik jari SHA-256, pemasangan tanpa internet ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_paket_luring.py::</span><span style="color:#e2e8f0">test_paket_utuh_lolos_pemeriksaan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[62%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_paket_luring.py::</span><span style="color:#e2e8f0">test_satu_bait_berubah_langsung_ditolak</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[62%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_paket_luring.py::</span><span style="color:#e2e8f0">test_pemasang_menerima_paket_utuh</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[63%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_paket_luring.py::</span><span style="color:#e2e8f0">test_paket_utuh_lolos_pemeriksaan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[61%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_paket_luring.py::</span><span style="color:#e2e8f0">test_satu_bait_berubah_langsung_ditolak</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[61%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_paket_luring.py::</span><span style="color:#e2e8f0">test_pemasang_menerima_paket_utuh</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[61%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 5 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Paket pasang Ubuntu 24.04: tanda tangan Ed25519, manifest SHA-256, pemasang menolak paket yang diubah ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_paket_ubuntu.py::</span><span style="color:#e2e8f0">test_paket_tersusun_lengkap_terkunci_dan_tanpa_rahasia</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[64%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_paket_ubuntu.py::</span><span style="color:#e2e8f0">test_payload_deterministik_dari_commit_dan_wheel_yang_sama</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[64%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_paket_ubuntu.py::</span><span style="color:#e2e8f0">test_pembuat_paket_menolak_kunci_privat_wheel_ganda_dan_versi_aneh</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[64%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_paket_ubuntu.py::</span><span style="color:#e2e8f0">test_paket_tersusun_lengkap_terkunci_dan_tanpa_rahasia</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[62%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_paket_ubuntu.py::</span><span style="color:#e2e8f0">test_payload_deterministik_dari_commit_dan_wheel_yang_sama</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[62%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_paket_ubuntu.py::</span><span style="color:#e2e8f0">test_pembuat_paket_menolak_kunci_privat_wheel_ganda_dan_versi_aneh</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[63%]</span></div>
+    <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 21 uji lain dalam kelompok ini · semuanya PASSED</div>
+    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Pengerasan nyata: paket per aset, diterapkan admin, bobot turun hanya setelah TERLAPOR, kedaluwarsa 7 hari ──</div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_pengerasan.py::</span><span style="color:#e2e8f0">test_laporan_mencatat_pengunggah_dan_masa_berlaku</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[67%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_pengerasan.py::</span><span style="color:#e2e8f0">test_laporan_kedaluwarsa_mengembalikan_bobot_paparan_dan_bisa_dilapor_ulang</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[67%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_pengerasan.py::</span><span style="color:#e2e8f0">test_satu_alamat_satu_paket_aktif</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[67%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 21 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Rantai bukti forensik: bukti sebelum isolasi, isolasi darurat, cocok hash ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_rantai_bukti.py::</span><span style="color:#e2e8f0">test_setiap_playbook_diawali_amankan_bukti_sebelum_pemutusan[ransomware]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[68%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_rantai_bukti.py::</span><span style="color:#e2e8f0">test_setiap_playbook_diawali_amankan_bukti_sebelum_pemutusan[ddos]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[69%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_rantai_bukti.py::</span><span style="color:#e2e8f0">test_setiap_playbook_diawali_amankan_bukti_sebelum_pemutusan[sabotase_ot]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[69%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_rantai_bukti.py::</span><span style="color:#e2e8f0">test_setiap_playbook_diawali_amankan_bukti_sebelum_pemutusan[ransomware]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[71%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_rantai_bukti.py::</span><span style="color:#e2e8f0">test_setiap_playbook_diawali_amankan_bukti_sebelum_pemutusan[ddos]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[71%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_rantai_bukti.py::</span><span style="color:#e2e8f0">test_setiap_playbook_diawali_amankan_bukti_sebelum_pemutusan[sabotase_ot]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[71%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 34 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Saksi Berjenjang Luring: posko → satuan atasan → jenjang di atasnya; mundur atau bercabang ditolak ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_saksi.py::</span><span style="color:#e2e8f0">test_tanda_tangan_python_murni_sama_dengan_cryptography</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[76%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_saksi.py::</span><span style="color:#e2e8f0">test_alat_atasan_hanya_pustaka_bawaan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[76%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_saksi.py::</span><span style="color:#e2e8f0">test_kunci_jenjang_izin_600_dan_tidak_pernah_ditimpa</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[76%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_saksi.py::</span><span style="color:#e2e8f0">test_tanda_tangan_python_murni_sama_dengan_cryptography</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[78%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_saksi.py::</span><span style="color:#e2e8f0">test_alat_atasan_hanya_pustaka_bawaan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[78%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_saksi.py::</span><span style="color:#e2e8f0">test_kunci_jenjang_izin_600_dan_tidak_pernah_ditimpa</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[78%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 31 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Tahan dijaga server: token sekali pakai, batas 0,6 / 1,5 detik, semua jalur pemutus ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_tahan.py::</span><span style="color:#e2e8f0">test_tanpa_token_ditolak_428</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[82%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_tahan.py::</span><span style="color:#e2e8f0">test_dilepas_terlalu_cepat_ditolak_lalu_ditahan_penuh_diterima_dan_tercatat</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[82%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_tahan.py::</span><span style="color:#e2e8f0">test_token_sekali_pakai_dan_terikat_akun_layanan_tujuan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[82%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_tahan.py::</span><span style="color:#e2e8f0">test_tanpa_token_ditolak_428</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[84%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_tahan.py::</span><span style="color:#e2e8f0">test_dilepas_terlalu_cepat_ditolak_lalu_ditahan_penuh_diterima_dan_tercatat</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[84%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_tahan.py::</span><span style="color:#e2e8f0">test_token_sekali_pakai_dan_terikat_akun_layanan_tujuan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[84%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 8 uji lain dalam kelompok ini · semuanya PASSED</div>
-    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Telemetri &amp; siaran: panel bergerak, dapur tunggal, tambalan delta ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_telemetri.py::</span><span style="color:#e2e8f0">test_telemetri_wajib_login[/api/telemetri]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[84%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_telemetri.py::</span><span style="color:#e2e8f0">test_telemetri_wajib_login[/api/telemetri/siaran]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[84%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_telemetri.py::</span><span style="color:#e2e8f0">test_pengamat_boleh_melihat_tetapi_tidak_memicu</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[85%]</span></div>
+    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Telemetri &amp; siaran: postur dan topologi, dapur tunggal, tambalan delta ──</div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_telemetri.py::</span><span style="color:#e2e8f0">test_telemetri_wajib_login[/api/telemetri]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[86%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_telemetri.py::</span><span style="color:#e2e8f0">test_telemetri_wajib_login[/api/telemetri/siaran]</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[86%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_telemetri.py::</span><span style="color:#e2e8f0">test_pengamat_boleh_melihat_tetapi_tidak_memicu</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[86%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 16 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Tindak lanjut LAPSIT: aturan tetap, berdasar data, saran bukan perintah, bukti dulu ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_tindak_lanjut.py::</span><span style="color:#e2e8f0">test_kondisi_rutin_menyarankan_cadangan_tanpa_butir_segera</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[88%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_tindak_lanjut.py::</span><span style="color:#e2e8f0">test_saran_mengikuti_doktrin_bukti_dulu_lalu_putus_lalu_serahkan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[88%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_tindak_lanjut.py::</span><span style="color:#e2e8f0">test_ekspor_lapsit_tidak_menjalankan_saran_apa_pun</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[88%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_tindak_lanjut.py::</span><span style="color:#e2e8f0">test_kondisi_rutin_menyarankan_cadangan_tanpa_butir_segera</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[89%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_tindak_lanjut.py::</span><span style="color:#e2e8f0">test_saran_mengikuti_doktrin_bukti_dulu_lalu_putus_lalu_serahkan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[89%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_tindak_lanjut.py::</span><span style="color:#e2e8f0">test_ekspor_lapsit_tidak_menjalankan_saran_apa_pun</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[90%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 4 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Titik periksa Ed25519: kunci berevolusi, auditor memeriksa dengan kunci publik saja ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_titik_periksa.py::</span><span style="color:#e2e8f0">test_ed25519_murni_sama_dengan_cryptography</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[89%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_titik_periksa.py::</span><span style="color:#e2e8f0">test_alat_auditor_tidak_mengimpor_pustaka_luar</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[89%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_titik_periksa.py::</span><span style="color:#e2e8f0">test_mode_demo_tanpa_kunci_hmac_tidak_aktif</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[90%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_titik_periksa.py::</span><span style="color:#e2e8f0">test_ed25519_murni_sama_dengan_cryptography</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[90%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_titik_periksa.py::</span><span style="color:#e2e8f0">test_alat_auditor_tidak_mengimpor_pustaka_luar</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[91%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_titik_periksa.py::</span><span style="color:#e2e8f0">test_mode_demo_tanpa_kunci_hmac_tidak_aktif</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[91%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 13 uji lain dalam kelompok ini · semuanya PASSED</div>
-    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Triase &amp; Kesiapan Siber: penutupan peringatan beralasan, nilai A–E terbuka ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_triase_kesiapan.py::</span><span style="color:#e2e8f0">test_huruf_mengikuti_batas_terbuka</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[92%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_triase_kesiapan.py::</span><span style="color:#e2e8f0">test_nilai_awal_mengikuti_rumus_terbuka</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[93%]</span></div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_triase_kesiapan.py::</span><span style="color:#e2e8f0">test_kabar_ancaman_menurunkan_kedua_sub_skor_dan_perketat_memulihkannya</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[93%]</span></div>
-    <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 13 uji lain dalam kelompok ini · semuanya PASSED</div>
+    <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Triase peringatan: penutupan beralasan, tingkat risiko heuristik, tanpa nilai huruf ──</div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_triase.py::</span><span style="color:#e2e8f0">test_potret_tanpa_nilai_huruf_kesiapan</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[93%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_triase.py::</span><span style="color:#e2e8f0">test_peringatan_dini_memakai_tingkat_bukan_persen_di_log</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[94%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_triase.py::</span><span style="color:#e2e8f0">test_false_positive_menurunkan_waspada_tanpa_menghapus_apa_pun</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[94%]</span></div>
+    <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 10 uji lain dalam kelompok ini · semuanya PASSED</div>
     <div style="color:#38bdf8;font-weight:700;margin:8px 0 2px;white-space:pre-wrap;word-break:break-all;margin:0">── ▶ Verifikasi audit tanpa server: CLI mandiri menghitung ulang rantai HMAC log audit dan buku bukti ──</div>
-    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_verifikasi_audit.py::</span><span style="color:#e2e8f0">test_log_asli_dinyatakan_utuh_dan_sidik_jari_terakhir_sama_dengan_server</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[95%]</span></div>
+    <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_verifikasi_audit.py::</span><span style="color:#e2e8f0">test_log_asli_dinyatakan_utuh_dan_sidik_jari_terakhir_sama_dengan_server</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[96%]</span></div>
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_verifikasi_audit.py::</span><span style="color:#e2e8f0">test_isi_entri_diubah_tertangkap_beserta_nomornya</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[96%]</span></div>
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_verifikasi_audit.py::</span><span style="color:#e2e8f0">test_entri_dihapus_di_tengah_tertangkap</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[96%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 14 uji lain dalam kelompok ini · semuanya PASSED</div>
@@ -782,31 +911,36 @@ Cuplikan **keluaran asli** `./run_tests.sh` (tiga uji pertama tiap kelompok dita
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_versi.py::</span><span style="color:#e2e8f0">test_alat_pengemas_membaca_versi_yang_sama</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[99%]</span></div>
     <div style="white-space:pre-wrap;word-break:break-all;margin:0"><span style="color:#64748b">test_versi.py::</span><span style="color:#e2e8f0">test_tidak_ada_label_versi_tertulis_langsung</span> <span style="color:#4ade80;font-weight:700">PASSED</span> <span style="color:#64748b">[99%]</span></div>
     <div style="color:#64748b;font-style:italic;white-space:pre-wrap;word-break:break-all;margin:0">   ⋯ 2 uji lain dalam kelompok ini · semuanya PASSED</div>
-    <div style="margin-top:10px;padding:6px 10px;border-radius:6px;background:rgba(74,222,128,.12);color:#4ade80;font-weight:700;text-align:center;white-space:pre-wrap;word-break:break-all;margin:0">═══════ 517 passed in 61.01s ═══════</div>
+    <div style="margin-top:10px;padding:6px 10px;border-radius:6px;background:rgba(74,222,128,.12);color:#4ade80;font-weight:700;text-align:center;white-space:pre-wrap;word-break:break-all;margin:0">═══════ 567 passed in 102.07s ═══════</div>
   </div>
 </div>
 
 
-Setiap uji tampil satu baris beserta hasilnya. Target: `517 passed`.
+Setiap uji tampil satu baris beserta hasilnya. Target: `567 passed` (di Linux sebagai root dengan `nft` dan `unshare`; di tempat lain `561 passed, 6 skipped`).
 
 | Kelompok uji | Jumlah | Yang dijamin |
 | --- | --- | --- |
-| Keamanan dan akses | 38 | _Login_, peran, batas laju, _header_ keamanan, batas ukuran kiriman, log audit antimanipulasi |
+| Keamanan dan akses | 43 | _Login_, peran, batas laju, _header_ keamanan, batas ukuran kiriman, log audit antimanipulasi; PBKDF2 600.000 putaran dan migrasi; HTTPS wajib dari jaringan di produksi |
 | Rantai bukti forensik | 37 | Bukti sebelum isolasi, isolasi darurat beralasan, pemulihan wajib cocok _hash_; berlaku juga untuk Sabotase OT |
-| Kamus istilah | 41 | Seluruh label (kini istilah satuan) berasal dari satu kamus |
-| Rantai komando dan laporan | 22 | Isolasi praotorisasi, LAPSIT tepat sekali, nomor tidak berulang |
+| Kamus istilah | 38 | Seluruh label (kini istilah satuan) berasal dari satu kamus |
+| Rantai komando dan laporan | 18 | Isolasi praotorisasi, LAPSIT tepat sekali, nomor tidak berulang; kontak PIC per aset; loket Quick Call sudah tidak ada |
 | Telemetri dan siaran | 19 | Satu dapur untuk semua layar, ralat delta identik dengan _server_ |
 | Intelijen ancaman dan Security Orchestration, Automation and Response (SOAR) | 18 | Peringatan dini, pengerasan aset, isolasi bertahap |
 | Manajemen akun | 27 | Pendaftaran aman, pemisahan peran, dasbor akun Operator, wajib ganti sandi awal |
 | Mesin Deteksi Aturan | 24 | Ambang terbuka dikunci (gagal ke-7 belum, ke-8 terdeteksi); jendela waktu; tanpa penggandaan; hanya menaikkan WASPADA; Perketat dan triase; label isolasi memakai nama Operator dan nomor bukti sebenarnya |
-| Linimasa dan KPI | 6 | Data latihan bersih dan berbenih tetap; satu titik per 60 detik; tanda insiden; pita AI dan berakhirnya; KPI dari kejadian nyata |
+| KPI posko dan pemangkasan v6 | 6 | Potret tanpa peta, radar, beban, linimasa, dan nilai huruf; berkas skripnya tidak disajikan; Cek indikator tidak ada; KPI dari kejadian nyata |
 | AI lokal | 10 | Model dilatih lokal dengan benih tetap; tanpa alarm palsu; Modbus tak wajar → WASPADA beserta alasan; gabungan dengan CTI; Perketat; penilaian dalam milidetik; berjalan tanpa jaringan |
 | Paket pasang luring | 8 | Daftar sidik jari SHA-256 mencakup setiap berkas; satu bait berubah, berkas hilang, berkas selundupan, atau jalur keluar paket langsung ditolak; pemasangan memakai `--no-index`; paket tanpa `.env`/`.venv`/data |
-| Impor log luring | 38 | auth.log, firewall, CSV, Wazuh alerts.json, dan Suricata eve.json dibaca tanpa nama akun; jam Modbus dari stempel sensor; baris tidak sah dilewati dan dihitung; aturan yang sama dengan latihan; dua kunci utuh; log audit tanpa isi log; hanya jalur impor boleh ≈2 MB dan hanya dengan token; batas laju |
+| Impor log luring | 44 | auth.log, firewall, CSV, Wazuh alerts.json, dan Suricata eve.json dibaca tanpa nama akun; jam Modbus dari stempel sensor; baris tidak sah dilewati dan dihitung; aturan yang sama dengan latihan; dua kunci utuh; log audit tanpa isi log; hanya jalur impor boleh ≈2 MB dan hanya dengan token; batas laju; nama pengguna penyerang tidak bisa memalsukan alamat sumber; baris ringkasan rsyslog dibuka; catatan jeda log bukan temuan |
 | Aturan OT, label MITRE ATT&CK, label sumber data, pengesahan LAPSIT | 23 | Jalur OT resmi dan perintah baca bukan temuan; jendela pemeliharaan 22.00–02.00 diuji per jam; rantai IT → OT; dua kunci utuh (genset hanya WASPADA, tanpa insiden, bukti, atau isolasi); setiap aturan dan skenario berlabel ATT&CK; AI tanpa label; setiap peringatan menulis sumber datanya; LAPSIT memuat teknik ATT&CK dan dua tanda tangan |
-| Sinergi IT/OT | 6 | Genset (Modbus 502) terdaftar; kabar Modbus → WASPADA; Perketat; tanpa alarm palsu IT ⇄ OT; Sabotase OT: bukti → putus jalur ≈1,2 dtk, genset tetap menyala; pemulihan terkunci bila _hash_ beda |
+| Sinergi IT/OT | 6 | Genset (Modbus 502) terdaftar; kabar Modbus → WASPADA; Perketat; tanpa alarm palsu IT ⇄ OT; Sabotase OT: bukti → putus jalur setelah jeda terprogram 1,2 dtk, genset tetap menyala; pemulihan terkunci bila _hash_ beda |
 | Verifikasi audit tanpa _server_ | 17 | CLI mandiri menghitung ulang rantai HMAC log audit dan Buku Rantai Bukti; isi diubah, entri dihapus, entri dari log lain disisipkan, baris rusak, dan kunci salah tertangkap beserta letaknya; `--cocokkan` menangkap log yang dipotong di ujung; kunci tidak pernah dicetak; tanpa kode aplikasi dan tanpa jaringan |
-| Triase dan Kesiapan Siber | 16 | Rumus Kesiapan Siber terbuka (dua sub-skor, nilai = yang lebih rendah, huruf A–E); kabar ancaman menurunkan nilai, Perketat memulihkannya; penutupan peringatan wajib beralasan dan hanya untuk Operator |
+| Triase peringatan | 13 | Penutupan peringatan wajib beralasan dan hanya untuk Operator; tidak ada yang dihapus; bukti baru membuka lagi; tanpa nilai huruf; log memakai tingkat heuristik, bukan persen |
+| Brankas Bukti | 17 | Amplop hanya dibuka kunci satuan atasan; disk dikeraskan dan tulis-sekali; amplop dirusak atau ditukar ketahuan; log impor disegel asli; mode produksi tanpa kunci atasan menolak menyegel |
+| Coba Jalan Pintas | 3 | Lima jalan pintas ditolak kode penegak asli di lab sekali pakai; log audit, buku rantai bukti, pencacah nomor, dan insiden posko tidak berubah; nama percobaan di luar daftar ditolak |
+| Pelaporan ke CSIRT (Peraturan BSSN 1/2024) | 3 | Isi wajib Pasal 15 ayat (4) diperiksa; tenggat 1 x 24 jam dihitung dan LEWAT ditandai; tanpa bukti tersegel = BELUM lengkap; kontak pelapor tidak dikarang |
+| Pembagian hak akses | 2 | Tabel diturunkan dari rute yang dijaga `butuh_izin()`; Pengamat ditolak 403 di setiap baris berizin ubah |
+| Pengerasan nyata | 24 | Paket tanpa menurunkan angka; laporan palsu ditolak; skrip Linux dijalankan sungguhan (6 uji, butuh *root*); TERLAPOR mencatat pengunggah dan kedaluwarsa 7 hari; satu alamat satu paket; paket bertahan saat *server* mulai ulang |
 | Paket pasang Ubuntu 24.04 | 24 | _Payload_ deterministik dan bertanda tangan Ed25519; satu bita berubah, kunci lain, atau berkas tak tercatat → pemasangan ditolak; versi turun ditolak, `--kembali` dan `--hapus` berjalan |
 | Titik periksa Ed25519 | 16 | Ed25519 murni di alat auditor sama dengan pustaka _cryptography_; akar dibuat sekali dan dicatat; entri diubah, log dipotong, akar salah, titik periksa ditandatangani ulang kunci curian → tertangkap; kunci lama tidak tersisa di disk |
 | Saksi Berjenjang Luring | 34 | Penandatangan Ed25519 Python murni identik dengan _cryptography_; saksi diterima, dicatat, Tanda Terima sah; saksi lama sesudah saksi baru → digulung mundur; cabang bertanda tangan sah → bercabang; berkas disunting, pengirim tak diharapkan, Buku Saksi sendiri disunting → ditolak; jenjang bawah menulis ulang bukunya → tertangkap di jenjang atas; auditor `--saksi` menangkap log dan titik periksa yang digulung mundur bersama; `POST /api/saksi` hanya Operator, 409 di mode demo |
@@ -822,7 +956,7 @@ Setiap uji tampil satu baris beserta hasilnya. Target: `517 passed`.
 ### 4.3 Mengemas untuk Distribusi
 
 ```bash
-python tools/kemas_rilis.py      # → dist/nusantara-shield-v5.4.4.zip (≈ 17 MB, termasuk dokumen PDF)
+python tools/kemas_rilis.py      # → dist/nusantara-shield-v6.0.0.zip (≈ 17 MB, termasuk dokumen PDF)
 ```
 
 Paket dibuat **tanpa** `.venv`, `.env`, data operasional, dan *cache*. Penerima cukup mengulang langkah 4.1.
@@ -836,7 +970,7 @@ Untuk posko tanpa internet, kode dan seluruh pustaka dikemas menjadi satu zip be
 python tools/kemas_luring.py --platform win_amd64 --python 3.12           # posko Windows 64-bit
 python tools/kemas_luring.py --platform macosx_14_0_arm64 --python 3.12   # posko Mac Apple Silicon
 python tools/kemas_luring.py                                              # posko sama dengan komputer ini
-#    → dist/nusantara-shield-v5.4.4-luring-<platform>.zip + dua sidik jari untuk berita acara
+#    → dist/nusantara-shield-v6.0.0-luring-<platform>.zip + dua sidik jari untuk berita acara
 
 # 2) Di posko tanpa internet: ekstrak zip, masuk ke foldernya, lalu
 python pasang_luring.py --periksa-saja    # cocokkan sidik jari SHA256SUMS dengan berita acara
@@ -923,9 +1057,9 @@ Layanan `nusantara-shield.service` berjalan sebagai `nshield` dengan `ProtectSys
 ## 5. Cara Penggunaan Singkat
 
 1. **Masuk.** Buka alamat _server_ di peramban, lalu masuk sebagai `operator` (boleh bertindak) atau `pengamat` (melihat dan mencetak LAPSIT). Sandi diambil dari pengaturan `NS_OPERATOR_PASSWORD` dan `NS_VIEWER_PASSWORD`, atau dicetak di terminal saat _server_ menyala.
-2. **Baca situasi.** Kotak Postur, Topologi Internal atau Peta Global, Radar Anomali, dan pita Radio CTI menunjukkan kondisi seluruh aset.
+2. **Baca situasi.** Kotak Postur, KPI, topologi internal, dan panel Peringatan Dini menunjukkan kondisi seluruh aset.
 3. **Latih skenario.** Pada panel Latihan, pilih target layanan dan skenario (_Ransomware_, Distributed Denial of Service (DDoS), Cadangan mati, atau Sabotase OT). Tombol latihan OT menyiarkan kabar Modbus untuk melihat peringatan dini; tombol **Latihan AI** menyuntik lalu lintas tak wajar untuk melihat AI lokal bekerja.
-4. **Tangani insiden.** Di Action Center, tahan tombol **EKSEKUSI ISOLASI** selama 0,6 detik. Bukti disegel lebih dulu, lalu pemutusan berjalan dan LAPSIT terbit.
+4. **Tangani insiden.** Di Pusat Keputusan, tahan tombol **EKSEKUSI ISOLASI** selama 0,6 detik. Bukti disegel lebih dulu, lalu pemutusan berjalan dan LAPSIT terbit.
 5. **Pulihkan dan laporkan.** Centang langkah _playbook_ yang tersisa; tombol Pulihkan terbuka setelah sidik jari bukti cocok ulang. LAPSIT dapat diekspor ke PDF dari tab "Audit & LAPSIT".
 
 ---
@@ -976,7 +1110,7 @@ Kamus ini untuk pembaca yang tidak berlatar militer atau teknis. Istilah diurutk
 | **_Tabletop exercise_** (TTX) | Latihan diskusi skenario | Latihan untuk pimpinan: yang diuji keputusan saat insiden, bukan kemampuan teknis. Belum dibangun; masuk peta jalan. |
 | **_Webhook_** | Panggilan otomatis | Pesan otomatis dari satu sistem ke sistem lain, misalnya perintah ke sakelar jaringan. |
 | **AAR** | _After-Action Review_ (tinjauan pascatindakan) | Rapat evaluasi setelah insiden: apa yang terjadi, apa penyebabnya, dan apa yang diperbaiki. |
-| **Action Center** | Pusat tindakan | Panel di dasbor tempat Operator melihat insiden dan menekan tombol isolasi. |
+| **Pusat Keputusan** | Pusat tindakan (dahulu *Action Center*) | Panel di dasbor tempat Operator melihat insiden dan menekan tombol isolasi. |
 | **AI lokal** | Kecerdasan buatan yang berjalan di komputer sendiri | Model yang dilatih dan dihitung di _server_ satuan, tanpa mengirim data ke internet. |
 | **Alamat IP** | Alamat _Internet Protocol_ | Nomor unik setiap perangkat di jaringan, seperti nomor rumah. |
 | **API** | _Application Programming Interface_ | "Loket" tempat layar dan _server_ saling meminta data. |
@@ -1008,10 +1142,9 @@ Kamus ini untuk pembaca yang tidak berlatar militer atau teknis. Istilah diurutk
 | **Isolation Forest** | Nama algoritma _machine learning_ | Cara mesin menemukan data yang aneh: data yang tidak wajar paling cepat "terpisah" dari kelompoknya. |
 | **IT** | _Information Technology_ (teknologi informasi) | Komputer kantor, _server_, dan jaringannya. |
 | **Kesdam** | Kesehatan Daerah Militer | Badan pelaksana kesehatan di tingkat Kodam, membawahi rumah sakit jajaran. |
-| **Kesiapan Siber (nilai)** | Rapor A–E kesiapan layanan dan posko | Gabungan dua sub-skor 0–100, Kerawanan dan Insiden; yang dipakai adalah yang lebih rendah. |
 | **Kodam** | Komando Daerah Militer | Komando TNI AD tingkat wilayah (provinsi). |
 | **LAPSIT** | Laporan Situasi | Laporan resmi singkat tentang insiden: apa, di mana, kapan, dan tindakan yang diambil. |
-| **LLM** | _Large Language Model_ (model bahasa besar) | AI penyusun teks, misalnya Llama 3 8B. Di proyek ini masih rencana. |
+| **LLM** | _Large Language Model_ (model bahasa besar) | AI penyusun teks, misalnya Qwen2.5-7B-Instruct. Di proyek ini masih rencana. |
 | **Log audit** | Catatan jejak | Daftar siapa melakukan apa dan kapan di dalam sistem. |
 | **Luring** | Di luar jaringan (_offline_) | Berjalan tanpa sambungan internet. |
 | **Mabes** | Markas Besar | Markas pusat, misalnya Mabes TNI atau Mabesad (Markas Besar TNI AD). |

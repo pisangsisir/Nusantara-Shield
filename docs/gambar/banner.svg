@@ -155,7 +155,7 @@
     <rect width="185" height="34" rx="17" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
     <circle cx="19" cy="17" r="4.5" fill="#38BDF8"/>
     <circle cx="19" cy="17" r="8" fill="#38BDF8" fill-opacity=".18"/>
-    <text x="33" y="22" class="mono" font-size="13" fill="#e4e4e7" letter-spacing=".6">517 UJI OTOMATIS</text>
+    <text x="33" y="22" class="mono" font-size="13" fill="#e4e4e7" letter-spacing=".6">567 UJI OTOMATIS</text>
   </g>
   <g transform="translate(421,372)">
     <rect width="169" height="34" rx="17" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
@@ -170,7 +170,7 @@
     <text x="33" y="22" class="mono" font-size="13" fill="#e4e4e7" letter-spacing=".6">DATA SINTETIS</text>
   </g>
 
-  <text x="1216" y="416" text-anchor="end" class="mono" font-size="12" letter-spacing="2" fill="#64748b">v5.4.4</text>
+  <text x="1216" y="416" text-anchor="end" class="mono" font-size="12" letter-spacing="2" fill="#64748b">v6.0.0</text>
   <rect y="434" width="1280" height="6" fill="url(#pelangi)"/>
 </g>
 <rect x=".75" y=".75" width="1278.5" height="438.5" rx="23.5" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="1.5"/>

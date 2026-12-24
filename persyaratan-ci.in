@@ -1,0 +1,6 @@
+# Masukan kunci CI (paket-aplikasi.yml). Jangan dipasang langsung; yang dipasang adalah persyaratan-ci.txt
+# (versi dan SHA-256 setiap berkas dipaku; pip --require-hashes menolak berkas lain).
+# Buat ulang setelah requirements.txt berubah, dengan versi yang sudah lulus pytest di mesin pengembang:
+#   uv pip compile --universal --generate-hashes --python-version 3.12 -c <pip freeze> -o persyaratan-ci.txt persyaratan-ci.in
+-r requirements.txt
+pyinstaller>=6.10,<7

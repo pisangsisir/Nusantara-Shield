@@ -2,6 +2,82 @@
 
 Seluruh kode dikembangkan sejak **15 Oktober 2026**, setelah publikasi program Kartika Cyber Hackathon 2026 (12 Oktober 2026), sesuai Deklarasi di Proposal §6.1 (Rulebook bagian G). Repositori Git ini dimulai pada **20 Oktober 2026**; riwayat sebelumnya disusun dari folder versi dan folder cadangan per fase yang tersimpan di laptop pengembang (beserta catatan `BACA-SAYA.txt`), bukan dari commit.
 
+## v6.0.0 — 16 November 2026 (cabang `final/v6`, belum digabung ke `master` selama penjurian)
+
+Hasil audit internal sebagai CTO dan auditor forensik: dasbor dipangkas sampai hanya memuat hal yang nyata atau berlabel jelas, dan temuan keamanannya ditutup. Rincian dan alasannya: Dokumentasi Teknis §3.12.
+
+### Dibuang (angka rekaan yang tampak terukur, atau simulasi tanpa guna)
+- **Peta Global Makro** (asal serangan fiktif), **Radar Anomali**, meteran **Beban Jaringan** (*throughput* dan paket/detik diturunkan dari bilangan acak, linimasa beban 60 menit, pita AI), **Radio CTI** berjalan, **Quick Call** (hanya mencatat), **Cek indikator** (6 indikator contoh), dan **nilai huruf Kesiapan Siber** (bobot tanpa dasar ukur).
+- `static/peta.js`, `static/radar.js`, `static/penjadwal.js`; loket `POST /api/indikator/cari` dan `POST /api/komando/panggil`; di `app/` dan `static/` berkurang bersih ±1.400 baris (termasuk ±330 baris CSS).
+- Lalu lintas siaran ke 300 layar turun dari 0,27 ke 0,09 MB/detik (siaga) dan dari 0,41 ke 0,16 MB/detik (serangan); CPU *server* 1,38% → 1,20% dan 1,60% → 1,37% (alat dan mesin yang sama).
+
+### Disederhanakan dan diberi label jujur
+- Peringatan dini menampilkan **tingkat** (rendah, sedang, tinggi, sangat tinggi) dari bobot heuristik terbuka, bukan persen; log memakai kata yang sama.
+- AI lokal ditandai **DATA LATIHAN** (masih menilai pola sintetis, belum log asli).
+- Label Indonesia: **Ringkasan Posko**, **Pusat Keputusan**, **Peringatan Dini**. Topologi menjadi satu-satunya gambaran jaringan.
+- Mode Operasi: dengan `NS_LATIHAN=0`, alat latihan (skenario, kabar CTI sintetis, latihan AI dan deteksi) disembunyikan dari dasbor; status latihan ikut disiarkan.
+- Klaim di dokumen: "memutus dalam 1,2 detik" menjadi **jeda terprogram 1,2 detik**; "≈66% → ≈20%" menjadi **tinggi → rendah (heuristik)**; "berfungsi penuh" menjadi **alur inti berfungsi, sensor dan perintah perangkat masih simulasi**; angka CPU diukur ulang.
+
+### Keamanan
+- **Brankas Bukti:** mode produksi (`NS_MODE=prod`) **menolak menyegel bukti tanpa `NS_KUNCI_ATASAN`** dan tidak pernah menulis kunci privat ke disk; peringatan di log saat *server* menyala; `pasang.sh --kunci-atasan BERKAS` memasang kunci publik (menolak berkas yang memuat kunci privat).
+- **Pengerasan:** status **TERVERIFIKASI** diganti **TERLAPOR** (laporan mandiri aset, bukan bukti kriptografis); pengunggah dicatat; laporan **kedaluwarsa setelah 7 hari** (`NS_PERKETAT_MASA_HARI`) dan bobot paparan kembali sampai diperiksa ulang; satu alamat IP satu paket aktif; paket dan kode paket disimpan ke disk (0600, tulis atomik; `NS_PENGERASAN_FILE`), berkas yang sidik jarinya tidak cocok diabaikan.
+- **Sandi:** PBKDF2-SHA256 **600.000 putaran**; hash lama 200.000 putaran tetap bisa login lalu diaduk ulang dengan garam baru.
+- **HTTPS:** mode produksi menolak HTTP polos dari alamat selain 127.0.0.1 (`WajibHTTPS`); akses jaringan lewat *reverse proxy* TLS.
+- **Rantai pasok CI:** setiap Action dipaku ke SHA commit; pustaka dipasang dari `persyaratan-ci.txt` (versi yang lulus pytest, SHA-256 setiap berkas, `--require-hashes`); izin bawaan hanya baca, hanya tugas penempel rilis yang menulis. `SHA256SUMS-aplikasi.txt` ditandatangani kunci rilis di komputer pembuat rilis; cara memeriksanya di `paket/BACA-SAYA.txt`.
+
+### Dasar hukum, ruang uji, dan uji pada log publik
+- **Peraturan BSSN Nomor 1 Tahun 2024** dikutip sebagai dasar doktrin: Pasal 18 ayat (6) huruf b mewajibkan bukti insiden dikumpulkan dan dipelihara. LAPSIT mendapat bagian **Pelaporan ke CSIRT** yang memeriksa isi wajib Pasal 15 ayat (4) dan menghitung tenggat 1 x 24 jam Pasal 15 ayat (5); kontak pelapor dari `NS_KONTAK_PELAPOR` (pasang.sh menulis contohnya), tidak pernah dikarang.
+- **Coba Jalan Pintas** (`app/jalan_pintas.py`, tab di Alat Operator): lima pelanggaran doktrin dijalankan di lab sekali pakai dengan kode penegak yang sama; posko dan log audit tidak berubah. **Pembagian hak akses** (`GET /api/hak-peran`) diturunkan dari rute *server*.
+- **Naskah Demo** tiga babak dengan baris *Harapan* (tab, hanya Mode Latihan).
+- **Uji pada log publik** (`tools/uji_log_publik.py`, Loghub OpenSSH 2.000 baris): 5 dari 5 alamat yang mencapai ambang ditemukan, 0 berlebih, 0 terlewat. Uji ini menemukan dua celah pengurai yang ditutup: nama pengguna berspasi (dan teks " from … port …" palsu di dalam nama) serta baris ringkasan rsyslog "message repeated N times". Hitungan "dikenali" untuk log teks kini per baris, bukan per peristiwa.
+- **Catatan jeda log** (tingkat pengembangan): jeda tak wajar di berkas yang diimpor ditandai sebagai catatan; bukan temuan dan tidak menaikkan WASPADA.
+- Peta jalan (README, tabel status fitur): tambah **penugasan tim dan serah terima per giliran jaga**. Kini satu Operator menjalankan semua langkah lapangan; belum ada pembagian tugas ke Petugas Bukti, Teknisi OT, dan Perwira Penghubung. Belum dibangun.
+- Peta jalan menjadi tiga tingkat: **siap sekarang (v6)**, **pilot 32 hari**, **pengembangan (v7)**. Rencana Asisten Narasi tidak lagi menyebut Llama 3: kebijakan pemakaiannya melarang penggunaan militer; diganti syarat lisensi yang mengizinkan penggunaan pertahanan (misalnya Qwen2.5-7B-Instruct, Apache 2.0).
+- Rujukan NIST SP 800-61 dirinci: Rev. 2 untuk susunan fase Drill, Rev. 3 (2025) selaras dengan pemetaan CSF 2.0.
+
+### Panduan Belajar
+- Naskah Panduan Belajar diperbarui langsung ke v6 (78 halaman), menggantikan dua halaman pembaruan di depan PDF sebelumnya: fitur yang dibuang dihapus, tingkat risiko menggantikan persen, bab baru tentang dasar hukum Peraturan BSSN 1/2024, Brankas Bukti, paket Perketat yang dilaporkan dari aset, uji pada log publik, Coba Jalan Pintas, Naskah Demo, dan peta jalan tiga tingkat. Semua tangkapan layar diambil ulang dari v6.
+
+### Uji dan alat
+- 567 uji (32 kelompok; 6 butuh *root* Linux). Baru: `tests/test_jalan_pintas.py`, `tests/test_pelaporan_bssn.py`, `tests/test_hak_peran.py`, dan enam uji pengurai di `tests/test_impor_log.py`.
+- Sebelumnya di v6 ini: 553 uji (29 kelompok; 6 butuh *root* Linux). Baru: `tests/test_kpi_posko.py` dan `tests/test_triase.py` menggantikan uji linimasa dan nilai kesiapan; uji Brankas mode produksi, pengerasan v6, PBKDF2, dan wajib HTTPS.
+- `tools/ukur_beban.py` membagi layar ke beberapa akun Pengamat (pembatas laju per akun sejak v5.4.4 membuat pengukuran satu akun hanya menyisakan 120 dari 300 siaran).
+
+## v5.5.0 — 16 November 2026 (cabang `final/v5.5`, belum digabung ke `master` selama penjurian)
+
+Dua hal yang sebelumnya tampak berjalan tetapi masih simulasi kini sungguhan: Brankas Bukti dan tombol **Perketat**.
+
+### Brankas Bukti terenkripsi ke kunci satuan atasan (`app/brankas.py`)
+- Setiap barang bukti disegel dalam amplop **X25519 + HKDF-SHA256 + AES-256-GCM** untuk kunci publik satuan atasan (`NS_KUNCI_ATASAN`). Server posko, dan penyerang yang membobolnya, tidak bisa membukanya. Isi asli tidak pernah ditulis ke disk.
+- Amplop terikat ke nomor bukti dan nama berkasnya (AAD): amplop yang ditukar atau dipindah ke bukti lain ditolak.
+- Penyimpanan disk dikeraskan: folder 0700, folder bukti dikunci 0500 setelah disegel, berkas 0400; ditulis lewat `O_EXCL|O_NOFOLLOW` dan `dir_fd`, `fsync`, *rename* atomik; tidak pernah menimpa; tautan simbolik ditolak.
+- Buku rantai bukti mencatat SHA-256 isi **dan** amplop. Pemulihan menghitung ulang setiap amplop dari disk (tanpa membukanya); satu bita berubah, amplop ditukar, atau berkas hilang → pemulihan dikunci.
+- **Bukti asli:** berkas log yang diimpor Operator kini ikut disegel apa adanya; SHA-256-nya sama dengan saat impor. Barang bukti templat diberi label SIMULASI dan ukurannya ditulis sebagai perkiraan di lapangan.
+- Tombol **Serahkan** (`POST /api/bukti/{nomor}/serahkan`): paket serah terima berisi amplop, MANIFEST, dan berita acara, tanpa isi asli; ditolak bila bukti tidak utuh; tercatat di log audit.
+- `tools/brankas.py` untuk satuan atasan: `buat-kunci` (kunci privat terenkripsi kata sandi), `periksa` (tanpa kunci), `buka` (dengan kunci; SHA-256 isi asli dicocokkan).
+- LAPSIT menyebut sidik jari kunci penerima dan jumlah berkas asli/simulasi. Tanpa `NS_KUNCI_ATASAN`, mode disk memakai kunci SEMENTARA yang ditandai jelas.
+
+### Perketat menjadi pengerasan nyata (`app/pengerasan.py`)
+- Tombol **Perketat** kini menerbitkan **paket pengerasan** per aset; paparan tidak lagi turun begitu diklik, tetapi setelah laporan periksa dari aset itu **TERVERIFIKASI**.
+- Linux: aturan nftables di tabel milik sendiri (`inet nusantara_shield`), plus konfigurasi SSH (`PermitRootLogin no`, `MaxAuthTries 3`) yang diuji `sshd -t`. Jaring pengaman: SHA256SUMS dan `nft -c` sebelum apa pun berubah, semua-atau-tidak, **batal otomatis 5 menit** tanpa `konfirmasi.sh`, dan `batalkan.sh` kapan saja.
+- Windows (SMB, RDP): skrip PowerShell dengan pola yang sama, **ditandai belum diuji di Windows sungguhan**.
+- OT (pengendali genset): **tidak ada skrip untuk pengendali**. Paket berisi usulan aturan gerbang dan `periksa-jalur.sh` yang hanya mencoba membuka sambungan TCP dari jaringan kantor.
+- Laporan periksa wajib memuat kode paket, daftar cek lengkap, dan semua lulus; laporan palsu ditolak, laporan yang gagal tidak menurunkan angka.
+- Mode latihan boleh menandai paket **TERVERIFIKASI (SIMULASI)** untuk aset contoh; label tidak pernah hilang, dan paket simulasi dibuang saat reset (yang terverifikasi nyata tetap).
+- Setiap rencana, unduhan, laporan, simulasi, dan pembatalan tercatat di log audit.
+
+### LAPSIT lebih rapi, dan paket Serahkan memuat LAPSIT
+- Kop memuat **DTG** gaya militer (`DDHHMM` + huruf zona + bulan + tahun; G = WIB, H = WITA, I = WIT).
+- Halaman pertama: pita **DOKUMEN LATIHAN** dan **lima kartu ringkas** (kondisi umum, insiden aktif, peringatan, bukti tersegel, rantai audit) dengan garis warna sesuai keadaan.
+- Judul bagian bernomor dalam kotak gelap dengan satu garis selebar isi, sehingga semua judul sejajar dari halaman ke halaman; ringkasan eksekutif dalam kotak sorotan bergaris kiri.
+- Status di setiap tabel (layanan, tingkat gejala, langkah *playbook*, keparahan, prioritas tindak lanjut) tampil sebagai **pita berwarna** dengan huruf tebal; kepala tabel gelap, baris berselang.
+- Paket **Serahkan** kini memuat **LAPSIT terkini** beserta SHA-256-nya (`LAMPIRAN.json` dan log audit `SERAH_BUKTI`); `tools/brankas.py` mencetak **ringkasan yang bisa dibaca** (nomor, insiden, petugas, kunci penerima, barang ASLI/SIMULASI, lampiran), menolak LAPSIT yang ditukar, dan menulis `RINGKASAN.txt` saat membuka.
+
+### Pemeriksaan
+- **32 uji baru**: `tests/test_brankas.py` (13) dan `tests/test_pengerasan.py` (19). Uji pengerasan **menjalankan skrip sungguhan** (nftables di *namespace* jaringan terpisah, `sshd -t`/`sshd -T`) dan menemukan dua cacat yang sudah ditutup: perubahan SSH yang gagal sempat meninggalkan aturan nftables tanpa batal otomatis, dan `grep -q` dengan `pipefail` membuat pemeriksaan tabel gagal acak (SIGPIPE). Uji nyata dilewati bila tidak berjalan sebagai root dengan `nft` dan `unshare`.
+- Enam uji lama disesuaikan dengan alur baru Perketat (paket → TERVERIFIKASI).
+- Total **549** (29 kelompok): Tangkal 154, Manusia 170, Bukti 50, Jejak 67, Luring 32, Pendukung 76.
+
 ## v5.4.3 — 13 November 2026
 
 LAPSIT kini ditutup dengan rekomendasi, seperti laporan situasi militer. Rilis v5.4.2 tidak diubah.

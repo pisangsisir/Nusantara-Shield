@@ -125,7 +125,7 @@ def test_mulai_drill_memutar_log_cerita_lewat_mesin_deteksi_yang_sama(k):
     # kunci jawaban deteksi: setiap aturan yang seharusnya menangkap cerita ini memang muncul
     assert a["deteksi"] == [{"aturan": "login_gagal", "nama": deteksi.ATURAN["login_gagal"]["nama"], "muncul": True},
                             {"aturan": "login_tembus", "nama": deteksi.ATURAN["login_tembus"]["nama"], "muncul": True}]
-    # insiden latihan berjalan di layanan sasaran, lalu Operator merespons dari Action Center seperti biasa
+    # insiden latihan berjalan di layanan sasaran, lalu Operator merespons dari Pusat Keputusan seperti biasa
     l = main.LAYANAN[a["layanan_id"]]
     assert l["insiden"] and l["insiden"]["skenario"] == "backup_dimatikan"
     assert audit("DRILL_MULAI")[0]["detail"] == {"drill": a["id"], "kode": KODE, "layanan": a["layanan_id"],

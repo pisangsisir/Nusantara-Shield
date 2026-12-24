@@ -62,7 +62,7 @@ def potret(k, h):
 # ---------------------------------------------------------------- pembaca (unit, tanpa server)
 def test_auth_log_openssh_dibaca_tanpa_nama_akun():
     ev, r = baca((CONTOH / "auth.log").read_text(), SIMPUL)
-    assert r == {"format": "auth.log (OpenSSH)", "baris": 13, "dikenali": 12, "diabaikan": 1, "rentang_detik": 273}
+    assert r == {"format": "auth.log (OpenSSH)", "baris": 13, "dikenali": 12, "diabaikan": 1, "rentang_detik": 273, "jeda": []}
     assert [e["berhasil"] for _, e in ev].count(False) == 10
     assert all(e["aset"] == "ssh" and e["jenis"] == "login" for _, e in ev)
     teks = json.dumps([e for _, e in ev])
@@ -278,6 +278,70 @@ def test_kolom_firewall_dibaca_tanpa_bergantung_urutan_dan_nilai_tak_sah_dilewat
     peristiwa, r = baca(isi, SIMPUL)
     assert r["dikenali"] == 1 and r["diabaikan"] == 3
     assert peristiwa[0][1] == {"jenis": "koneksi", "sumber": "203.0.113.9", "ip": "192.0.2.21", "port": 22, "aset": "ssh"}
+
+
+def test_nama_pengguna_penyerang_tidak_bisa_memalsukan_alamat_sumber():
+    """v6, dari uji log publik Loghub: nama pengguna dikendalikan penyerang. Nama kosong atau berspasi tetap terbaca,
+    dan " from <alamat palsu> port 22" di dalam nama tidak menggantikan alamat yang ditulis sshd di akhir baris."""
+    isi = "\n".join([
+        "Dec 10 08:24:35 LabSZ sshd[24361]: Failed password for invalid user  0101 from 198.51.100.7 port 36279 ssh2",
+        "Dec 10 08:24:36 LabSZ sshd[24362]: Failed password for invalid user x from 192.0.2.1 port 22 from 198.51.100.8 "
+        "port 4000 ssh2",
+        "Dec 10 08:24:37 LabSZ sshd[24363]: Failed publickey for root from 198.51.100.9 port 5000 ssh2: RSA SHA256:abc",
+    ])
+    peristiwa, r = baca(isi, SIMPUL)
+    assert r["dikenali"] == 3
+    assert [ev["sumber"] for _, ev in peristiwa] == ["198.51.100.7", "198.51.100.8", "198.51.100.9"]
+
+
+def test_baris_ringkasan_rsyslog_dibuka_menjadi_n_kegagalan_dan_dihitung_satu_baris():
+    """v6, dari uji log publik Loghub: "message repeated 5 times: [ Failed … ]" = lima kegagalan, satu baris."""
+    isi = ("Dec 10 07:13:50 LabSZ sshd[1]: Failed password for root from 198.51.100.5 port 4 ssh2\n"
+           "Dec 10 07:13:56 LabSZ sshd[1]: message repeated 7 times: [ Failed password for root from 198.51.100.5 "
+           "port 42393 ssh2]\n"
+           "Dec 10 07:13:57 LabSZ sshd[1]: message repeated 999999 times: [ Failed password for root from "
+           "198.51.100.6 port 1 ssh2]\n")
+    peristiwa, r = baca(isi, SIMPUL, tahun=2026)
+    assert r["dikenali"] == 3 and r["diabaikan"] == 0                    # dihitung per baris
+    assert sum(1 for _, ev in peristiwa if ev["sumber"] == "198.51.100.5") == 8
+    assert sum(1 for _, ev in peristiwa if ev["sumber"] == "198.51.100.6") == 1000   # dibatasi MAKS_ULANG
+    assert all("_ulang" not in ev for _, ev in peristiwa)
+    from app.deteksi import MesinDeteksi
+    det = MesinDeteksi()
+    assert any(tm.aturan == "login_gagal" and tm.sumber == "198.51.100.5"
+               for t, ev in peristiwa for tm in det.proses(ev, t))       # 8 dalam 60 detik: temuan
+
+
+def test_pola_ssh_tetap_cepat_pada_nama_pengguna_raksasa():
+    import time
+    isi = "Dec 10 08:24:35 LabSZ sshd[1]: Failed password for " + " from 1.1.1.1 " * 250 + "port\n"
+    mulai = time.perf_counter()
+    baca(isi + "Dec 10 08:24:36 LabSZ sshd[2]: Accepted password for a from 198.51.100.1 port 1 ssh2\n", SIMPUL)
+    assert time.perf_counter() - mulai < 1.0
+
+
+def _auth(menit_detik):
+    return "\n".join(f"Dec 10 {8 + m // 60:02d}:{m % 60:02d}:{d:02d} LabSZ sshd[1]: Failed password for root from "
+                     f"198.51.100.{i % 200 + 1} port 22 ssh2" for i, (m, d) in enumerate(menit_detik))
+
+
+def test_jeda_log_tak_wajar_dicatat_sebagai_catatan_bukan_temuan(k):
+    otorisasi = masuk(k)
+    """v6 (pengembangan): log ramai lalu diam 2 jam ditandai, tetapi tidak menjadi temuan dan tidak menaikkan WASPADA."""
+    ramai = [(0, d) for d in range(0, 50, 2)] + [(125, d) for d in range(0, 20, 2)]       # jeda 125 menit
+    _, r = baca(_auth(ramai), SIMPUL, tahun=2026)
+    assert len(r["jeda"]) == 1 and r["jeda"][0]["menit"] == 124
+    j = k.post("/api/deteksi/impor", headers=otorisasi, json={"nama": "jeda.log", "isi": _auth(ramai)}).json()
+    assert j["jeda"][0]["menit"] == 124
+    catatan = [x for x in main.MENARA._peristiwa if "log diam 124 menit" in x["pesan"]]
+    assert len(catatan) == 1 and catatan[0]["tingkat"] == "info" and "Bukan temuan" in catatan[0]["pesan"]
+
+
+@pytest.mark.parametrize("pola", [[(m, 0) for m in range(0, 240, 10)], [(0, d) for d in range(10)] + [(200, 0)]],
+                         ids=["irama-lambat-wajar", "berkas-pendek"])
+def test_jeda_tidak_ditandai_bila_iramanya_memang_lambat_atau_berkas_pendek(pola):
+    _, r = baca(_auth(pola), SIMPUL, tahun=2026)
+    assert r["jeda"] == []
 
 
 def test_baris_terlalu_panjang_dilewati_dan_dihitung():

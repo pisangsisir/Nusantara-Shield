@@ -3,7 +3,7 @@ Uji Fase 6 — sinergi IT/OT: aset teknologi operasional (pengendali genset, Mod
 
 Prinsip yang dikunci:
 - Aset OT terdaftar di inventaris yang sama dengan aset IT: tampil di topologi (zona kendali),
-  di radar (zona internal), dan bisa dibuka ke profil layanan Genset & Catu Daya RS Kesdam.
+  di topologi (zona internal), dan bisa dibuka ke profil layanan Genset & Catu Daya RS Kesdam.
 - Kabar ancaman protokol industri Modbus di Radio CTI MENAIKKAN genset ke WASPADA sebelum serangan
   (0,80 keyakinan × 0,75 paparan × 1,1 bonus sektor energi ≈ 66 %).
 - Tombol Perketat menurunkan peluang genset di bawah ambang, sama seperti aset IT.
@@ -21,6 +21,15 @@ from app.audit import LogAudit
 from app.bukti import RantaiBukti
 from app.keamanan import PEMBATAS
 from app.penomoran import PencacahIR
+
+
+def _perketat(k, h, aset):
+    """v5.5: Perketat menerbitkan paket; aset contoh ditandai TERLAPOR (SIMULASI) lewat alat latihan."""
+    r = k.post("/api/soar/perketat", headers=h, json={"aset_id": aset})
+    if r.status_code == 200:
+        assert k.post(f"/api/pengerasan/{r.json()['paket']['nomor']}/simulasi", headers=h).status_code == 200
+    return r.status_code
+
 
 JAM = {"t": 5000.0}
 
@@ -64,15 +73,14 @@ def siarkan(klien, h, berita_id):
     return r
 
 
-def test_genset_terdaftar_sebagai_aset_ot_di_topologi_dan_radar(klien, h):
+def test_genset_terdaftar_sebagai_aset_ot_di_topologi(klien, h):
     k = potret(klien, h)
     g = simpul(k)["genset"]
     assert (g["ip"], g["port"], g["status"]) == ("192.0.2.120", 502, "normal")
     assert g["layanan"] == "listrik"                           # klik → profil Genset RS Kesdam
     kabel = {(c["dari"], c["ke"]) for c in k["topologi"]["kabel"]}
     assert ("core", "genset") in kabel
-    titik = {t["ip"]: t for t in k["radar"]["titik"]}
-    assert titik["192.0.2.120"]["zona"] == "internal" and titik["192.0.2.120"]["port"] == 502
+    assert g["zona"] == "internal"
 
 
 def test_kabar_modbus_menaikkan_genset_ke_waspada_sebelum_serangan(klien, h):
@@ -85,12 +93,11 @@ def test_kabar_modbus_menaikkan_genset_ke_waspada_sebelum_serangan(klien, h):
     assert 60 <= g["prob"] <= 70                               # 0,80 × 0,75 × 1,1 ≈ 66 %
     assert k["cti"]["prediksi"][0]["id"] == "genset"
     assert not any(l["insiden"] for l in k["layanan"])         # peringatan dini: belum ada serangan
-    assert {s["id"]: s for s in k["peta"]["serangan"]}["cti-CTI-109"]["status"] == "waspada"
 
 
 def test_perketat_genset_menurunkan_peluang_di_bawah_ambang(klien, h):
     siarkan(klien, h, "CTI-109")
-    assert klien.post("/api/soar/perketat", headers=h, json={"aset_id": "genset"}).status_code == 200
+    assert _perketat(klien, h, "genset") == 200
     g = simpul(potret(klien, h))["genset"]
     assert g["status"] == "normal" and g["prob"] < 30          # paparan dipotong 70 %
     assert klien.post("/api/soar/perketat", headers=h, json={"aset_id": "genset"}).status_code == 409
