@@ -107,15 +107,16 @@ Rincian tiap fitur ada di [Dokumentasi Teknis](docs/02-Dokumentasi-Teknis-Nusant
 ## 🧭 Cara kerja
 
 ```mermaid
+%%{init: {"flowchart": {"rankSpacing": 24, "nodeSpacing": 14, "padding": 6}}}%%
 flowchart LR
-    S["Sensor, log, kabar ancaman<br/>(data sintetis)"]:::hijau --> D["Deteksi<br/>aturan · AI lokal ·<br/>korelasi aset"]:::biru
-    D --> P["Dasbor<br/>siaran langsung"]:::biru
+    S["Sensor<br/>dan log"]:::hijau --> D["Deteksi<br/>aturan · AI"]:::biru
+    D --> P["Dasbor<br/>langsung"]:::biru
     P --> O(["Operator<br/>tahan 0,6 dtk"]):::kuning
-    O --> K{{"Kunci urutan<br/>dilanggar: 409"}}:::kuning
+    O --> K{{"Kunci urutan<br/>409 bila langgar"}}:::kuning
     K -->|"1"| B[("Bukti<br/>SHA-256")]:::ungu
     K -->|"2"| I["Isolasi<br/>jalur"]:::merah
     K -->|"3"| L["LAPSIT<br/>PDF"]:::ungu
-    B -.-> A[("Log audit<br/>HMAC · Ed25519")]:::ungu
+    B -.-> A[("Log audit<br/>HMAC")]:::ungu
     I -.-> A
     L -.-> A
 
@@ -127,16 +128,51 @@ flowchart LR
     linkStyle default stroke:#94a3b8,stroke-width:1.5px
 ```
 
-*Server* FastAPI memasak gambaran situasi sekali per detik dan menyiarkannya (SSE) ke semua layar. Perintah Operator melewati gerbang keamanan dan kunci urutan; setiap tindakan tercatat di log audit berantai HMAC.
+*Server* FastAPI memasak gambaran situasi sekali per detik dan menyiarkannya (SSE) ke semua layar. Masukan sensor di purwarupa ini sintetis. Perintah Operator melewati gerbang keamanan dan kunci urutan (kode 409 bila dilanggar); setiap tindakan tercatat di log audit berantai HMAC.
 
 <p align="center">
   <img src="docs/gambar/denah-posko.png" alt="Denah posko siber satuan: server khusus Nusantara Shield di ruang posko bersama meja Operator dan Pengamat; log jaringan kantor masuk baca-saja, perintah putus jalur masih simulasi, hasil deteksi OT naik satu arah, tanpa internet, saksi diantar ke satuan atasan." width="100%">
   <br><sub>Di mana dipasang: satu <i>server</i> khusus di posko yang terkunci. Rancangan, belum diuji di jaringan satuan.</sub>
 </p>
 
-| Sudah ada (purwarupa v5.4.4) | Peragaan atau simulasi | Peta jalan (belum dibangun) |
-|---|---|---|
-| Server FastAPI, dasbor, siaran langsung<br>Aturan deteksi, AI lokal (*Isolation Forest*), korelasi kabar ancaman<br>Impor log asli: auth.log, *firewall*, CSV, Wazuh, Suricata<br>Bukti SHA-256, rantai HMAC, titik periksa Ed25519<br>LAPSIT PDF, Drill Kesiapan, saksi berjenjang<br>Aplikasi siap-klik, paket pasang luring | Perintah ke perangkat (sakelar, genset)<br>Pengambilan bukti forensik: isi berkas dibangkitkan acak<br>Kabar ancaman dan ciri lalu lintas AI: sintetis<br>Wilayah asal serangan di peta: fiktif<br>Sensor jaringan dan topologi: sintetis | LAPSIT berjenjang otomatis ke satuan atas<br>Pemantauan lintas satuan<br>Asisten Narasi (LLM lokal) untuk draf LAPSIT<br>Aliran langsung dari Wazuh, Suricata, Zeek, dan Active Directory<br>Respons bertingkat menurut kritikalitas aset<br>Sakelar terkelola sungguhan |
+<table>
+  <tr>
+    <th align="left" width="34%">🟢 Sudah ada<br><sub>purwarupa v5.4.4</sub></th>
+    <th align="left" width="33%">🟡 Peragaan atau simulasi<br><sub>tampil, tetapi bukan perangkat nyata</sub></th>
+    <th align="left" width="33%">🔵 Peta jalan<br><sub>belum dibangun</sub></th>
+  </tr>
+  <tr valign="top">
+    <td>
+      <ul>
+        <li><i>Server</i> FastAPI, dasbor, siaran langsung</li>
+        <li>Aturan deteksi, AI lokal (<i>Isolation Forest</i>), korelasi kabar ancaman</li>
+        <li>Impor log asli: <code>auth.log</code>, <i>firewall</i>, CSV, Wazuh, Suricata</li>
+        <li>Bukti SHA-256, rantai HMAC, titik periksa Ed25519</li>
+        <li>LAPSIT PDF, Drill Kesiapan, saksi berjenjang</li>
+        <li>Aplikasi siap-klik, paket pasang luring</li>
+      </ul>
+    </td>
+    <td>
+      <ul>
+        <li>Perintah ke perangkat (sakelar, genset)</li>
+        <li>Pengambilan bukti forensik: isi berkas dibangkitkan acak</li>
+        <li>Kabar ancaman dan ciri lalu lintas AI: sintetis</li>
+        <li>Wilayah asal serangan di peta: fiktif</li>
+        <li>Sensor jaringan dan topologi: sintetis</li>
+      </ul>
+    </td>
+    <td>
+      <ul>
+        <li>LAPSIT berjenjang otomatis ke satuan atas</li>
+        <li>Pemantauan lintas satuan</li>
+        <li>Asisten Narasi (LLM lokal) untuk draf LAPSIT</li>
+        <li>Aliran langsung dari Wazuh, Suricata, Zeek, dan Active Directory</li>
+        <li>Respons bertingkat menurut kritikalitas aset</li>
+        <li>Sakelar terkelola sungguhan</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
 ## 🔒 Batas dan etika
 
@@ -159,16 +195,16 @@ flowchart LR
 | [Simulator 3D](https://github.com/pisangsisir/Nusantara-Shield-Simulator) | Ruang latihan di peramban. Dibuat sesudah karya dikumpulkan, tidak ikut dinilai |
 
 ```text
-app/            server FastAPI: dapur situasi, rantai bukti, LAPSIT, AI lokal
-static/         dasbor: HTML, CSS, JavaScript polos, tanpa CDN
-tests/          517 uji otomatis (pytest)
-paket/          aplikasi siap-klik, dibangun GitHub Actions
-tools/          kemas rilis, paket pasang luring, verifikasi audit tanpa server
-installer/      pemasang dan layanan systemd untuk Ubuntu 24.04
-kunci/          kunci PUBLIK rilis (kunci privat tidak pernah ada di repositori)
-docs/           dokumen, contoh LAPSIT dan log, gambar, logo
-presentation/   dek presentasi, satu berkas HTML
-situs/          sumber situs satu halaman
+app/           server FastAPI, rantai bukti, LAPSIT, AI lokal
+static/        dasbor: HTML, CSS, JavaScript polos, tanpa CDN
+tests/         517 uji otomatis (pytest)
+paket/         aplikasi siap-klik, dibangun GitHub Actions
+tools/         kemas rilis, paket luring, verifikasi audit
+installer/     pemasang dan layanan systemd (Ubuntu 24.04)
+kunci/         kunci PUBLIK rilis (tanpa kunci privat)
+docs/          dokumen, contoh LAPSIT dan log, gambar, logo
+presentation/  dek presentasi, satu berkas HTML
+situs/         sumber situs satu halaman
 ```
 
 ## 🇬🇧 English
