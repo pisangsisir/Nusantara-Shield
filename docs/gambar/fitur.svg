@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 430" width="1280" height="430" role="img" aria-labelledby="jdl ket">
+<title id="jdl">Fitur Nusantara Shield</title>
+<desc id="ket">Enam fitur: tiga lapis deteksi, bukti disegel sebelum jalur diputus, keputusan di tangan Operator, jejak berantai HMAC dan Ed25519, LAPSIT PDF otomatis, dan operasi luring. Juga: Drill Kesiapan, impor log asli, MITRE ATT&amp;CK, peta global dan radar, Perketat, dan Saksi Berjenjang.</desc>
+<style>
+.sans{font-family:Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}
+.kilau{opacity:0;animation:kilau 9s ease-in-out infinite}
+@keyframes kilau{0%,6%{opacity:0}12%{opacity:.20}24%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.kilau{animation:none}}
+</style>
+<defs>
+  <clipPath id="kartu"><rect width="1280" height="430" rx="24"/></clipPath>
+  <clipPath id="sel"><rect width="392" height="140" rx="18"/></clipPath>
+  <linearGradient id="latar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1424"/><stop offset="1" stop-color="#070d19"/></linearGradient>
+  <radialGradient id="g1" cx="0" cy="0" r="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3EF0A1" stop-opacity=".12"/><stop offset="1" stop-color="#3EF0A1" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g2" cx="1280" cy="430" r="560" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#A78BFA" stop-opacity=".16"/><stop offset="1" stop-color="#A78BFA" stop-opacity="0"/></radialGradient>
+  <pattern id="titik" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff" fill-opacity=".06"/></pattern>
+  <linearGradient id="pelangi" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#CE1126"/><stop offset=".2" stop-color="#F2C14E"/><stop offset=".5" stop-color="#3EF0A1"/><stop offset=".8" stop-color="#60A5FA"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
+</defs>
+<g clip-path="url(#kartu)">
+  <rect width="1280" height="430" fill="url(#latar)"/>
+  <rect width="1280" height="430" fill="url(#titik)"/>
+  <rect width="1280" height="430" fill="url(#g1)"/><rect width="1280" height="430" fill="url(#g2)"/>
+
+  <g transform="translate(24,24)">
+    <g clip-path="url(#sel)">
+      <rect width="392" height="140" rx="18" fill="#0f1726"/>
+      <rect width="392" height="140" rx="18" class="kilau" fill="#F2C14E" style="animation-delay:0.0s"/>
+      <rect width="5" height="140" fill="#F2C14E"/>
+    </g>
+    <rect x=".75" y=".75" width="390.5" height="138.5" rx="17.25" fill="none" stroke="#243049" stroke-width="1.5"/>
+    <rect x="22" y="22" width="44" height="44" rx="12" fill="#F2C14E" fill-opacity=".16" stroke="#F2C14E" stroke-opacity=".55" stroke-width="1.4"/>
+    <g transform="translate(32,32)" style="color:#F2C14E" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 L18.5 5.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></g>
+    <text x="80" y="38" class="mono" font-size="11" font-weight="700" letter-spacing="2.4" fill="#F2C14E">DETEKSI</text>
+    <text x="80" y="61" class="sans" font-size="19" font-weight="700" fill="#f4f4f5">Tiga lapis deteksi</text>
+    <text x="22" y="102" class="sans" font-size="13.5" fill="#a1a1aa">Aturan deteksi, AI lokal (Isolation Forest),</text><text x="22" y="122" class="sans" font-size="13.5" fill="#a1a1aa">dan korelasi kabar ancaman dengan aset.</text>
+  </g>
+  <g transform="translate(444,24)">
+    <g clip-path="url(#sel)">
+      <rect width="392" height="140" rx="18" fill="#0f1726"/>
+      <rect width="392" height="140" rx="18" class="kilau" fill="#3EF0A1" style="animation-delay:1.5s"/>
+      <rect width="5" height="140" fill="#3EF0A1"/>
+    </g>
+    <rect x=".75" y=".75" width="390.5" height="138.5" rx="17.25" fill="none" stroke="#243049" stroke-width="1.5"/>
+    <rect x="22" y="22" width="44" height="44" rx="12" fill="#3EF0A1" fill-opacity=".16" stroke="#3EF0A1" stroke-opacity=".55" stroke-width="1.4"/>
+    <g transform="translate(32,32)" style="color:#3EF0A1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.6"/><path d="M8 10.5 V8 a4 4 0 0 1 8 0 V10.5"/><circle cx="12" cy="15.8" r="1.3" fill="currentColor"/></g>
+    <text x="80" y="38" class="mono" font-size="11" font-weight="700" letter-spacing="2.4" fill="#3EF0A1">BUKTI</text>
+    <text x="80" y="61" class="sans" font-size="19" font-weight="700" fill="#f4f4f5">Bukti dulu, baru putus</text>
+    <text x="22" y="102" class="sans" font-size="13.5" fill="#a1a1aa">Salinan, SHA-256, dan berita acara disegel</text><text x="22" y="122" class="sans" font-size="13.5" fill="#a1a1aa">sebelum jalur diputus. Tanpa bukti: 409.</text>
+  </g>
+  <g transform="translate(864,24)">
+    <g clip-path="url(#sel)">
+      <rect width="392" height="140" rx="18" fill="#0f1726"/>
+      <rect width="392" height="140" rx="18" class="kilau" fill="#FB923C" style="animation-delay:3.0s"/>
+      <rect width="5" height="140" fill="#FB923C"/>
+    </g>
+    <rect x=".75" y=".75" width="390.5" height="138.5" rx="17.25" fill="none" stroke="#243049" stroke-width="1.5"/>
+    <rect x="22" y="22" width="44" height="44" rx="12" fill="#FB923C" fill-opacity=".16" stroke="#FB923C" stroke-opacity=".55" stroke-width="1.4"/>
+    <g transform="translate(32,32)" style="color:#FB923C" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/><path d="M12 2 A10 10 0 0 1 22 12"/></g>
+    <text x="80" y="38" class="mono" font-size="11" font-weight="700" letter-spacing="2.4" fill="#FB923C">KEPUTUSAN</text>
+    <text x="80" y="61" class="sans" font-size="19" font-weight="700" fill="#f4f4f5">Manusia yang memutuskan</text>
+    <text x="22" y="102" class="sans" font-size="13.5" fill="#a1a1aa">Tombol ditahan 0,6 detik, dijaga server</text><text x="22" y="122" class="sans" font-size="13.5" fill="#a1a1aa">lewat token sekali pakai, bukan otomatis.</text>
+  </g>
+  <g transform="translate(24,188)">
+    <g clip-path="url(#sel)">
+      <rect width="392" height="140" rx="18" fill="#0f1726"/>
+      <rect width="392" height="140" rx="18" class="kilau" fill="#A78BFA" style="animation-delay:4.5s"/>
+      <rect width="5" height="140" fill="#A78BFA"/>
+    </g>
+    <rect x=".75" y=".75" width="390.5" height="138.5" rx="17.25" fill="none" stroke="#243049" stroke-width="1.5"/>
+    <rect x="22" y="22" width="44" height="44" rx="12" fill="#A78BFA" fill-opacity=".16" stroke="#A78BFA" stroke-opacity=".55" stroke-width="1.4"/>
+    <g transform="translate(32,32)" style="color:#A78BFA" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="8.5" width="12" height="7" rx="3.5"/><rect x="10.5" y="8.5" width="12" height="7" rx="3.5"/></g>
+    <text x="80" y="38" class="mono" font-size="11" font-weight="700" letter-spacing="2.4" fill="#A78BFA">JEJAK</text>
+    <text x="80" y="61" class="sans" font-size="19" font-weight="700" fill="#f4f4f5">Rantai HMAC dan Ed25519</text>
+    <text x="22" y="102" class="sans" font-size="13.5" fill="#a1a1aa">Log audit dan buku bukti berantai HMAC;</text><text x="22" y="122" class="sans" font-size="13.5" fill="#a1a1aa">titik periksa Ed25519, saksi di satuan atas.</text>
+  </g>
+  <g transform="translate(444,188)">
+    <g clip-path="url(#sel)">
+      <rect width="392" height="140" rx="18" fill="#0f1726"/>
+      <rect width="392" height="140" rx="18" class="kilau" fill="#60A5FA" style="animation-delay:6.0s"/>
+      <rect width="5" height="140" fill="#60A5FA"/>
+    </g>
+    <rect x=".75" y=".75" width="390.5" height="138.5" rx="17.25" fill="none" stroke="#243049" stroke-width="1.5"/>
+    <rect x="22" y="22" width="44" height="44" rx="12" fill="#60A5FA" fill-opacity=".16" stroke="#60A5FA" stroke-opacity=".55" stroke-width="1.4"/>
+    <g transform="translate(32,32)" style="color:#60A5FA" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.6"/><path d="M8.5 9 H15.5 M8.5 13 H15.5 M8.5 17 H12.5"/></g>
+    <text x="80" y="38" class="mono" font-size="11" font-weight="700" letter-spacing="2.4" fill="#60A5FA">LAPORAN</text>
+    <text x="80" y="61" class="sans" font-size="19" font-weight="700" fill="#f4f4f5">LAPSIT PDF otomatis</text>
+    <text x="22" y="102" class="sans" font-size="13.5" fill="#a1a1aa">Terbit sesudah tindakan pemutus tuntas,</text><text x="22" y="122" class="sans" font-size="13.5" fill="#a1a1aa">nomor tak berulang; ekspor kapan saja.</text>
+  </g>
+  <g transform="translate(864,188)">
+    <g clip-path="url(#sel)">
+      <rect width="392" height="140" rx="18" fill="#0f1726"/>
+      <rect width="392" height="140" rx="18" class="kilau" fill="#38BDF8" style="animation-delay:7.5s"/>
+      <rect width="5" height="140" fill="#38BDF8"/>
+    </g>
+    <rect x=".75" y=".75" width="390.5" height="138.5" rx="17.25" fill="none" stroke="#243049" stroke-width="1.5"/>
+    <rect x="22" y="22" width="44" height="44" rx="12" fill="#38BDF8" fill-opacity=".16" stroke="#38BDF8" stroke-opacity=".55" stroke-width="1.4"/>
+    <g transform="translate(32,32)" style="color:#38BDF8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6.5" rx="2"/><rect x="3" y="13.5" width="18" height="6.5" rx="2"/><path d="M7 7.2 H7.01 M7 16.8 H7.01"/><path d="M3.5 3 L20.5 21" stroke-opacity=".0"/></g>
+    <text x="80" y="38" class="mono" font-size="11" font-weight="700" letter-spacing="2.4" fill="#38BDF8">LURING</text>
+    <text x="80" y="61" class="sans" font-size="19" font-weight="700" fill="#f4f4f5">Luring sampai demonya</text>
+    <text x="22" y="102" class="sans" font-size="13.5" fill="#a1a1aa">Tanpa CDN atau font luar. Paket pasang</text><text x="22" y="122" class="sans" font-size="13.5" fill="#a1a1aa">bertanda tangan Ed25519 untuk posko.</text>
+  </g>
+  <text x="28" y="360" class="mono" font-size="11" font-weight="700" letter-spacing="2.4" fill="#71717a">DAN LEBIH DALAM</text>
+  <g transform="translate(24,370)">
+    <rect width="204" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
+    <circle cx="18" cy="16" r="4.2" fill="#3EF0A1"/>
+    <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">DRILL KESIAPAN 0–100</text>
+  </g>
+  <g transform="translate(238,370)">
+    <rect width="156" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
+    <circle cx="18" cy="16" r="4.2" fill="#F2C14E"/>
+    <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">IMPOR LOG ASLI</text>
+  </g>
+  <g transform="translate(404,370)">
+    <rect width="140" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
+    <circle cx="18" cy="16" r="4.2" fill="#A78BFA"/>
+    <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">MITRE ATT&amp;CK</text>
+  </g>
+  <g transform="translate(554,370)">
+    <rect width="196" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
+    <circle cx="18" cy="16" r="4.2" fill="#38BDF8"/>
+    <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">PETA GLOBAL + RADAR</text>
+  </g>
+  <g transform="translate(760,370)">
+    <rect width="108" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
+    <circle cx="18" cy="16" r="4.2" fill="#FB923C"/>
+    <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">PERKETAT</text>
+  </g>
+  <g transform="translate(878,370)">
+    <rect width="172" height="32" rx="16" fill="#0e1626" stroke="#243049" stroke-width="1.5"/>
+    <circle cx="18" cy="16" r="4.2" fill="#60A5FA"/>
+    <text x="31" y="20.5" class="mono" font-size="12.5" fill="#e4e4e7" letter-spacing=".5">SAKSI BERJENJANG</text>
+  </g>
+  <rect y="424" width="1280" height="6" fill="url(#pelangi)"/>
+</g>
+<rect x=".75" y=".75" width="1278.5" height="428.5" rx="23.5" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="1.5"/>
+</svg>
