@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 372" width="1280" height="372" role="img" aria-labelledby="jdl ket">
+<title id="jdl">Satu insiden, enam langkah</title>
+<desc id="ket">Doktrin Nusantara Shield: Alarm, Bukti disegel lebih dulu, Keputusan Operator dengan tombol ditahan 0,6 detik, Isolasi jalur sekitar 1,2 detik dengan genset tetap menyala, LAPSIT otomatis, lalu Pemulihan yang terkunci sampai SHA-256 bukti cocok ulang. Mesin mempercepat, manusia memutuskan. Pemutusan tanpa bukti ditolak 409.</desc>
+<style>
+.sans{font-family:Inter, 'Segoe UI', 'Helvetica Neue', Arial, 'DejaVu Sans', sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace}
+.aktif{fill-opacity:0;animation:nyala 12s ease-in-out infinite}
+.loncat{opacity:0;animation:loncat 12s ease-in-out infinite}
+.alir{stroke-dasharray:4 6;animation:alir 1.4s linear infinite}
+.denyut{animation:denyut 2.4s ease-in-out infinite}
+@keyframes nyala{0%{fill-opacity:0}2.5%{fill-opacity:.17}14%{fill-opacity:.17}19%{fill-opacity:0}100%{fill-opacity:0}}
+@keyframes loncat{0%{opacity:0;transform:translateX(0)}1.5%{opacity:1}13%{opacity:1;transform:translateX(30px)}15%{opacity:0;transform:translateX(30px)}100%{opacity:0;transform:translateX(30px)}}
+@keyframes alir{to{stroke-dashoffset:-20}}
+@keyframes denyut{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.aktif,.loncat,.alir,.denyut{animation:none}.loncat{display:none}}
+</style>
+<defs>
+  <clipPath id="kartu"><rect width="1280" height="372" rx="24"/></clipPath>
+  <clipPath id="sel"><rect width="176" height="158" rx="16"/></clipPath>
+  <linearGradient id="latar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1424"/><stop offset="1" stop-color="#070d19"/></linearGradient>
+  <radialGradient id="g1" cx="140" cy="20" r="460" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F2C14E" stop-opacity=".10"/><stop offset="1" stop-color="#F2C14E" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g2" cx="720" cy="380" r="520" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3EF0A1" stop-opacity=".09"/><stop offset="1" stop-color="#3EF0A1" stop-opacity="0"/></radialGradient>
+  <radialGradient id="g3" cx="1240" cy="40" r="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#A78BFA" stop-opacity=".14"/><stop offset="1" stop-color="#A78BFA" stop-opacity="0"/></radialGradient>
+  <pattern id="titik" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#fff" fill-opacity=".06"/></pattern>
+  <linearGradient id="pelangi" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#CE1126"/><stop offset=".2" stop-color="#F2C14E"/><stop offset=".5" stop-color="#3EF0A1"/><stop offset=".8" stop-color="#60A5FA"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
+</defs>
+<g clip-path="url(#kartu)">
+  <rect width="1280" height="372" fill="url(#latar)"/>
+  <rect width="1280" height="372" fill="url(#titik)"/>
+  <rect width="1280" height="372" fill="url(#g1)"/><rect width="1280" height="372" fill="url(#g2)"/><rect width="1280" height="372" fill="url(#g3)"/>
+  <text x="37" y="42" class="mono" font-size="13" font-weight="700" letter-spacing="3.4" fill="#71717a">SATU INSIDEN · ENAM LANGKAH · MESIN MEMPERCEPAT, MANUSIA MEMUTUSKAN</text>
+
+  <path d="M43 84 V78 H413 V84" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"/>
+  <text x="228.0" y="70" text-anchor="middle" class="mono" font-size="12" font-weight="700" letter-spacing="2.4" fill="#94a3b8">MESIN</text>
+  <path d="M455 84 V78 H619 V84" fill="none" stroke="#FB923C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"/>
+  <text x="537.0" y="70" text-anchor="middle" class="mono" font-size="12" font-weight="700" letter-spacing="2.4" fill="#FB923C">OPERATOR</text>
+  <path d="M661 84 V78 H1031 V84" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"/>
+  <text x="846.0" y="70" text-anchor="middle" class="mono" font-size="12" font-weight="700" letter-spacing="2.4" fill="#94a3b8">MESIN</text>
+  <path d="M1073 84 V78 H1237 V84" fill="none" stroke="#FB923C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".85"/>
+  <text x="1155.0" y="70" text-anchor="middle" class="mono" font-size="12" font-weight="700" letter-spacing="2.4" fill="#FB923C">OPERATOR</text>
+  <g transform="translate(37,100)">
+    <g clip-path="url(#sel)">
+      <rect width="176" height="158" rx="16" fill="#0f1726"/>
+      <rect width="176" height="158" rx="16" class="aktif" fill="#F2C14E" style="animation-delay:0s"/>
+      <rect width="176" height="4" fill="#F2C14E"/>
+    </g>
+    <rect x=".75" y=".75" width="174.5" height="156.5" rx="15.5" fill="none" stroke="#243049" stroke-width="1.5"/>
+    <circle cx="30" cy="36" r="13" fill="#F2C14E"/>
+    <text x="30" y="41.5" text-anchor="middle" class="sans" font-size="15" font-weight="800" fill="#0b0f17">1</text>
+    <g transform="translate(130,21)" style="color:#F2C14E" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 L27 25 H3 Z"/><path d="M15 12 V18"/><circle cx="15" cy="21.6" r=".9" fill="currentColor"/></g>
+    <text x="16" y="86" class="sans" font-size="18" font-weight="700" fill="#f4f4f5">Alarm</text>
+    <text x="16" y="108" class="sans" font-size="13" fill="#a1a1aa">Aturan deteksi, AI</text><text x="16" y="126" class="sans" font-size="13" fill="#a1a1aa">lokal, kabar CTI.</text><text x="16" y="144" class="sans" font-size="13" fill="#a1a1aa">Posko WASPADA.</text>
+  </g>
+  <g transform="translate(243,100)">
+    <g clip-path="url(#sel)">
+      <rect width="176" height="158" rx="16" fill="#0f1726"/>
+      <rect width="176" height="158" rx="16" class="aktif" fill="#3EF0A1" style="animation-delay:2s"/>
+      <rect width="176" height="4" fill="#3EF0A1"/>
+    </g>
+    <rect x=".75" y=".75" width="174.5" height="156.5" rx="15.5" fill="none" stroke="#243049" stroke-width="1.5"/>
+    <circle cx="30" cy="36" r="13" fill="#3EF0A1"/>
+    <text x="30" y="41.5" text-anchor="middle" class="sans" font-size="15" font-weight="800" fill="#0b0f17">2</text>
+    <g transform="translate(130,21)" style="color:#3EF0A1" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="13" width="18" height="13" rx="3"/><path d="M10 13 V10 a5 5 0 0 1 10 0 V13"/><circle cx="15" cy="19.5" r="1.4" fill="currentColor"/></g>
+    <text x="16" y="86" class="sans" font-size="18" font-weight="700" fill="#f4f4f5">Bukti</text>
+    <text x="16" y="108" class="sans" font-size="13" fill="#a1a1aa">Salinan, SHA-256,</text><text x="16" y="126" class="sans" font-size="13" fill="#a1a1aa">berita acara. Segel</text><text x="16" y="144" class="sans" font-size="13" fill="#a1a1aa">lebih dulu.</text>
+  </g>
+  <g transform="translate(449,100)">
+    <g clip-path="url(#sel)">
+      <rect width="176" height="158" rx="16" fill="#0f1726"/>
+      <rect width="176" height="158" rx="16" class="aktif" fill="#FB923C" style="animation-delay:4s"/>
+      <rect width="176" height="4" fill="#FB923C"/>
+    </g>
+    <rect x=".75" y=".75" width="174.5" height="156.5" rx="15.5" fill="none" stroke="#243049" stroke-width="1.5"/>
+    <circle cx="30" cy="36" r="13" fill="#FB923C"/>
+    <text x="30" y="41.5" text-anchor="middle" class="sans" font-size="15" font-weight="800" fill="#0b0f17">3</text>
+    <g transform="translate(130,21)" style="color:#FB923C" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="15" r="8"/><circle cx="15" cy="15" r="3" fill="currentColor"/><path d="M15 2.5 A12.5 12.5 0 0 1 27.5 15"/></g>
+    <text x="16" y="86" class="sans" font-size="18" font-weight="700" fill="#f4f4f5">Keputusan</text>
+    <text x="16" y="108" class="sans" font-size="13" fill="#a1a1aa">Operator menahan</text><text x="16" y="126" class="sans" font-size="13" fill="#a1a1aa">tombol 0,6 dtk,</text><text x="16" y="144" class="sans" font-size="13" fill="#a1a1aa">dijaga server.</text>
+  </g>
+  <g transform="translate(655,100)">
+    <g clip-path="url(#sel)">
+      <rect width="176" height="158" rx="16" fill="#0f1726"/>
+      <rect width="176" height="158" rx="16" class="aktif" fill="#EF4444" style="animation-delay:6s"/>
+      <rect width="176" height="4" fill="#EF4444"/>
+    </g>
+    <rect x=".75" y=".75" width="174.5" height="156.5" rx="15.5" fill="none" stroke="#243049" stroke-width="1.5"/>
+    <circle cx="30" cy="36" r="13" fill="#EF4444"/>
+    <text x="30" y="41.5" text-anchor="middle" class="sans" font-size="15" font-weight="800" fill="#0b0f17">4</text>
+    <g transform="translate(130,21)" style="color:#EF4444" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 15 H10.5 M19.5 15 H27.5"/><path d="M12.5 8.5 L17.5 21.5"/></g>
+    <text x="16" y="86" class="sans" font-size="18" font-weight="700" fill="#f4f4f5">Isolasi</text>
+    <text x="16" y="108" class="sans" font-size="13" fill="#a1a1aa">Jalur diputus</text><text x="16" y="126" class="sans" font-size="13" fill="#a1a1aa">≈1,2 dtk. Genset</text><text x="16" y="144" class="sans" font-size="13" fill="#a1a1aa">tetap menyala.</text>
+  </g>
+  <g transform="translate(861,100)">
+    <g clip-path="url(#sel)">
+      <rect width="176" height="158" rx="16" fill="#0f1726"/>
+      <rect width="176" height="158" rx="16" class="aktif" fill="#60A5FA" style="animation-delay:8s"/>
+      <rect width="176" height="4" fill="#60A5FA"/>
+    </g>
+    <rect x=".75" y=".75" width="174.5" height="156.5" rx="15.5" fill="none" stroke="#243049" stroke-width="1.5"/>
+    <circle cx="30" cy="36" r="13" fill="#60A5FA"/>
+    <text x="30" y="41.5" text-anchor="middle" class="sans" font-size="15" font-weight="800" fill="#0b0f17">5</text>
+    <g transform="translate(130,21)" style="color:#60A5FA" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="18" height="23" rx="3"/><path d="M10.5 11 H19.5 M10.5 16 H19.5 M10.5 21 H15.5"/></g>
+    <text x="16" y="86" class="sans" font-size="18" font-weight="700" fill="#f4f4f5">LAPSIT</text>
+    <text x="16" y="108" class="sans" font-size="13" fill="#a1a1aa">PDF otomatis,</text><text x="16" y="126" class="sans" font-size="13" fill="#a1a1aa">nomor tidak</text><text x="16" y="144" class="sans" font-size="13" fill="#a1a1aa">pernah berulang.</text>
+  </g>
+  <g transform="translate(1067,100)">
+    <g clip-path="url(#sel)">
+      <rect width="176" height="158" rx="16" fill="#0f1726"/>
+      <rect width="176" height="158" rx="16" class="aktif" fill="#A78BFA" style="animation-delay:10s"/>
+      <rect width="176" height="4" fill="#A78BFA"/>
+    </g>
+    <rect x=".75" y=".75" width="174.5" height="156.5" rx="15.5" fill="none" stroke="#243049" stroke-width="1.5"/>
+    <circle cx="30" cy="36" r="13" fill="#A78BFA"/>
+    <text x="30" y="41.5" text-anchor="middle" class="sans" font-size="15" font-weight="800" fill="#0b0f17">6</text>
+    <g transform="translate(130,21)" style="color:#A78BFA" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M24.5 15 a9.5 9.5 0 1 1 -3.2 -7.1"/><path d="M24.5 4.5 V10.5 H18.5"/></g>
+    <text x="16" y="86" class="sans" font-size="18" font-weight="700" fill="#f4f4f5">Pemulihan</text>
+    <text x="16" y="108" class="sans" font-size="13" fill="#a1a1aa">Terkunci sampai</text><text x="16" y="126" class="sans" font-size="13" fill="#a1a1aa">SHA-256 bukti</text><text x="16" y="144" class="sans" font-size="13" fill="#a1a1aa">cocok ulang.</text>
+  </g>
+  <defs><linearGradient id="k0" gradientUnits="userSpaceOnUse" x1="213" y1="179.0" x2="243" y2="179.0"><stop offset="0" stop-color="#F2C14E"/><stop offset="1" stop-color="#3EF0A1"/></linearGradient></defs>
+  <line x1="217" y1="179.0" x2="234" y2="179.0" stroke="url(#k0)" stroke-width="2.4" class="alir"/>
+  <path d="M233 174.0 L241 179.0 L233 184.0 Z" fill="#3EF0A1"/>
+  <circle cx="213" cy="179.0" r="4.6" fill="#fff" class="loncat" style="animation-delay:0s"/>
+  <defs><linearGradient id="k1" gradientUnits="userSpaceOnUse" x1="419" y1="179.0" x2="449" y2="179.0"><stop offset="0" stop-color="#3EF0A1"/><stop offset="1" stop-color="#FB923C"/></linearGradient></defs>
+  <line x1="423" y1="179.0" x2="440" y2="179.0" stroke="url(#k1)" stroke-width="2.4" class="alir"/>
+  <path d="M439 174.0 L447 179.0 L439 184.0 Z" fill="#FB923C"/>
+  <circle cx="419" cy="179.0" r="4.6" fill="#fff" class="loncat" style="animation-delay:2s"/>
+  <defs><linearGradient id="k2" gradientUnits="userSpaceOnUse" x1="625" y1="179.0" x2="655" y2="179.0"><stop offset="0" stop-color="#FB923C"/><stop offset="1" stop-color="#EF4444"/></linearGradient></defs>
+  <line x1="629" y1="179.0" x2="646" y2="179.0" stroke="url(#k2)" stroke-width="2.4" class="alir"/>
+  <path d="M645 174.0 L653 179.0 L645 184.0 Z" fill="#EF4444"/>
+  <circle cx="625" cy="179.0" r="4.6" fill="#fff" class="loncat" style="animation-delay:4s"/>
+  <defs><linearGradient id="k3" gradientUnits="userSpaceOnUse" x1="831" y1="179.0" x2="861" y2="179.0"><stop offset="0" stop-color="#EF4444"/><stop offset="1" stop-color="#60A5FA"/></linearGradient></defs>
+  <line x1="835" y1="179.0" x2="852" y2="179.0" stroke="url(#k3)" stroke-width="2.4" class="alir"/>
+  <path d="M851 174.0 L859 179.0 L851 184.0 Z" fill="#60A5FA"/>
+  <circle cx="831" cy="179.0" r="4.6" fill="#fff" class="loncat" style="animation-delay:6s"/>
+  <defs><linearGradient id="k4" gradientUnits="userSpaceOnUse" x1="1037" y1="179.0" x2="1067" y2="179.0"><stop offset="0" stop-color="#60A5FA"/><stop offset="1" stop-color="#A78BFA"/></linearGradient></defs>
+  <line x1="1041" y1="179.0" x2="1058" y2="179.0" stroke="url(#k4)" stroke-width="2.4" class="alir"/>
+  <path d="M1057 174.0 L1065 179.0 L1057 184.0 Z" fill="#A78BFA"/>
+  <circle cx="1037" cy="179.0" r="4.6" fill="#fff" class="loncat" style="animation-delay:8s"/>
+  <path d="M331.0 272 V280 H743.0 V272" fill="none" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 0"/>
+  <text x="537.0" y="306" text-anchor="middle" class="sans" font-size="15" fill="#e4e4e7">Memutus tanpa bukti? <tspan font-weight="700" fill="#EF4444">Ditolak 409</tspan>, di semua jalur.</text>
+  <text x="37" y="350" class="mono" font-size="12.5" letter-spacing=".4" fill="#FB923C">DARURAT · bukti gagal diamankan: alasan ≥ 15 karakter, tombol ditahan 1,5 dtk, tercatat permanen.</text>
+  <g transform="translate(1256,346)">
+    <rect x="-224" y="-14" width="224" height="28" rx="14" fill="#F2C14E" fill-opacity=".10" stroke="#F2C14E" stroke-width="1.5"/>
+    <text x="-112" y="4" text-anchor="middle" class="mono" font-size="12" font-weight="700" letter-spacing="1" fill="#F2C14E">PURWARUPA · DATA SINTETIS</text>
+  </g>
+  <rect y="366" width="1280" height="6" fill="url(#pelangi)"/>
+</g>
+<rect x=".75" y=".75" width="1278.5" height="370.5" rx="23.5" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="1.5"/>
+</svg>
