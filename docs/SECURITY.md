@@ -33,7 +33,7 @@ Purwarupa hackathon: data sintetis, perintah perangkat simulasi. Belum diaudit p
 | Ancaman | Pengaman | Dikunci uji |
 |---|---|---|
 | Tebak atau curi sandi | PBKDF2 600.000 putaran, batas laju login, kunci sementara | `tests/test_keamanan.py`, `tests/test_akun_terkendali.py` |
-| Salah wewenang | Pengamat 403 di server; akun Operator hanya lewat kode undangan | `tests/test_hak_peran.py`, `tests/test_akun.py` |
+| Salah wewenang | Pengamat 403 di server; akun Operator hanya lewat kode undangan atau dibuatkan Operator lain | `tests/test_hak_peran.py`, `tests/test_akun.py` |
 | Skrip disusupkan | CSP hanya sumber sendiri, tanpa CDN | `tests/test_keamanan.py` |
 | Kiriman raksasa atau aneh | Batas 16 KB (impor ±2,6 MB hanya dengan token sah), validasi ketat | `tests/test_keamanan.py`, `tests/test_impor_log.py` |
 | Memutus tanpa bukti | Kunci urutan di server | `tests/test_rantai_bukti.py`, `tests/test_tahan.py` |

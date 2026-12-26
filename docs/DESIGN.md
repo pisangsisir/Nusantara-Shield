@@ -19,7 +19,7 @@ flowchart LR
 
 | Modul | Tugas |
 |---|---|
-| `app/main.py` | Rute HTTP; setiap rute memasang batas laju dan izin |
+| `app/main.py` | Rute HTTP; rute API memasang batas laju, dan selain yang publik memeriksa izin |
 | `app/keamanan.py` | Login, sesi, peran, batas laju, header, batas ukuran, wajib HTTPS |
 | `app/telemetri.py` | Keadaan posko, playbook, isolasi, pemulihan |
 | `app/bukti.py`, `app/brankas.py` | Rantai bukti dan brankas terenkripsi tulis-sekali |

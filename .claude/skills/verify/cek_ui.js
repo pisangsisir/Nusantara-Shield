@@ -25,7 +25,9 @@ const portBebas = () => new Promise((ok) => {
   const port = await portBebas();
   const alamat = `http://127.0.0.1:${port}`;
   const kerja = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-kerja-'));
-  const env = { ...process.env, NS_OPERATOR_PASSWORD: SANDI, NS_VIEWER_PASSWORD: 'sandi-pengamat-verify-1',
+  // NS_* dari shell dibuang supaya latihan tidak pernah menulis ke log, bukti, atau akun asli.
+  const bersih = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('NS_')));
+  const env = { ...bersih, NS_OPERATOR_PASSWORD: SANDI, NS_VIEWER_PASSWORD: 'sandi-pengamat-verify-1',
     NS_ALLOWED_ORIGINS: alamat };
   const server = spawn(PY, ['-m', 'uvicorn', 'app.main:app', '--app-dir', AKAR, '--host', '127.0.0.1',
     '--port', String(port), '--no-access-log', '--no-server-header'], { cwd: kerja, env, stdio: ['ignore', 'pipe', 'pipe'] });

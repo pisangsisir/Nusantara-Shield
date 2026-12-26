@@ -14,7 +14,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   uji:
-    runs-on: ubuntu-latest
+    # Dipaku ke 24.04: uji pasang.sh butuh /usr/bin/python3.12 dan akan dilewati diam-diam di rilis lain.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

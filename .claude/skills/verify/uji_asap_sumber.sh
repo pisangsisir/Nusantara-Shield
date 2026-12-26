@@ -3,6 +3,8 @@
 # masuk, dasbor, telemetri, AI lokal, impor log contoh, LAPSIT PDF. Pemakaian, dari akar repo:
 #   bash .claude/skills/verify/uji_asap_sumber.sh
 set -euo pipefail
+# NS_* dari shell dibuang supaya uji tidak pernah menulis ke log, bukti, atau akun asli.
+unset ${!NS_@}
 akar="$(cd "$(dirname "$0")/../../.." && pwd)"
 py="${PYTHON:-$akar/.venv/bin/python}"
 pembungkus="$(mktemp)"
